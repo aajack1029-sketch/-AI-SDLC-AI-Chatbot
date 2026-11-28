@@ -156,4 +156,35 @@ public class DailyReportSqlRepository {
                 .query((rs, rowNum) -> rs.getString(1))
                 .list();
     }
+
+    public record AuthorTaskCount(String author, int taskCount) {}
+
+    /**
+     * 各作者「任務名稱含任一關鍵字」的任務數，由多到少。只統計呼叫者可見等級的日報，
+     * 且只回傳姓名與數量，不回傳日報內容 (Mentor 推薦用)。
+     */
+    public List<AuthorTaskCount> countTasksByKeywords(List<String> keywords, List<String> accessibleRoles) {
+        if (keywords == null || keywords.isEmpty()) {
+            return List.of();
+        }
+        StringBuilder conditions = new StringBuilder();
+        for (int index = 0; index < keywords.size(); index++) {
+            if (index > 0) {
+                conditions.append(" OR ");
+            }
+            conditions.append("LOWER(t.task_name) LIKE :k").append(index);
+        }
+        JdbcClient.StatementSpec statement = jdbc.sql(
+                "SELECT r.author AS author, COUNT(*) AS task_count "
+                        + "FROM report_tasks t JOIN daily_reports r ON r.report_id = t.report_id "
+                        + "WHERE (" + conditions + ") AND r.role_access IN (:roles) "
+                        + "GROUP BY r.author ORDER BY task_count DESC, r.author ASC")
+                .param("roles", accessibleRoles);
+        for (int index = 0; index < keywords.size(); index++) {
+            statement = statement.param("k" + index, "%" + keywords.get(index).toLowerCase() + "%");
+        }
+        return statement
+                .query((rs, rowNum) -> new AuthorTaskCount(rs.getString("author"), rs.getInt("task_count")))
+                .list();
+    }
 }

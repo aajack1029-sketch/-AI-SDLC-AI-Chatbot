@@ -88,4 +88,13 @@ class UserAuthorTests {
         assertThat(resolver.resolve(authWithEmail(null))).isEmpty();
         assertThat(resolver.resolve(null)).isEmpty();
     }
+
+    @Test
+    void resolvesTheLowercasedEmailFromTheVerifiedToken() {
+        AuthorResolver resolver = new AuthorResolver(repository);
+
+        assertThat(resolver.resolveEmail(authWithEmail(" Dev_Test@Example.com "))).contains("dev_test@example.com");
+        assertThat(resolver.resolveEmail(authWithEmail(null))).isEmpty();
+        assertThat(resolver.resolveEmail(null)).isEmpty();
+    }
 }

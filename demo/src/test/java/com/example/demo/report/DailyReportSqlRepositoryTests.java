@@ -38,6 +38,26 @@ class DailyReportSqlRepositoryTests {
     }
 
     @Test
+    void countsTasksByKeywordsPerAuthorOnlyForVisibleRoles() {
+        repository.save(report("REP-K1", "陳大明", "2026-10-01",
+                new StructuredTask("重構 React 元件", 50, TaskPriority.LOW, false, null),
+                new StructuredTask("優化前端打包", 50, TaskPriority.LOW, false, null),
+                new StructuredTask("撰寫文件", 10, TaskPriority.LOW, false, null)));
+        repository.save(report("REP-K2", "林小華", "2026-10-02",
+                new StructuredTask("調整 react 設定", 50, TaskPriority.LOW, false, null)));
+        repository.save(new StructuredReport("REP-K3", LocalDate.parse("2026-10-03"), "主管", "主管", "Y專案",
+                "MANAGER", List.of(new StructuredTask("審核前端 React 規劃", 0, TaskPriority.LOW, false, null))));
+
+        List<DailyReportSqlRepository.AuthorTaskCount> counts = repository.countTasksByKeywords(
+                List.of("React", "前端"), List.of("DEVELOPER", "PUBLIC"));
+
+        assertThat(counts).containsExactly(
+                new DailyReportSqlRepository.AuthorTaskCount("陳大明", 2),
+                new DailyReportSqlRepository.AuthorTaskCount("林小華", 1));
+        assertThat(repository.countTasksByKeywords(List.of(), List.of("DEVELOPER"))).isEmpty();
+    }
+
+    @Test
     void listsDistinctAuthorsInOrder() {
         repository.save(report("REP-A1", "陳大明", "2026-10-01",
                 new StructuredTask("任務一", 10, TaskPriority.LOW, false, null)));

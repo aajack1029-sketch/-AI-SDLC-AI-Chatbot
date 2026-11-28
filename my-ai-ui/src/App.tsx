@@ -11,6 +11,7 @@ import {
 } from 'firebase/auth'
 import { auth } from './firebase'
 import HandoverPanel from './HandoverPanel'
+import OnboardingPanel from './OnboardingPanel'
 import './App.css'
 
 type Role = 'DEVELOPER' | 'MANAGER' | 'ADMIN'
@@ -126,6 +127,16 @@ function renderSecurityBadge(status: ChatStatus) {
   )
 }
 
+const onboardingApiUrl =
+  import.meta.env.VITE_ONBOARDING_API_URL ||
+  new URL(
+    '/api/v1/onboarding',
+    new URL(
+      import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
+      window.location.origin,
+    ),
+  ).toString()
+
 const handoverApiUrl =
   import.meta.env.VITE_HANDOVER_API_URL ||
   new URL(
@@ -229,6 +240,10 @@ function App() {
     {
       label: '🎓 ONBOARDING_GUIDE・新人導引',
       question: '我是新人，日報要怎麼寫？請給我範例',
+    },
+    {
+      label: '🧭 ONBOARDING_FLOW・導引進度',
+      question: '新人導引進度',
     },
     {
       label: '🐙 GITHUB_SDLC・GitHub Issue',
@@ -579,9 +594,17 @@ function App() {
         apiUrl={handoverApiUrl}
       />
 
+      {selectedRole === 'DEVELOPER' && (
+        <OnboardingPanel
+          key={`onb-${user.uid}`}
+          user={user}
+          baseUrl={onboardingApiUrl}
+        />
+      )}
+
       <div style={{ marginBottom: '14px' }}>
         <div style={{ marginBottom: '8px', fontSize: '14px', color: '#666' }}>
-          快速體驗五種資料情境：
+          快速體驗六種資料情境：
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {quickScenarios.map((scenario) => (
