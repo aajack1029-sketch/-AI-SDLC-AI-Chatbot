@@ -61,6 +61,12 @@ class DemoApplicationTests {
 	@MockitoBean(name = "githubEventsVectorStore")
 	private VectorStore githubEventsVectorStore;
 
+	@MockitoBean(name = "companyPolicyVectorStore")
+	private VectorStore companyPolicyVectorStore;
+
+	@MockitoBean(name = "onboardingSopVectorStore")
+	private VectorStore onboardingSopVectorStore;
+
 	@MockitoBean
 	private JwtDecoder jwtDecoder;
 

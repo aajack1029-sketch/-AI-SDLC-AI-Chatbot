@@ -17,6 +17,7 @@ public class LlmIntentClassifier implements IntentClassifier {
             DAILY_STATUS：詢問同仁、專案、工作進度、日報、歷史事件或工作統計。
             GITHUB_SDLC：詢問 GitHub Commit、Pull Request、Issue、程式碼修復或討論紀錄。
             HANDOVER_SUMMARY：要求整理某位同仁（或自己）的工作交接、待辦任務清單、未完成事項、任務完成狀況或進度總覽。
+            ONBOARDING_GUIDE：新人導引、入職流程、本機開發環境建置教學、Git/PR 流程、公司政策與福利（請假、特休、工時、報帳）、日報該怎麼寫或需要日報範例。
             GENERAL_CHAT：一般閒聊、常識或不需要部門內部資料的問題。
             若問題同時詢問日報/同仁工作紀錄及目前有效的環境配置，必須同時輸出 DAILY_STATUS, ENVIRONMENT_DOC。
             若問題詢問 GitHub Commit、Pull Request、Issue、程式碼修復或討論紀錄，使用 GITHUB_SDLC；若也明確詢問日報內容，可同時輸出 DAILY_STATUS, GITHUB_SDLC。
@@ -27,6 +28,7 @@ public class LlmIntentClassifier implements IntentClassifier {
             即使問題提到內部環境，若只是在詢問日報中某人做過什麼，分類為 DAILY_STATUS。
             詢問「某天或某份日報寫了什麼」仍是 DAILY_STATUS；只有要求「整理交接、列出待辦/未完成任務、統計任務狀態」才是 HANDOVER_SUMMARY。
             HANDOVER_SUMMARY 只能單獨輸出，不可與其他類別並列。
+            詢問「如何做某件事、公司有什麼規定」屬於 ONBOARDING_GUIDE；詢問「目前測試機 IP、現行部署配置」仍是 ENVIRONMENT_DOC。ONBOARDING_GUIDE 只能單獨輸出。
             GENERAL_CHAT 只能單獨輸出，不可與其他類別並列。
             """;
 

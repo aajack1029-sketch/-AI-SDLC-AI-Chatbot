@@ -227,6 +227,10 @@ function App() {
       question: '幫我整理我的交接',
     },
     {
+      label: '🎓 ONBOARDING_GUIDE・新人導引',
+      question: '我是新人，日報要怎麼寫？請給我範例',
+    },
+    {
       label: '🐙 GITHUB_SDLC・GitHub Issue',
       question: '請說明測試 Issue 的內容',
       filters: { eventType: 'issue' },
@@ -577,7 +581,7 @@ function App() {
 
       <div style={{ marginBottom: '14px' }}>
         <div style={{ marginBottom: '8px', fontSize: '14px', color: '#666' }}>
-          快速體驗四種資料情境：
+          快速體驗五種資料情境：
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {quickScenarios.map((scenario) => (

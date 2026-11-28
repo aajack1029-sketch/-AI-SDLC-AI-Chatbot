@@ -5,5 +5,6 @@ public enum IntentCategory {
     DAILY_STATUS,
     GITHUB_SDLC,
     HANDOVER_SUMMARY,
+    ONBOARDING_GUIDE,
     GENERAL_CHAT
 }

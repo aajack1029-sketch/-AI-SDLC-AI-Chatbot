@@ -69,4 +69,28 @@ public class AppConfig {
                 .initializeSchema(initializeSchema)
                 .build();
     }
+
+    @Bean("companyPolicyVectorStore")
+    public VectorStore companyPolicyVectorStore(
+            QdrantClient qdrantClient,
+            EmbeddingModel embeddingModel,
+            @Value("${app.qdrant.company-policy-collection:company_policy}") String collectionName,
+            @Value("${spring.ai.vectorstore.qdrant.initialize-schema:true}") boolean initializeSchema) {
+        return QdrantVectorStore.builder(qdrantClient, embeddingModel)
+                .collectionName(collectionName)
+                .initializeSchema(initializeSchema)
+                .build();
+    }
+
+    @Bean("onboardingSopVectorStore")
+    public VectorStore onboardingSopVectorStore(
+            QdrantClient qdrantClient,
+            EmbeddingModel embeddingModel,
+            @Value("${app.qdrant.onboarding-sop-collection:onboarding_sop}") String collectionName,
+            @Value("${spring.ai.vectorstore.qdrant.initialize-schema:true}") boolean initializeSchema) {
+        return QdrantVectorStore.builder(qdrantClient, embeddingModel)
+                .collectionName(collectionName)
+                .initializeSchema(initializeSchema)
+                .build();
+    }
 }

@@ -8,6 +8,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.mockito.ArgumentCaptor;
+import com.example.demo.onboarding.OnboardingKnowledgeService;
 import com.example.demo.report.AuthorResolver;
 import com.example.demo.report.HandoverChatHandler;
 import com.example.demo.security.InputSanitizer;
@@ -810,6 +811,70 @@ class ChatAssistantServiceTests {
 
         assertThat(result.status()).isEqualTo(ChatStatus.GUARDRAIL_BLOCKED);
         verifyNoInteractions(handler, intentClassifier);
+    }
+
+    @Test
+    void answersOnboardingQuestionsFromTheOnboardingCollectionsAndCitesTheDocuments() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.ChatClientRequestSpec promptSpec =
+                mock(ChatClient.ChatClientRequestSpec.class, org.mockito.Mockito.RETURNS_SELF);
+        ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
+        ChatClient.AdvisorSpec advisorSpec = mock(ChatClient.AdvisorSpec.class);
+        when(chatClient.prompt()).thenReturn(promptSpec);
+        when(promptSpec.call()).thenReturn(responseSpec);
+        when(responseSpec.content()).thenReturn("日報分三個部分。來源：DOC-SOP-REPORT-001");
+        doAnswer(invocation -> {
+            Consumer<ChatClient.AdvisorSpec> advisor = invocation.getArgument(0);
+            advisor.accept(advisorSpec);
+            return promptSpec;
+        }).when(promptSpec).advisors(any(Consumer.class));
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatMemory chatMemory = MessageWindowChatMemory.builder().build();
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, chatMemory, intentClassifier, new InputSanitizer(),
+                mock(VectorStore.class), dailyReports, mock(VectorStore.class), mock(SdLcActionTools.class));
+        OnboardingKnowledgeService onboarding = mock(OnboardingKnowledgeService.class);
+        when(onboarding.retrieve("日報要怎麼寫？")).thenReturn(new OnboardingKnowledgeService.Retrieval(
+                "【新人導引 SOP】\n日報包含三個部分",
+                List.of(new OnboardingKnowledgeService.Source(
+                        "新人導引 SOP", "每日日報撰寫指南與公版範例 (DOC-SOP-REPORT-001)"))));
+        service.setOnboardingKnowledgeService(onboarding);
+
+        ChatAssistantService.ChatResult result = service.respond(
+                UUID.randomUUID().toString(), "日報要怎麼寫？", "DEVELOPER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.ONBOARDING_GUIDE);
+        assertThat(result.answer()).contains("DOC-SOP-REPORT-001");
+        assertThat(result.references()).containsExactly(new ChatAssistantService.ChatSource(
+                "新人導引 SOP", "每日日報撰寫指南與公版範例 (DOC-SOP-REPORT-001)", null));
+        org.mockito.ArgumentCaptor<String> system = forClass(String.class);
+        verify(promptSpec).system(system.capture());
+        assertThat(system.getValue()).contains("新人導引助理", "公版範例", "虛構", "不可引用或編造任何同仁的真實日報");
+        verifyNoInteractions(intentClassifier, dailyReports);
+    }
+
+    @Test
+    void onboardingWithoutMatchingDocumentsAsksToContactTheMentorWithoutCallingTheModel() {
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), mock(IntentClassifier.class),
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        OnboardingKnowledgeService onboarding = mock(OnboardingKnowledgeService.class);
+        when(onboarding.retrieve(any())).thenReturn(
+                new OnboardingKnowledgeService.Retrieval("", List.of()));
+        service.setOnboardingKnowledgeService(onboarding);
+
+        ChatAssistantService.ChatResult result = service.respond("特休有幾天？", "DEVELOPER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.ONBOARDING_GUIDE);
+        assertThat(result.answer()).contains("Mentor");
+        verifyNoInteractions(chatClient);
     }
 
     private static ChatAssistantService createService(

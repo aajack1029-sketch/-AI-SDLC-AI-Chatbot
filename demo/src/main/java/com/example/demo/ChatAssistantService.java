@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import com.example.demo.onboarding.OnboardingIntentRules;
+import com.example.demo.onboarding.OnboardingKnowledgeService;
 import com.example.demo.report.AuthorResolver;
 import com.example.demo.report.HandoverChatHandler;
 import com.example.demo.report.HandoverIntentRules;
@@ -61,6 +63,7 @@ public class ChatAssistantService {
     private final VectorStore githubEventsVectorStore;
     private HandoverChatHandler handoverChatHandler;
     private AuthorResolver authorResolver;
+    private OnboardingKnowledgeService onboardingKnowledgeService;
 
     public ChatAssistantService(
             ChatClient.Builder chatClientBuilder,
@@ -97,6 +100,12 @@ public class ChatAssistantService {
     @Autowired(required = false)
     public void setAuthorResolver(AuthorResolver authorResolver) {
         this.authorResolver = authorResolver;
+    }
+
+    /** 新人導引與公司政策由專屬的 Qdrant collection 回答；沒有注入時退回一般對話。 */
+    @Autowired(required = false)
+    public void setOnboardingKnowledgeService(OnboardingKnowledgeService onboardingKnowledgeService) {
+        this.onboardingKnowledgeService = onboardingKnowledgeService;
     }
 
     public String askAssistant(String userQuery, String userRole) {
@@ -147,6 +156,8 @@ public class ChatAssistantService {
 
         List<IntentCategory> intents = HandoverIntentRules.isHandoverSummaryRequest(userQuery)
                 ? List.of(IntentCategory.HANDOVER_SUMMARY)
+                : OnboardingIntentRules.isOnboardingRequest(userQuery)
+                ? List.of(IntentCategory.ONBOARDING_GUIDE)
                 : intentClassifier.classify(userQuery);
         if (isAwaitingHandoverConfirmation(conversationId)
                 && !intents.contains(IntentCategory.GENERAL_CHAT)) {
@@ -160,6 +171,13 @@ public class ChatAssistantService {
                 rememberTurn(conversationId, userQuery, reply.answer());
                 return new ChatResult(
                         List.of(IntentCategory.HANDOVER_SUMMARY), reply.answer(), reply.status());
+            }
+        }
+        if (intents.contains(IntentCategory.ONBOARDING_GUIDE)) {
+            if (onboardingKnowledgeService == null) {
+                intents = List.of(IntentCategory.GENERAL_CHAT);
+            } else {
+                return respondToOnboarding(conversationId, userQuery, userRole);
             }
         }
         if (intents.contains(IntentCategory.GENERAL_CHAT)) {
@@ -228,6 +246,31 @@ public class ChatAssistantService {
                 answer != null && answer.trim().equals("在您的權限範圍內未找到相關紀錄。")
                         ? List.of()
                         : citedSources(answer, context.sources()));
+    }
+
+    private ChatResult respondToOnboarding(
+            String conversationId, String userQuery, String userRole) {
+        List<IntentCategory> intents = List.of(IntentCategory.ONBOARDING_GUIDE);
+        OnboardingKnowledgeService.Retrieval retrieval = onboardingKnowledgeService.retrieve(userQuery);
+        if (retrieval.isEmpty()) {
+            String noResults = "在新人導引與公司政策文件中未找到相關內容，建議直接詢問你的 Mentor 或部門窗口。";
+            rememberTurn(conversationId, userQuery, noResults);
+            return new ChatResult(intents, noResults);
+        }
+        String instructions = """
+                你是新人導引助理，只根據下方【新人導引 SOP】與【公司政策】回答。
+                1. 操作類問題請用條列步驟，一步一行，並保留文件中的指令與檔名原樣。
+                2. 詢問日報該怎麼寫時，依 SOP 說明欄位與撰寫重點，並直接提供文件中的公版範例；
+                   該範例為虛構內容，說明時請標明「範例」，不可引用或編造任何同仁的真實日報。
+                3. 文件標示為範例資料的制度，回答時請提醒以公司實際制度為準。
+                4. 文件沒有記載的內容不要猜測，請建議洽詢 Mentor 或部門窗口。
+                5. 回答最後列出實際用到的文件名稱與編號。
+                """;
+        String answer = generateAnswer(conversationId, userQuery, userRole, instructions, retrieval.contextText());
+        List<ChatSource> sources = retrieval.sources().stream()
+                .map(source -> new ChatSource(source.label(), source.reference(), null))
+                .toList();
+        return new ChatResult(intents, answer, citedSources(answer, sources));
     }
 
     private ChatResult respondToFilteredGitHubEvents(
