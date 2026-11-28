@@ -1,0 +1,32 @@
+[
+  {
+    "document_id": "DOC-SOP-DAY1-001",
+    "title": "Day 1 報到清單",
+    "category": "day1",
+    "content": "新人報到第一天請依序完成：1) 領取筆電與周邊設備並確認可開機登入；2) 取得公司 Email、GitHub 組織邀請與 Firebase 測試帳號（由 IT 窗口建立，若缺少請向 AI 助理或 IT 窗口提出申請）；3) 加入團隊聊天頻道與日報提醒；4) 與你的 Mentor 見面，約定每週一次一對一；5) 閱讀專案 README 與本導引文件。完成後請告訴 Mentor，並在當天下班前寫下你的第一份日報。"
+  },
+  {
+    "document_id": "DOC-SOP-ENV-001",
+    "title": "本機開發環境建置步驟",
+    "category": "environment",
+    "content": "本專案本機開發環境建置步驟：1) 安裝 Git、JDK 21（Java 27 會讓 Lombok 編譯失敗，請使用 JDK 17 或 21）、Node.js LTS、Docker Desktop 與 VS Code。2) 取得專案：git clone 專案 repo，並設定 git config user.name 與 user.email。3) 向 Mentor 取得環境變數檔（內含 Gemini 與 Firebase 設定，不可提交到 Git、不可貼到聊天或公開頻道），依 README 放到指定位置。4) 啟動順序：先在專案根目錄執行 docker compose up -d 啟動 Qdrant；再到 demo 資料夾執行 .\\mvnw.cmd spring-boot:run 啟動後端；最後到 my-ai-ui 資料夾執行 npm.cmd run dev 啟動前端，瀏覽器開啟 http://localhost:5173。5) 驗證：在 demo 資料夾執行 .\\mvnw.cmd clean test，看到 BUILD SUCCESS 代表環境正常。Windows 若遇到 npm 的 PowerShell 執行原則錯誤，可改用 npm.cmd。"
+  },
+  {
+    "document_id": "DOC-SOP-GIT-001",
+    "title": "Git 分支與 Pull Request 流程",
+    "category": "git",
+    "content": "所有修改都在功能分支進行，不直接修改 main。分支命名：feature/簡短描述（新功能）、fix/簡短描述（修正）。提交前先在本機執行 .\\mvnw.cmd clean test，通過後推送分支並開 Pull Request，PR 說明請寫清楚改了什麼與如何驗證，並附上畫面截圖。至少一位同仁 review 通過後才能 merge。merge 後請刪除已完成的分支，並更新本機 main。"
+  },
+  {
+    "document_id": "DOC-SOP-REPORT-001",
+    "title": "每日日報撰寫指南與公版範例",
+    "category": "daily_report",
+    "content": "每個工作日下班前都要寫日報。日報包含三個部分：「完成任務」、「遇到的問題」、「明日計畫」。撰寫重點：1) 每項任務單獨一行，寫清楚做了什麼，並註明完成進度（例如 60%）與優先度（高／中／低）；2) 遇到阻礙請寫成「卡關」，說明原因與你已經詢問過誰或嘗試過什麼；3) 「明日計畫」只寫尚未完成的工作，已完成的不要重複寫；4) 用具體可驗證的描述，避免只寫「處理專案」。公版範例（虛構內容，僅供格式參考，不是任何同仁的真實日報）：\n日期：2026-11-03　姓名：王小明（範例）　專案：X 專案\n完成任務：\n1. 完成登入頁面表單驗證（100%，優先度：中）\n2. 串接日報新增 API（60%，優先度：高）\n遇到的問題：\n- 日報新增 API 回傳 401，懷疑 Token 過期處理有誤，已請 Mentor 協助確認（卡關）\n明日計畫：\n1. 修正 Token 刷新問題並完成 API 串接\n2. 補上登入頁面的單元測試\n提交方式：在聊天視窗輸入「新增日報：」後面貼上日報內容即可，系統會自動拆出任務與進度。"
+  },
+  {
+    "document_id": "DOC-SOP-DAY30-001",
+    "title": "新人 Day 1～Day 30 學習路線",
+    "category": "roadmap",
+    "content": "新人前 30 天建議路線。第 1 週（Day 1–7）：完成報到清單與本機環境建置，能在本機跑起前端、後端並通過測試；每天寫日報。第 2 週（Day 8–14）：閱讀專案架構與 README，在 Mentor 協助下完成一個小型修正（例如文件或測試）。第 3 週（Day 15–21）：獨立完成一個小功能並提出第一個 Pull Request，練習 code review。第 4 週（Day 22–30）：承接一項有明確範圍的任務，並在週會報告進度；第 30 天與主管進行回顧，確認接下來的學習方向。過程中遇到卡關，先查本導引與知識庫，再詢問 Mentor。"
+  }
+]

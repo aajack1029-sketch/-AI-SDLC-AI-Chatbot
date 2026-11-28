@@ -24,6 +24,12 @@ class LlmIntentClassifierTests {
     }
 
     @Test
+    void parsesOnboardingGuideIntent() {
+        assertThat(LlmIntentClassifier.parseCategories("onboarding_guide"))
+                .containsExactly(IntentCategory.ONBOARDING_GUIDE);
+    }
+
+    @Test
     void rejectsEmptyOrUnsupportedClassifierOutput() {
         assertThatThrownBy(() -> LlmIntentClassifier.parseCategories(" "))
                 .isInstanceOf(IllegalStateException.class)

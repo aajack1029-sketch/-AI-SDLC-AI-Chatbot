@@ -212,5 +212,9 @@ API 連線成功率：100%（17/17 題成功回傳，0 次 429/5xx 錯誤）
 - **新增日報**：聊天視窗輸入「新增日報：…」時，除寫入 Qdrant，也會用 Gemini 抽取任務寫入 SQL；抽取失敗只記警告，不影響日報本身。
 - **登入帳號與作者**：`Data/user_authors.json` 設定 Firebase email 對應的日報作者姓名。新增日報的作者以登入帳號對應為準；員工只能查自己的交接摘要，主管可查任何人。沒有對應的帳號，員工查詢會被拒絕。
 - **交接摘要 API**：`GET /api/v1/handover/summary?author=&from=yyyy-MM-dd&to=yyyy-MM-dd&sort=priority|progress`（需 Bearer Token）。預設區間為該作者最新日報往前 14 天；會做任務去重、分類（DONE / IN_PROGRESS / BLOCKED / NOT_STARTED）並依優先度或進度排序。
+- **聊天視窗整合**：問「幫我整理我的交接」、「整理林小華的交接」會被判成 `HANDOVER_SUMMARY` 意圖（固定句型由 `HandoverIntentRules` 先判斷，其餘交給 Gemini 分類），直接用 SQL 結果排版回覆，Gemini 只補「交接建議」，不經手數字。員工問別人會回 `RBAC_DENIED`。
+- **員工日報檢索只能看自己**：員工（DEVELOPER）在聊天視窗查日報時，Qdrant 篩選會加上 `author = 自己`（作者由登入帳號對應）；沒有對應作者的員工查不到任何日報。主管不受限制。
+- **新人導引與公司政策 (Step 3a)**：`Data/company_policy.json`、`Data/onboarding_sop.json` 啟動時寫入 Qdrant 的 `company_policy`、`onboarding_sop` collection（可用 `app.qdrant.company-policy-collection`、`app.qdrant.onboarding-sop-collection` 改名）。問「日報怎麼寫」、「環境怎麼建置」、「特休規定」等會判成 `ONBOARDING_GUIDE`，只檢索這兩個 collection。政策類文件為模擬資料，請換成實際制度。
+- **新增測試帳號**：Firebase 建立帳號後，用 `scripts/firebase-admin`（`npm run set-role`）設定角色，再把 email 與作者姓名加進 `Data/user_authors.json`，重啟後端即可。
 
 > 資料表若新增欄位，既有的本機 H2 檔案不會自動更新，請刪除 `demo/data/` 後重新啟動（範例資料會自動重新匯入）。
