@@ -20,7 +20,8 @@ import java.util.UUID;
 /**
  * 啟動時把公司政策 (company_policy) 與新人導引 SOP (onboarding_sop) 寫入各自的 Qdrant collection。
  * 文件以 document_id 產生固定 UUID，重複啟動只會覆寫、不會產生重複資料。
- * 與 {@code VectorIngestionService} 共用 {@code app.ingestion.enabled} 開關。
+ * 開關為 {@code app.onboarding.ingestion.enabled}（預設開啟），與日報匯入的 {@code app.ingestion.enabled}
+ * 彼此獨立：這些文件只有幾份、重複寫入成本很低，不該因為關閉日報重新匯入而一併停用。
  */
 @Slf4j
 @Component
@@ -38,7 +39,7 @@ public class OnboardingKnowledgeLoader implements CommandLineRunner {
             @Qualifier("companyPolicyVectorStore") VectorStore companyPolicyVectorStore,
             @Qualifier("onboardingSopVectorStore") VectorStore onboardingSopVectorStore,
             ObjectMapper objectMapper,
-            @Value("${app.ingestion.enabled:true}") boolean ingestionEnabled) {
+            @Value("${app.onboarding.ingestion.enabled:true}") boolean ingestionEnabled) {
         this.companyPolicyVectorStore = companyPolicyVectorStore;
         this.onboardingSopVectorStore = onboardingSopVectorStore;
         this.objectMapper = objectMapper;

@@ -3,7 +3,7 @@
 對應設計 PDF 的 Step 3-A：在 Qdrant 新增專屬的 `company_policy`（公司政策福利）與 `onboarding_sop`（軟體環境教學）collection，並讓新人在聊天視窗直接詢問。
 
 ## 這次做了什麼
-- **兩個新的 Qdrant collection**：`company_policy`（4 份）、`onboarding_sop`（5 份）。啟動時由 `OnboardingKnowledgeLoader` 載入（與日報共用 `app.ingestion.enabled` 開關），文件以 `document_id` 產生固定 UUID，重複啟動只會覆寫。
+- **兩個新的 Qdrant collection**：`company_policy`（4 份）、`onboarding_sop`（5 份）。啟動時由 `OnboardingKnowledgeLoader` 載入（開關為 `app.onboarding.ingestion.enabled`，預設開啟，**與日報的 `app.ingestion.enabled` 彼此獨立**），文件以 `document_id` 產生固定 UUID，重複啟動只會覆寫。
 - **新意圖 `ONBOARDING_GUIDE`**：新人導引、環境建置、Git/PR 流程、公司政策福利、「日報該怎麼寫」。
   - 固定句型由 `OnboardingIntentRules` 先判斷（延續 2c 學到的：Gemini 的意圖分類不穩定），沒命中才交給 Gemini；規則刻意保守，已對照既有 34 句測試問題，確認不會攔截「目前測試機 IP」、「某人最近做了什麼」、「請假交接」、「開立交接 Issue」。
   - 命中後只檢索這兩個 collection，**不會碰任何人的日報**。
@@ -15,6 +15,9 @@
 - 政策與福利文件（請假、工時、福利、報帳）是**模擬資料**，標題標示「（範例）」，內文也註明以公司實際制度為準。
 - `DOC-SOP-ENV-001`（環境建置）、`DOC-SOP-GIT-001`（Git/PR 流程）依本專案實際做法撰寫（JDK 21、啟動順序、`npm.cmd`、環境變數檔不可提交），可直接沿用。
 - 所有內容放在 `demo/src/main/resources/Data/company_policy.json`、`onboarding_sop.json`，之後要換成真實制度，直接修改 JSON 後重啟後端即可。
+
+## 實測發現與修正
+第一次實測時，意圖判斷正確（`ONBOARDING_GUIDE`），但三句都回「未找到相關內容」。後端 log 顯示「啟動時資料匯入已停用」：新的載入器當時共用日報的 `app.ingestion.enabled`，而開發機的終端機設了 `APP_INGESTION_ENABLED=false`（避免每次重匯 72 份日報），所以兩個新 collection 是空的。修正：新人導引改用獨立開關，預設開啟。
 
 ## 測試
 新增 `OnboardingIntentRulesTests`、`OnboardingKnowledgeServiceTests`、`OnboardingKnowledgeLoaderTests`，並補 `ChatAssistantServiceTests`（意圖路由、有檢索結果時引用來源、查不到時請洽 Mentor 且不呼叫模型）、`LlmIntentClassifierTests`；`DemoApplicationTests` 加入兩個新 vector store 的 mock。
