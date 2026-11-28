@@ -12,8 +12,10 @@ import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.ai.vectorstore.filter.FilterExpressionBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import com.example.demo.report.AuthorResolver;
 import com.example.demo.report.HandoverChatHandler;
 import com.example.demo.report.HandoverIntentRules;
 import com.example.demo.security.InputSanitizer;
@@ -36,6 +38,7 @@ public class ChatAssistantService {
 
     private static final Pattern SOURCE_ID_PATTERN =
             Pattern.compile("\\b(?:REP|DOC)-[A-Z0-9]+(?:-[A-Z0-9]+)*\\b", Pattern.CASE_INSENSITIVE);
+    private static final String NO_AUTHOR_MAPPING = "__NO_AUTHOR_MAPPING__";
     private static final String HANDOVER_TOOL_GUIDANCE = """
             【主動交接工單工具規範】
             1. 只有檢索 Context 明確記載同仁請假且有工作需交接時，才在回答後詢問使用者：
@@ -57,6 +60,7 @@ public class ChatAssistantService {
     private final VectorStore dailyReportsVectorStore;
     private final VectorStore githubEventsVectorStore;
     private HandoverChatHandler handoverChatHandler;
+    private AuthorResolver authorResolver;
 
     public ChatAssistantService(
             ChatClient.Builder chatClientBuilder,
@@ -84,6 +88,15 @@ public class ChatAssistantService {
     @Autowired(required = false)
     public void setHandoverChatHandler(HandoverChatHandler handoverChatHandler) {
         this.handoverChatHandler = handoverChatHandler;
+    }
+
+    /**
+     * 注入後，員工 (DEVELOPER) 的日報檢索只會比對「自己」的日報。
+     * 單元測試沒有注入時維持原本只依角色篩選的行為。
+     */
+    @Autowired(required = false)
+    public void setAuthorResolver(AuthorResolver authorResolver) {
+        this.authorResolver = authorResolver;
     }
 
     public String askAssistant(String userQuery, String userRole) {
@@ -379,6 +392,13 @@ public class ChatAssistantService {
         for (int index = 1; index < accessibleRoles.size(); index++) {
             accessFilter = expressions.or(accessFilter,
                     expressions.eq("role_access", accessibleRoles.get(index)));
+        }
+        if (authorResolver != null && "DEVELOPER".equalsIgnoreCase(userRole)) {
+            // 員工只能檢索自己的日報；帳號沒有對應作者時，用一個不可能存在的值，確保查不到任何日報。
+            String ownAuthor = authorResolver
+                    .resolve(SecurityContextHolder.getContext().getAuthentication())
+                    .orElse(NO_AUTHOR_MAPPING);
+            accessFilter = expressions.and(accessFilter, expressions.eq("author", ownAuthor));
         }
         return SearchRequest.builder()
                 .query(query)

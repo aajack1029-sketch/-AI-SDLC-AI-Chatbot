@@ -8,6 +8,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.mockito.ArgumentCaptor;
+import com.example.demo.report.AuthorResolver;
 import com.example.demo.report.HandoverChatHandler;
 import com.example.demo.security.InputSanitizer;
 import com.example.demo.tools.SdLcActionTools;
@@ -311,6 +312,56 @@ class ChatAssistantServiceTests {
                 .contains("role_access", "DEVELOPER", "PUBLIC")
                 .doesNotContain("MANAGER");
         verifyNoInteractions(knowledgeDocs, githubEvents);
+    }
+
+    @Test
+    void restrictsDeveloperDailyReportSearchToTheirOwnAuthor() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+        AuthorResolver authorResolver = mock(AuthorResolver.class);
+        when(authorResolver.resolve(any())).thenReturn(java.util.Optional.of("林小華"));
+        service.setAuthorResolver(authorResolver);
+
+        service.respond("陳大明最近做了什麼？", "DEVELOPER");
+
+        org.mockito.ArgumentCaptor<SearchRequest> request = forClass(SearchRequest.class);
+        verify(dailyReports).similaritySearch(request.capture());
+        assertThat(request.getValue().getFilterExpression().toString())
+                .contains("role_access", "DEVELOPER", "PUBLIC", "author", "林小華");
+    }
+
+    @Test
+    void developerWithoutAuthorMappingMatchesNoDailyReports() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+        AuthorResolver authorResolver = mock(AuthorResolver.class);
+        when(authorResolver.resolve(any())).thenReturn(java.util.Optional.empty());
+        service.setAuthorResolver(authorResolver);
+
+        service.respond("最近的日報", "DEVELOPER");
+
+        org.mockito.ArgumentCaptor<SearchRequest> request = forClass(SearchRequest.class);
+        verify(dailyReports).similaritySearch(request.capture());
+        assertThat(request.getValue().getFilterExpression().toString())
+                .contains("author", "__NO_AUTHOR_MAPPING__");
+    }
+
+    @Test
+    void managerDailyReportSearchIsNotRestrictedToOneAuthor() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+        AuthorResolver authorResolver = mock(AuthorResolver.class);
+        when(authorResolver.resolve(any())).thenReturn(java.util.Optional.of("黃雅婷"));
+        service.setAuthorResolver(authorResolver);
+
+        service.respond("陳大明最近做了什麼？", "MANAGER");
+
+        org.mockito.ArgumentCaptor<SearchRequest> request = forClass(SearchRequest.class);
+        verify(dailyReports).similaritySearch(request.capture());
+        assertThat(request.getValue().getFilterExpression().toString()).doesNotContain("author");
     }
 
     @Test
