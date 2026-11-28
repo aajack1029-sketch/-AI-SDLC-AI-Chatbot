@@ -22,7 +22,9 @@
 ## 測試
 新增 `OnboardingIntentRulesTests`、`OnboardingKnowledgeServiceTests`、`OnboardingKnowledgeLoaderTests`，並補 `ChatAssistantServiceTests`（意圖路由、有檢索結果時引用來源、查不到時請洽 Mentor 且不呼叫模型）、`LlmIntentClassifierTests`；`DemoApplicationTests` 加入兩個新 vector store 的 mock。
 
-驗證指令：`.\mvnw.cmd clean test`，通過後**重啟後端**，並確認 Docker 的 Qdrant 在執行。
+驗證指令：`.\mvnw.cmd clean test`，通過後**重啟後端**，並確認 Docker 的 Qdrant 在執行。結果：**138 個測試，0 失敗、0 錯誤**。
+
+![3a 測試全數通過](img/step3a-test-success.png)
 
 ## 實際畫面
 **日報怎麼寫**：依 SOP 說明三個欄位與撰寫重點，並說明用「新增日報：」提交。
