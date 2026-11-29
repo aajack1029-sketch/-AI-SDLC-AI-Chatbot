@@ -15,9 +15,11 @@ public final class OnboardingFlowRules {
 
     public record Command(Kind kind, int stepNumber) {}
 
+    /** 阿拉伯數字或中文數字 (一～十九、兩)。 */
+    private static final String NUM = "(\\d{1,2}|[一二兩三四五六七八九十]{1,3})";
     private static final Pattern COMPLETE = Pattern.compile(
-            "(?:完成|做完|搞定).{0,3}(?:第\\s*(\\d{1,2})\\s*步|步驟\\s*(\\d{1,2}))"
-                    + "|(?:第\\s*(\\d{1,2})\\s*步|步驟\\s*(\\d{1,2})).{0,6}(?:完成|做完|搞定)");
+            "(?:完成|做完|搞定).{0,3}(?:第\\s*" + NUM + "\\s*步|步驟\\s*" + NUM + ")"
+                    + "|(?:第\\s*" + NUM + "\\s*步|步驟\\s*" + NUM + ").{0,6}(?:完成|做完|搞定)");
     private static final Pattern RECOMMEND = Pattern.compile(
             "問誰|找誰|誰.{0,4}(?:熟|懂)|推薦.{0,4}(?:mentor|窗口|同事|導師)");
     private static final Pattern ASSIGNED = Pattern.compile(
@@ -40,7 +42,10 @@ public final class OnboardingFlowRules {
         if (complete.find()) {
             for (int group = 1; group <= 4; group++) {
                 if (complete.group(group) != null) {
-                    return Optional.of(new Command(Kind.COMPLETE_STEP, Integer.parseInt(complete.group(group))));
+                    int step = toNumber(complete.group(group));
+                    if (step > 0) {
+                        return Optional.of(new Command(Kind.COMPLETE_STEP, step));
+                    }
                 }
             }
         }
@@ -54,5 +59,34 @@ public final class OnboardingFlowRules {
             return Optional.of(new Command(Kind.STATUS, 0));
         }
         return Optional.empty();
+    }
+
+    /** "3"、"三"、"十"、"十二"、"兩" → 數字；無法解析時回傳 0。 */
+    static int toNumber(String text) {
+        if (text.chars().allMatch(Character::isDigit)) {
+            return Integer.parseInt(text);
+        }
+        int tens = text.indexOf('十');
+        if (tens < 0) {
+            return text.length() == 1 ? digit(text.charAt(0)) : 0;
+        }
+        int high = tens == 0 ? 1 : (tens == 1 ? digit(text.charAt(0)) : 0);
+        int low = tens == text.length() - 1 ? 0 : (tens + 2 == text.length() ? digit(text.charAt(tens + 1)) : 0);
+        return high == 0 || (tens < text.length() - 1 && low == 0) ? 0 : high * 10 + low;
+    }
+
+    private static int digit(char c) {
+        return switch (c) {
+            case '一' -> 1;
+            case '二', '兩' -> 2;
+            case '三' -> 3;
+            case '四' -> 4;
+            case '五' -> 5;
+            case '六' -> 6;
+            case '七' -> 7;
+            case '八' -> 8;
+            case '九' -> 9;
+            default -> 0;
+        };
     }
 }

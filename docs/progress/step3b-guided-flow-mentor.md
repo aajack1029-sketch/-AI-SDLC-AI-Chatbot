@@ -27,5 +27,25 @@
 
 驗證：`.\mvnw.cmd clean test`，通過後**重啟後端**。（雲端環境無法編譯 Java，後端測試需在你的電腦跑；前端 `tsc`／`eslint`／`build` 已通過。）
 
-## 實測句子
-新人導引進度／完成第 1 步／新人導引進度／我的 Mentor 是誰／前端打包的問題該問誰？／Docker 部署的問題要找誰；並以 dev_test 登入確認面板與標記完成。
+## 實測結果
+後端 172 個測試全過後，以 dev_test、dev2_test 實測。
+
+面板（dev_test 初始、按完前 4 步後；dev2_test 有自己獨立的進度與 Mentor）：
+
+![初始](img/step3b-panel-initial.png)
+![按完前 4 步](img/step3b-panel-after-complete.png)
+![dev2 面板](img/step3b-dev2-panel.png)
+
+聊天（dev2_test）：
+
+![導引進度](img/step3b-chat-status.png)
+![我的 Mentor](img/step3b-chat-mentor-assigned.png)
+![前端推薦](img/step3b-chat-recommend-frontend.png)
+![DevOps 推薦](img/step3b-chat-recommend-devops.png)
+
+## 實測發現與修正
+- **「完成第一步」（中文數字）沒被規則抓到**：原本只認阿拉伯數字（第 1 步），中文數字掉到 LLM 一般對話，Gemini 還自己說「已完成 1 / 10 步」，但實際沒有記錄（隨後查進度仍是 0 / 10）。這是最危險的一種錯誤（模型亂報進度）。修正：步驟編號支援中文數字（一～十九、兩），並補測試；截圖見 `img/step3b-chat-chinese-numeral-before-fix.png`。
+- 啟動前兩個測試的預期值寫錯、`MentorService` 有兩個建構子導致 Spring 載入失敗（8 個 Error），已修正。
+
+## 已知限制
+- 同仁姓名與任務數來自歷史日報，且樣本不多（前端只有 1 項），推薦只是參考。

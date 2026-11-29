@@ -23,6 +23,19 @@ class OnboardingFlowRulesTests {
     }
 
     @Test
+    void understandsChineseNumeralsForTheStepNumber() {
+        assertThat(parse("完成第一步").stepNumber()).isEqualTo(1);
+        assertThat(parse("我完成第三步了").stepNumber()).isEqualTo(3);
+        assertThat(parse("第十步做完了").stepNumber()).isEqualTo(10);
+        assertThat(parse("完成第十二步").stepNumber()).isEqualTo(12);
+        assertThat(parse("步驟兩完成").stepNumber()).isEqualTo(2);
+        assertThat(parse("完成第一步").kind()).isEqualTo(OnboardingFlowRules.Kind.COMPLETE_STEP);
+        assertThat(OnboardingFlowRules.toNumber("十")).isEqualTo(10);
+        assertThat(OnboardingFlowRules.toNumber("二十")).isEqualTo(20);
+        assertThat(OnboardingFlowRules.toNumber("九九")).isZero();
+    }
+
+    @Test
     void parsesStatusMentorAndRecommendationCommands() {
         assertThat(parse("新人導引進度").kind()).isEqualTo(OnboardingFlowRules.Kind.STATUS);
         assertThat(parse("我的導引做到哪了").kind()).isEqualTo(OnboardingFlowRules.Kind.STATUS);
