@@ -13,7 +13,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -56,9 +55,8 @@ class PerformanceChatHandlerTests {
     void passesTheMentionedColleagueAndMapsPermissionErrors() {
         when(repository.findAuthors()).thenReturn(List.of("陳大明", "林小華"));
         when(service.weekly("MANAGER", null, "陳大明", null, null)).thenReturn(trend());
-        when(service.weekly(any(), any(), any(), any(), any()))
+        when(service.weekly("DEVELOPER", "林小華", "陳大明", null, null))
                 .thenThrow(new AccessDeniedException("員工只能查詢自己的進度趨勢。"));
-        when(service.weekly("MANAGER", null, "陳大明", null, null)).thenReturn(trend());
 
         assertThat(handler.handle("陳大明的每週進度", "MANAGER", null).status()).isEqualTo(ChatStatus.SUCCESS);
         PerformanceChatHandler.Reply denied = handler.handle("陳大明的每週進度", "DEVELOPER", "林小華");
