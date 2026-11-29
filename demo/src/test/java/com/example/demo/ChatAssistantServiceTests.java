@@ -8,6 +8,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.mockito.ArgumentCaptor;
+import com.example.demo.analytics.AnalyticsChatHandler;
 import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.onboarding.OnboardingFlowHandler;
 import com.example.demo.onboarding.OnboardingKnowledgeService;
@@ -947,6 +948,28 @@ class ChatAssistantServiceTests {
         assertThat(draft.answer()).contains("尚未建立");
         assertThat(confirmed.intents()).containsExactly(IntentCategory.IT_SUPPORT_TICKET);
         assertThat(confirmed.answer()).contains("IT-0001");
+        verifyNoInteractions(intentClassifier, chatClient);
+    }
+
+    @Test
+    void stagnationQuestionsGoToTheAnalyticsHandlerWithoutTheClassifierOrTheModel() {
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        AnalyticsChatHandler handler = mock(AnalyticsChatHandler.class);
+        when(handler.handle("哪些任務停滯了？", "MANAGER")).thenReturn(
+                new AnalyticsChatHandler.Reply("【停滯任務偵測】共 2 項", ChatStatus.SUCCESS));
+        service.setAnalyticsChatHandler(handler);
+
+        ChatAssistantService.ChatResult result = service.respond("c1", "哪些任務停滯了？", "MANAGER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.ANALYTICS_STAGNATION);
+        assertThat(result.answer()).contains("停滯任務偵測");
         verifyNoInteractions(intentClassifier, chatClient);
     }
 

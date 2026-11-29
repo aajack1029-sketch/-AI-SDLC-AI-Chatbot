@@ -93,6 +93,7 @@ public class ItTicketHandler {
                     .formatted(ItSupportTools.MAX_SUMMARY_LENGTH), ChatStatus.VALIDATION_ERROR);
         }
         String category = ItTicketRules.categorize(description);
+        drafts.values().removeIf(old -> !old.expiresAt().isAfter(clock.instant())); // 順手清掉過期草稿
         drafts.put(key, new Draft(email, category, description, clock.instant().plus(DRAFT_TTL)));
         return new Reply("""
                 【IT 工單草稿】尚未建立

@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import com.example.demo.analytics.AnalyticsChatHandler;
+import com.example.demo.analytics.AnalyticsIntentRules;
 import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.itsupport.ItTicketRules;
 import com.example.demo.onboarding.OnboardingFlowHandler;
@@ -70,6 +72,7 @@ public class ChatAssistantService {
     private OnboardingKnowledgeService onboardingKnowledgeService;
     private OnboardingFlowHandler onboardingFlowHandler;
     private ItTicketHandler itTicketHandler;
+    private AnalyticsChatHandler analyticsChatHandler;
 
     public ChatAssistantService(
             ChatClient.Builder chatClientBuilder,
@@ -124,6 +127,12 @@ public class ChatAssistantService {
     @Autowired(required = false)
     public void setItTicketHandler(ItTicketHandler itTicketHandler) {
         this.itTicketHandler = itTicketHandler;
+    }
+
+    /** 停滯任務分析 (事實全由 SQL 規則計算)；沒有注入時退回日報查詢。 */
+    @Autowired(required = false)
+    public void setAnalyticsChatHandler(AnalyticsChatHandler analyticsChatHandler) {
+        this.analyticsChatHandler = analyticsChatHandler;
     }
 
     public String askAssistant(String userQuery, String userRole) {
@@ -183,6 +192,8 @@ public class ChatAssistantService {
 
         List<IntentCategory> intents = HandoverIntentRules.isHandoverSummaryRequest(userQuery)
                 ? List.of(IntentCategory.HANDOVER_SUMMARY)
+                : analyticsChatHandler != null && AnalyticsIntentRules.isStagnationRequest(userQuery)
+                ? List.of(IntentCategory.ANALYTICS_STAGNATION)
                 : OnboardingFlowRules.parse(userQuery).isPresent()
                 ? List.of(IntentCategory.ONBOARDING_FLOW)
                 : OnboardingIntentRules.isOnboardingRequest(userQuery)
@@ -201,6 +212,11 @@ public class ChatAssistantService {
                 return new ChatResult(
                         List.of(IntentCategory.HANDOVER_SUMMARY), reply.answer(), reply.status());
             }
+        }
+        if (intents.contains(IntentCategory.ANALYTICS_STAGNATION) && analyticsChatHandler != null) {
+            AnalyticsChatHandler.Reply reply = analyticsChatHandler.handle(userQuery, userRole);
+            rememberTurn(conversationId, userQuery, reply.answer());
+            return new ChatResult(List.of(IntentCategory.ANALYTICS_STAGNATION), reply.answer(), reply.status());
         }
         if (intents.contains(IntentCategory.ONBOARDING_FLOW)) {
             if (onboardingFlowHandler == null) {

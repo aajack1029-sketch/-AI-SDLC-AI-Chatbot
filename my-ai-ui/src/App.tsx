@@ -250,6 +250,10 @@ function App() {
       question: '開 IT 工單：筆電無法連上公司 VPN',
     },
     {
+      label: '📉 ANALYTICS_STAGNATION・停滯任務',
+      question: '哪些任務停滯了？',
+    },
+    {
       label: '🐙 GITHUB_SDLC・GitHub Issue',
       question: '請說明測試 Issue 的內容',
       filters: { eventType: 'issue' },
@@ -608,7 +612,7 @@ function App() {
 
       <div style={{ marginBottom: '14px' }}>
         <div style={{ marginBottom: '8px', fontSize: '14px', color: '#666' }}>
-          快速體驗七種資料情境：
+          快速體驗八種資料情境：
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {quickScenarios.map((scenario) => (
