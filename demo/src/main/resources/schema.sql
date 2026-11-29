@@ -44,3 +44,13 @@ CREATE TABLE IF NOT EXISTS onboarding_step_progress (
     completed_at TIMESTAMP    NOT NULL,
     PRIMARY KEY (email, step_id)
 );
+
+-- IT 支援工單 (Step 3c)：必須由使用者明確確認後才會寫入。
+CREATE TABLE IF NOT EXISTS it_support_tickets (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    requester_email VARCHAR(200)  NOT NULL,
+    category        VARCHAR(40)   NOT NULL,
+    summary         VARCHAR(500)  NOT NULL,
+    status          VARCHAR(20)   NOT NULL,
+    created_at      TIMESTAMP     NOT NULL
+);

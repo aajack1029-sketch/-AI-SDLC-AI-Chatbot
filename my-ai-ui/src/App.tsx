@@ -246,6 +246,10 @@ function App() {
       question: '新人導引進度',
     },
     {
+      label: '🛠️ IT_SUPPORT_TICKET・IT 工單',
+      question: '開 IT 工單：筆電無法連上公司 VPN',
+    },
+    {
       label: '🐙 GITHUB_SDLC・GitHub Issue',
       question: '請說明測試 Issue 的內容',
       filters: { eventType: 'issue' },
@@ -604,7 +608,7 @@ function App() {
 
       <div style={{ marginBottom: '14px' }}>
         <div style={{ marginBottom: '8px', fontSize: '14px', color: '#666' }}>
-          快速體驗六種資料情境：
+          快速體驗七種資料情境：
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {quickScenarios.map((scenario) => (

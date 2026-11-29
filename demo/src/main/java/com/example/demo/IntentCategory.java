@@ -7,5 +7,6 @@ public enum IntentCategory {
     HANDOVER_SUMMARY,
     ONBOARDING_GUIDE,
     ONBOARDING_FLOW,
+    IT_SUPPORT_TICKET,
     GENERAL_CHAT
 }
