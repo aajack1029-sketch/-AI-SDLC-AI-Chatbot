@@ -1,0 +1,36 @@
+.trend-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid #d5dbe3;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+}
+.trend-toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.trend-toolbar h3 { margin: 0; margin-right: auto; }
+.trend-toolbar select { padding: 4px 8px; border: 1px solid #ccc; border-radius: 6px; }
+.trend-error { color: #b42318; margin: 10px 0 0; }
+.trend-empty { color: #666; margin: 10px 0 0; }
+.trend-legend { list-style: none; padding: 0; margin: 12px 0 4px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.trend-legend li { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #374151; }
+.trend-chart { position: relative; }
+.trend-chart > svg { width: 100%; height: auto; touch-action: none; display: block; }
+.trend-grid { stroke: #e5e7eb; stroke-width: 1; }
+.trend-axis { font-size: 12px; fill: #6b7280; }
+.trend-crosshair { stroke: #9ca3af; stroke-width: 1; stroke-dasharray: 3 3; }
+.trend-tooltip {
+  position: absolute; top: 8px; pointer-events: none; min-width: 150px;
+  padding: 8px 10px; background: #fff; border: 1px solid #d5dbe3; border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); font-size: 13px;
+}
+.trend-tooltip-title { color: #6b7280; margin-bottom: 4px; }
+.trend-tooltip-row { display: flex; align-items: center; gap: 6px; white-space: nowrap; line-height: 1.5; }
+.trend-tooltip-row svg { flex: none; }
+.trend-tooltip-row strong { color: #111827; min-width: 46px; }
+.trend-tooltip-row span { color: #6b7280; }
+.trend-table-wrap { overflow-x: auto; margin-top: 8px; }
+.trend-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.trend-table caption { text-align: left; color: #6b7280; margin-bottom: 6px; }
+.trend-table th, .trend-table td { padding: 6px 10px; border-bottom: 1px solid #eef1f5; text-align: right; white-space: nowrap; }
+.trend-table thead th:first-child, .trend-table tbody th { text-align: left; font-weight: 600; }
+.trend-note { margin: 8px 0 0; font-size: 12px; color: #6b7280; }

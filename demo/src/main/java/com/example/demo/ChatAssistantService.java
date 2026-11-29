@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import com.example.demo.analytics.AnalyticsChatHandler;
 import com.example.demo.analytics.AnalyticsIntentRules;
+import com.example.demo.analytics.PerformanceChatHandler;
 import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.itsupport.ItTicketRules;
 import com.example.demo.onboarding.OnboardingFlowHandler;
@@ -73,6 +74,7 @@ public class ChatAssistantService {
     private OnboardingFlowHandler onboardingFlowHandler;
     private ItTicketHandler itTicketHandler;
     private AnalyticsChatHandler analyticsChatHandler;
+    private PerformanceChatHandler performanceChatHandler;
 
     public ChatAssistantService(
             ChatClient.Builder chatClientBuilder,
@@ -135,6 +137,12 @@ public class ChatAssistantService {
         this.analyticsChatHandler = analyticsChatHandler;
     }
 
+    /** 每週進度與績效指標 (事實全由 SQL 計算)；沒有注入時退回一般流程。 */
+    @Autowired(required = false)
+    public void setPerformanceChatHandler(PerformanceChatHandler performanceChatHandler) {
+        this.performanceChatHandler = performanceChatHandler;
+    }
+
     public String askAssistant(String userQuery, String userRole) {
         return respond(userQuery, userRole).answer();
     }
@@ -194,6 +202,8 @@ public class ChatAssistantService {
                 ? List.of(IntentCategory.HANDOVER_SUMMARY)
                 : analyticsChatHandler != null && AnalyticsIntentRules.isStagnationRequest(userQuery)
                 ? List.of(IntentCategory.ANALYTICS_STAGNATION)
+                : performanceChatHandler != null && AnalyticsIntentRules.isTrendRequest(userQuery)
+                ? List.of(IntentCategory.ANALYTICS_TREND)
                 : OnboardingFlowRules.parse(userQuery).isPresent()
                 ? List.of(IntentCategory.ONBOARDING_FLOW)
                 : OnboardingIntentRules.isOnboardingRequest(userQuery)
@@ -212,6 +222,11 @@ public class ChatAssistantService {
                 return new ChatResult(
                         List.of(IntentCategory.HANDOVER_SUMMARY), reply.answer(), reply.status());
             }
+        }
+        if (intents.contains(IntentCategory.ANALYTICS_TREND) && performanceChatHandler != null) {
+            PerformanceChatHandler.Reply reply = performanceChatHandler.handle(userQuery, userRole);
+            rememberTurn(conversationId, userQuery, reply.answer());
+            return new ChatResult(List.of(IntentCategory.ANALYTICS_TREND), reply.answer(), reply.status());
         }
         if (intents.contains(IntentCategory.ANALYTICS_STAGNATION) && analyticsChatHandler != null) {
             AnalyticsChatHandler.Reply reply = analyticsChatHandler.handle(userQuery, userRole);

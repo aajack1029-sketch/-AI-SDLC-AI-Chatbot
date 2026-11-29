@@ -22,4 +22,17 @@ class AnalyticsIntentRulesTests {
         assertThat(AnalyticsIntentRules.isStagnationRequest("開 IT 工單：筆電無法連上公司 VPN")).isFalse();
         assertThat(AnalyticsIntentRules.isStagnationRequest(null)).isFalse();
     }
+
+    @Test
+    void recognisesWeeklyTrendAndPerformanceQuestions() {
+        assertThat(AnalyticsIntentRules.isTrendRequest("給我每週進度趨勢")).isTrue();
+        assertThat(AnalyticsIntentRules.isTrendRequest("本週績效指標如何")).isTrue();
+        assertThat(AnalyticsIntentRules.isTrendRequest("畫出進度折線圖")).isTrue();
+        assertThat(AnalyticsIntentRules.isTrendRequest("陳大明的每週表現")).isTrue();
+        assertThat(AnalyticsIntentRules.isTrendRequest("哪些任務停滯了？")).isFalse();
+        assertThat(AnalyticsIntentRules.isTrendRequest("最近有哪些工作日報提到測試？")).isFalse();
+        assertThat(AnalyticsIntentRules.isTrendRequest("新人導引進度")).isFalse();
+        assertThat(AnalyticsIntentRules.isTrendRequest("幫我整理我的交接")).isFalse();
+        assertThat(AnalyticsIntentRules.isTrendRequest(null)).isFalse();
+    }
 }

@@ -9,6 +9,7 @@ import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.mockito.ArgumentCaptor;
 import com.example.demo.analytics.AnalyticsChatHandler;
+import com.example.demo.analytics.PerformanceChatHandler;
 import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.onboarding.OnboardingFlowHandler;
 import com.example.demo.onboarding.OnboardingKnowledgeService;
@@ -970,6 +971,28 @@ class ChatAssistantServiceTests {
 
         assertThat(result.intents()).containsExactly(IntentCategory.ANALYTICS_STAGNATION);
         assertThat(result.answer()).contains("停滯任務偵測");
+        verifyNoInteractions(intentClassifier, chatClient);
+    }
+
+    @Test
+    void weeklyTrendQuestionsGoToThePerformanceHandlerWithoutTheClassifierOrTheModel() {
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        PerformanceChatHandler handler = mock(PerformanceChatHandler.class);
+        when(handler.handle("本週績效指標如何", "MANAGER")).thenReturn(
+                new PerformanceChatHandler.Reply("【每週進度與績效】", ChatStatus.SUCCESS));
+        service.setPerformanceChatHandler(handler);
+
+        ChatAssistantService.ChatResult result = service.respond("c1", "本週績效指標如何", "MANAGER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.ANALYTICS_TREND);
+        assertThat(result.answer()).contains("每週進度與績效");
         verifyNoInteractions(intentClassifier, chatClient);
     }
 
