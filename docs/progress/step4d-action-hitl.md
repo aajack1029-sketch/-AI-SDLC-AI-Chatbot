@@ -28,3 +28,33 @@
 3. 再開一張，按「取消」→ 沒有建立工單；紀錄為「已取消」
 4. 再開一張，不要按，直接再說另一件 IT 問題 → 舊的被取代（紀錄為「已取消」）
 5. mgr_test：操作紀錄看得到 dev_test 的所有紀錄（含操作人）；dev_test 只看到自己的
+
+## 實測結果
+1. dev_test 說「開 IT 工單：筆電無法連上公司 VPN」→ 出現確認卡片（尚未送出）：
+
+   ![確認卡片](img/step4d-card.png)
+
+2. 操作紀錄多一筆「等待確認」（員工只看到自己的）：
+
+   ![等待確認](img/step4d-log-proposed.png)
+
+3. 按卡片「確認建立」→ 建立 IT-0002；紀錄變成「已執行」並附工單編號：
+
+   ![已建立](img/step4d-confirmed.png)
+   ![已執行](img/step4d-log-executed.png)
+
+4. 之後舊卡片自動變灰，提示「此卡片已處理或已失效」：
+
+   ![舊卡片失效](img/step4d-old-card-settled.png)
+
+5. 另開一張後按「取消」→ 沒有建立工單，紀錄為「已取消」：
+
+   ![取消](img/step4d-cancel.png)
+
+6. 再開一張但不按，直接再開新的 → 舊草稿被取代：
+
+   ![新草稿取代舊草稿](img/step4d-replaced-draft.png)
+
+7. mgr_test 的操作紀錄看得到 dev_test 的全部紀錄（含操作人；「被新的草稿取代」「使用者取消」「IT-0002 已執行」）：
+
+   ![主管看到全部](img/step4d-manager-log.png)
