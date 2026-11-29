@@ -20,7 +20,8 @@ public class AlertChatHandler {
 
     static final int MAX_LISTED = 10;
     private static final Pattern RULE = Pattern.compile(
-            "(?:有哪些|有沒有|查看|我的|目前|最新|未處理|待處理).{0,4}(?:提醒|警示|警報)|停滯提醒|待處理提醒");
+            "(?:有哪些|有沒有|查看|我的|目前|最新|未處理|待處理).{0,4}(?:提醒|警示|警報)|停滯提醒|待處理提醒"
+                    + "|[^\\s，,。]的(?:停滯)?(?:提醒|警示|警報)(?:清單|列表|事項)?(?!我)");
 
     public record Reply(String answer, ChatStatus status) {}
 
