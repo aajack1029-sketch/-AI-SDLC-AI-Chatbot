@@ -2,6 +2,7 @@ package com.example.demo.onboarding;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -21,6 +22,7 @@ public class OnboardingStepCatalog {
 
     private final List<OnboardingStep> steps;
 
+    @Autowired
     public OnboardingStepCatalog() {
         try (InputStream in = getClass().getResourceAsStream(RESOURCE)) {
             if (in == null) {

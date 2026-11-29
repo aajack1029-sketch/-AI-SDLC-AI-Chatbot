@@ -3,6 +3,7 @@ package com.example.demo.onboarding;
 import com.example.demo.report.DailyReportSqlRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -35,6 +36,7 @@ public class MentorService {
     private final List<Module> modules;
     private final Map<String, String> contacts;
 
+    @Autowired
     public MentorService(DailyReportSqlRepository reportRepository) {
         this.reportRepository = reportRepository;
         try {

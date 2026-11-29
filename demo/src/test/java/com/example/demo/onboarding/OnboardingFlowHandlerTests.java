@@ -98,7 +98,7 @@ class OnboardingFlowHandlerTests {
 
         OnboardingFlowHandler.Reply reply = handler.handle("新人導引進度", EMAIL, null);
 
-        assertThat(reply.answer()).contains("第 8 天 / 30 天", "第 7 步（第 7 天起）寫下第一份日報")
+        assertThat(reply.answer()).contains("第 8 天 / 30 天", "另有 4 項待完成的步驟", "第 8 步（第 14 天起）")
                 .doesNotContain("Mentor：");
     }
 

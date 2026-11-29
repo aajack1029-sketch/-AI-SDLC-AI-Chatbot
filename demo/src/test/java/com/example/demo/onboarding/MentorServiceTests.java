@@ -66,7 +66,7 @@ class MentorServiceTests {
         assertThat(result.recommendations().get(0).contact()).isEqualTo("chen@example.com");
         ArgumentCaptor<List<String>> keywords = ArgumentCaptor.forClass(List.class);
         verify(repository).countTasksByKeywords(keywords.capture(), eq(List.of("DEVELOPER", "PUBLIC")));
-        assertThat(keywords.getValue()).contains("前端", "React", "打包");
+        assertThat(keywords.getValue()).containsExactly("React", "打包");
     }
 
     @Test
