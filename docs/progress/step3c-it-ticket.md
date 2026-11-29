@@ -25,9 +25,23 @@
 ## 測試
 新增 `ItTicketRulesTests`、`ItTicketRepositoryTests`、`ItSupportToolsTests`（未確認絕不建立）、`ItTicketHandlerTests`（草稿→確認、取消、過期、他人不能確認、不重複建立、對話獨立），並補 `ChatAssistantServiceTests` 路由。驗證：`.\mvnw.cmd clean test`，通過後重啟後端。（雲端環境無法編譯 Java；前端 `tsc`／`eslint`／`build` 已通過。）
 
-## 實測句子
-1. 開 IT 工單：筆電無法連上公司 VPN → 應出現草稿且「尚未建立」
-2. 取消 → 應回「沒有建立任何 IT 工單」
-3. 開 IT 工單：需要安裝 IntelliJ 授權 → 再回「確認建立」→ 應回工單編號
-4. 再說一次「確認建立」→ 應回「沒有待確認」，不會再建一張
-5. 開 IT 工單（沒有內容）→ 應請你描述問題
+## 實測結果
+後端 191 個測試全過後，以 dev_test 實測：
+
+草稿（尚未建立）→ 取消：
+
+![草稿](img/step3c-draft.png)
+![取消](img/step3c-cancel.png)
+
+第二張草稿 → 確認建立 → 產生 IT-0001：
+
+![第二張草稿](img/step3c-second-draft.png)
+![確認建立](img/step3c-confirmed.png)
+
+再說一次「確認建立」不會重複建立；只說「開 IT 工單」會請使用者描述問題：
+
+![無草稿與無內容](img/step3c-no-draft-and-empty.png)
+
+## 實測發現
+- 測試時不小心把「接著輸入『確認建立』」整句複製進描述，草稿因此帶有這段文字；流程本身正確（先草稿、確認後才建立），只是示範 IT-0001 的描述有多餘文字。
+- 沒有草稿時單獨說「確認建立」，目前會交給一般對話（意圖 `GENERAL_CHAT`），由模型回覆「沒有待確認的草稿」，**確實沒有建立工單**，但回覆是模型生成的、句子可能被截斷。刻意不在伺服器端攔截，因為「確認」這類字也會用在交接 Issue 的確認流程，攔截會誤傷；Step 4 的確認卡片會用明確的按鈕取代文字確認。
