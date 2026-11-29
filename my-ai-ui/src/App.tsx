@@ -12,6 +12,7 @@ import {
 import { auth } from './firebase'
 import HandoverPanel from './HandoverPanel'
 import OnboardingPanel from './OnboardingPanel'
+import TrendPanel from './TrendPanel'
 import './App.css'
 
 type Role = 'DEVELOPER' | 'MANAGER' | 'ADMIN'
@@ -137,6 +138,16 @@ const onboardingApiUrl =
     ),
   ).toString()
 
+const analyticsApiUrl =
+  import.meta.env.VITE_ANALYTICS_API_URL ||
+  new URL(
+    '/api/v1/analytics',
+    new URL(
+      import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
+      window.location.origin,
+    ),
+  ).toString()
+
 const handoverApiUrl =
   import.meta.env.VITE_HANDOVER_API_URL ||
   new URL(
@@ -252,6 +263,10 @@ function App() {
     {
       label: '📉 ANALYTICS_STAGNATION・停滯任務',
       question: '哪些任務停滯了？',
+    },
+    {
+      label: '📈 ANALYTICS_TREND・每週趨勢',
+      question: '本週績效指標如何？',
     },
     {
       label: '🐙 GITHUB_SDLC・GitHub Issue',
@@ -602,6 +617,12 @@ function App() {
         apiUrl={handoverApiUrl}
       />
 
+      <TrendPanel
+        key={`trend-${user.uid}-${selectedRole}`}
+        user={user}
+        baseUrl={analyticsApiUrl}
+      />
+
       {selectedRole === 'DEVELOPER' && (
         <OnboardingPanel
           key={`onb-${user.uid}`}
@@ -612,7 +633,7 @@ function App() {
 
       <div style={{ marginBottom: '14px' }}>
         <div style={{ marginBottom: '8px', fontSize: '14px', color: '#666' }}>
-          快速體驗八種資料情境：
+          快速體驗九種資料情境：
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {quickScenarios.map((scenario) => (

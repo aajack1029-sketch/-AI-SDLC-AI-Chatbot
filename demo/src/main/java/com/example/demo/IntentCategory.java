@@ -9,5 +9,6 @@ public enum IntentCategory {
     ONBOARDING_FLOW,
     IT_SUPPORT_TICKET,
     ANALYTICS_STAGNATION,
+    ANALYTICS_TREND,
     GENERAL_CHAT
 }
