@@ -30,3 +30,17 @@ CREATE TABLE IF NOT EXISTS user_authors (
     email  VARCHAR(200) PRIMARY KEY,
     author VARCHAR(100) NOT NULL
 );
+
+-- 新人導引 (Step 3b)：每位新人的到職日與 Mentor，以及已完成的導引步驟。
+CREATE TABLE IF NOT EXISTS onboarding_profiles (
+    email      VARCHAR(200) PRIMARY KEY,
+    start_date DATE         NOT NULL,
+    mentor     VARCHAR(100)
+);
+
+CREATE TABLE IF NOT EXISTS onboarding_step_progress (
+    email        VARCHAR(200) NOT NULL,
+    step_id      INT          NOT NULL,
+    completed_at TIMESTAMP    NOT NULL,
+    PRIMARY KEY (email, step_id)
+);

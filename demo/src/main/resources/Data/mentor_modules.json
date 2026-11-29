@@ -1,0 +1,66 @@
+[
+  {
+    "module": "前端",
+    "keywords": [
+      "前端",
+      "React",
+      "Vite",
+      "Tailwind",
+      "元件",
+      "Lint",
+      "打包"
+    ]
+  },
+  {
+    "module": "後端 / API",
+    "keywords": [
+      "API",
+      "後端",
+      "Spring",
+      "Postman",
+      "REST",
+      "資料庫",
+      "SQL",
+      "Payload"
+    ]
+  },
+  {
+    "module": "雲端 / DevOps",
+    "keywords": [
+      "GCP",
+      "雲端",
+      "Docker",
+      "部署",
+      "防火牆",
+      "成本",
+      "Kubernetes",
+      "CI/CD"
+    ]
+  },
+  {
+    "module": "資安",
+    "keywords": [
+      "資安",
+      "Prompt Injection",
+      "防火牆",
+      "JWT",
+      "權限",
+      "RBAC",
+      "加密",
+      "漏洞"
+    ]
+  },
+  {
+    "module": "AI / 資料",
+    "keywords": [
+      "Prompt",
+      "Embedding",
+      "向量",
+      "Qdrant",
+      "Gemini",
+      "模型",
+      "MCP",
+      "檢索"
+    ]
+  }
+]

@@ -6,5 +6,6 @@ public enum IntentCategory {
     GITHUB_SDLC,
     HANDOVER_SUMMARY,
     ONBOARDING_GUIDE,
+    ONBOARDING_FLOW,
     GENERAL_CHAT
 }

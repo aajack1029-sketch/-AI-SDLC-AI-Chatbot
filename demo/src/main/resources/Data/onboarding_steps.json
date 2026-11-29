@@ -1,0 +1,72 @@
+[
+  {
+    "step": 1,
+    "day_from": 1,
+    "title": "領取設備並確認可登入",
+    "description": "領取筆電與周邊設備，確認可開機並登入公司帳號。",
+    "doc_ref": "DOC-SOP-DAY1-001"
+  },
+  {
+    "step": 2,
+    "day_from": 1,
+    "title": "取得公司帳號與權限",
+    "description": "確認已有公司 Email、GitHub 組織邀請與 Firebase 測試帳號；缺少的請向 IT 窗口申請。",
+    "doc_ref": "DOC-SOP-DAY1-001"
+  },
+  {
+    "step": 3,
+    "day_from": 1,
+    "title": "與 Mentor 見面並約定每週一對一",
+    "description": "認識你的 Mentor，約定每週固定的一對一時間，並加入團隊聊天頻道。",
+    "doc_ref": "DOC-SOP-DAY1-001"
+  },
+  {
+    "step": 4,
+    "day_from": 2,
+    "title": "安裝開發工具",
+    "description": "安裝 Git、JDK 21、Node.js LTS、Docker Desktop 與 VS Code，並設定 git user.name / user.email。",
+    "doc_ref": "DOC-SOP-ENV-001"
+  },
+  {
+    "step": 5,
+    "day_from": 3,
+    "title": "取得環境變數檔並啟動 Qdrant、後端、前端",
+    "description": "向 Mentor 取得環境變數檔（不可提交到 Git），依序啟動 Qdrant、後端與前端，瀏覽器能開啟 localhost:5173。",
+    "doc_ref": "DOC-SOP-ENV-001"
+  },
+  {
+    "step": 6,
+    "day_from": 5,
+    "title": "在本機跑通測試",
+    "description": "在 demo 資料夾執行 .\\mvnw.cmd clean test，看到 BUILD SUCCESS。",
+    "doc_ref": "DOC-SOP-ENV-001"
+  },
+  {
+    "step": 7,
+    "day_from": 7,
+    "title": "寫下第一份日報",
+    "description": "依日報撰寫指南寫下你的第一份日報，並用聊天視窗「新增日報：」提交。",
+    "doc_ref": "DOC-SOP-REPORT-001"
+  },
+  {
+    "step": 8,
+    "day_from": 14,
+    "title": "在 Mentor 協助下完成第一個小型修正",
+    "description": "挑一個文件或測試的小修正，練習建立分支、提交與推送。",
+    "doc_ref": "DOC-SOP-GIT-001"
+  },
+  {
+    "step": 9,
+    "day_from": 21,
+    "title": "提出第一個 Pull Request",
+    "description": "獨立完成一個小功能並提出 Pull Request，附上說明與畫面截圖，接受 code review。",
+    "doc_ref": "DOC-SOP-GIT-001"
+  },
+  {
+    "step": 10,
+    "day_from": 30,
+    "title": "與主管進行 30 天回顧",
+    "description": "與主管回顧這 30 天的學習，確認接下來的學習方向。",
+    "doc_ref": "DOC-SOP-DAY30-001"
+  }
+]

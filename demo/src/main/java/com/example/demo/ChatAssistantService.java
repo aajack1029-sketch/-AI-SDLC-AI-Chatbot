@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import com.example.demo.onboarding.OnboardingFlowHandler;
+import com.example.demo.onboarding.OnboardingFlowRules;
 import com.example.demo.onboarding.OnboardingIntentRules;
 import com.example.demo.onboarding.OnboardingKnowledgeService;
 import com.example.demo.report.AuthorResolver;
@@ -64,6 +66,7 @@ public class ChatAssistantService {
     private HandoverChatHandler handoverChatHandler;
     private AuthorResolver authorResolver;
     private OnboardingKnowledgeService onboardingKnowledgeService;
+    private OnboardingFlowHandler onboardingFlowHandler;
 
     public ChatAssistantService(
             ChatClient.Builder chatClientBuilder,
@@ -106,6 +109,12 @@ public class ChatAssistantService {
     @Autowired(required = false)
     public void setOnboardingKnowledgeService(OnboardingKnowledgeService onboardingKnowledgeService) {
         this.onboardingKnowledgeService = onboardingKnowledgeService;
+    }
+
+    /** 新人導引的操作指令 (查進度、標記完成、Mentor)；沒有注入時退回一般對話。 */
+    @Autowired(required = false)
+    public void setOnboardingFlowHandler(OnboardingFlowHandler onboardingFlowHandler) {
+        this.onboardingFlowHandler = onboardingFlowHandler;
     }
 
     public String askAssistant(String userQuery, String userRole) {
@@ -156,6 +165,8 @@ public class ChatAssistantService {
 
         List<IntentCategory> intents = HandoverIntentRules.isHandoverSummaryRequest(userQuery)
                 ? List.of(IntentCategory.HANDOVER_SUMMARY)
+                : OnboardingFlowRules.parse(userQuery).isPresent()
+                ? List.of(IntentCategory.ONBOARDING_FLOW)
                 : OnboardingIntentRules.isOnboardingRequest(userQuery)
                 ? List.of(IntentCategory.ONBOARDING_GUIDE)
                 : intentClassifier.classify(userQuery);
@@ -171,6 +182,16 @@ public class ChatAssistantService {
                 rememberTurn(conversationId, userQuery, reply.answer());
                 return new ChatResult(
                         List.of(IntentCategory.HANDOVER_SUMMARY), reply.answer(), reply.status());
+            }
+        }
+        if (intents.contains(IntentCategory.ONBOARDING_FLOW)) {
+            if (onboardingFlowHandler == null) {
+                intents = List.of(IntentCategory.GENERAL_CHAT);
+            } else {
+                OnboardingFlowHandler.Reply reply = onboardingFlowHandler.handle(userQuery);
+                rememberTurn(conversationId, userQuery, reply.answer());
+                return new ChatResult(
+                        List.of(IntentCategory.ONBOARDING_FLOW), reply.answer(), reply.status());
             }
         }
         if (intents.contains(IntentCategory.ONBOARDING_GUIDE)) {
