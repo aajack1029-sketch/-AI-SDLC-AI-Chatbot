@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import com.example.demo.itsupport.ItTicketHandler;
+import com.example.demo.itsupport.ItTicketRules;
 import com.example.demo.onboarding.OnboardingFlowHandler;
 import com.example.demo.onboarding.OnboardingFlowRules;
 import com.example.demo.onboarding.OnboardingIntentRules;
@@ -67,6 +69,7 @@ public class ChatAssistantService {
     private AuthorResolver authorResolver;
     private OnboardingKnowledgeService onboardingKnowledgeService;
     private OnboardingFlowHandler onboardingFlowHandler;
+    private ItTicketHandler itTicketHandler;
 
     public ChatAssistantService(
             ChatClient.Builder chatClientBuilder,
@@ -117,6 +120,12 @@ public class ChatAssistantService {
         this.onboardingFlowHandler = onboardingFlowHandler;
     }
 
+    /** IT 工單 (先給草稿、確認後才建立)；沒有注入時退回一般對話。 */
+    @Autowired(required = false)
+    public void setItTicketHandler(ItTicketHandler itTicketHandler) {
+        this.itTicketHandler = itTicketHandler;
+    }
+
     public String askAssistant(String userQuery, String userRole) {
         return respond(userQuery, userRole).answer();
     }
@@ -161,6 +170,15 @@ public class ChatAssistantService {
 
         if (githubFilters != null) {
             return respondToFilteredGitHubEvents(conversationId, userQuery, userRole, githubFilters);
+        }
+
+        if (itTicketHandler != null
+                && (ItTicketRules.isRequest(userQuery)
+                    || (itTicketHandler.hasPendingDraft(conversationId)
+                        && (ItTicketRules.isConfirmation(userQuery) || ItTicketRules.isCancellation(userQuery))))) {
+            ItTicketHandler.Reply reply = itTicketHandler.handle(conversationId, userQuery);
+            rememberTurn(conversationId, userQuery, reply.answer());
+            return new ChatResult(List.of(IntentCategory.IT_SUPPORT_TICKET), reply.answer(), reply.status());
         }
 
         List<IntentCategory> intents = HandoverIntentRules.isHandoverSummaryRequest(userQuery)

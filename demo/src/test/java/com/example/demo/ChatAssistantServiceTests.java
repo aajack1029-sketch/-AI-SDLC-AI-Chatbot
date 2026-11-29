@@ -8,6 +8,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.mockito.ArgumentCaptor;
+import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.onboarding.OnboardingFlowHandler;
 import com.example.demo.onboarding.OnboardingKnowledgeService;
 import com.example.demo.report.AuthorResolver;
@@ -919,6 +920,34 @@ class ChatAssistantServiceTests {
 
         assertThat(result.status()).isEqualTo(ChatStatus.GUARDRAIL_BLOCKED);
         verifyNoInteractions(handler);
+    }
+
+    @Test
+    void itTicketRequestsAndConfirmationsGoToTheTicketFlowBeforeAnyModelCall() {
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        ItTicketHandler handler = mock(ItTicketHandler.class);
+        when(handler.handle("c1", "開 IT 工單：筆電無法連上 VPN")).thenReturn(
+                new ItTicketHandler.Reply("【IT 工單草稿】尚未建立", ChatStatus.SUCCESS));
+        when(handler.handle("c1", "確認建立")).thenReturn(
+                new ItTicketHandler.Reply("✅ 已建立 IT 工單 IT-0001", ChatStatus.SUCCESS));
+        service.setItTicketHandler(handler);
+
+        ChatAssistantService.ChatResult draft = service.respond("c1", "開 IT 工單：筆電無法連上 VPN", "DEVELOPER");
+        when(handler.hasPendingDraft("c1")).thenReturn(true);
+        ChatAssistantService.ChatResult confirmed = service.respond("c1", "確認建立", "DEVELOPER");
+
+        assertThat(draft.intents()).containsExactly(IntentCategory.IT_SUPPORT_TICKET);
+        assertThat(draft.answer()).contains("尚未建立");
+        assertThat(confirmed.intents()).containsExactly(IntentCategory.IT_SUPPORT_TICKET);
+        assertThat(confirmed.answer()).contains("IT-0001");
+        verifyNoInteractions(intentClassifier, chatClient);
     }
 
     private static ChatAssistantService createService(
