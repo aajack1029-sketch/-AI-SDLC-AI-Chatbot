@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useRef, useState, type FormEvent } from 'react'
 import axios, { AxiosError } from 'axios'
 import { FirebaseError } from 'firebase/app'
 import {
@@ -12,6 +12,9 @@ import {
 import { auth } from './firebase'
 import HandoverPanel from './HandoverPanel'
 import AlertPanel from './AlertPanel'
+import ActionLogPanel from './ActionLogPanel'
+import './ActionLogPanel.css'
+import type { ActionCardData } from './actions'
 import OnboardingPanel from './OnboardingPanel'
 import TrendPanel from './TrendPanel'
 import './App.css'
@@ -36,6 +39,7 @@ interface Message {
   status?: ChatStatus
   intent?: string | string[]
   references?: ChatSource[]
+  action?: ActionCardData | null
 }
 
 interface GitHubEventFilters {
@@ -58,6 +62,7 @@ interface ChatApiResponse {
   sources?: string[] | null
   references?: (Partial<ChatSource> | string)[] | Partial<ChatSource> | string | null
   sourceUrls?: string[]
+  action?: ActionCardData | null
   source?: string | string[] | null
 }
 
@@ -153,6 +158,16 @@ const alertsApiUrl =
   import.meta.env.VITE_ALERTS_API_URL ||
   new URL(
     '/api/v1/alerts',
+    new URL(
+      import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
+      window.location.origin,
+    ),
+  ).toString()
+
+const actionsApiUrl =
+  import.meta.env.VITE_ACTIONS_API_URL ||
+  new URL(
+    '/api/v1/actions',
     new URL(
       import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
       window.location.origin,
@@ -421,6 +436,7 @@ function App() {
           ? response.data.intents
           : response.data.intent ?? undefined,
         references,
+        action: response.data.action ?? undefined,
       }
 
       setMessages((previous) => [...previous, aiMessage])
@@ -639,6 +655,13 @@ function App() {
         isManager={selectedRole === 'MANAGER'}
       />
 
+      <ActionLogPanel
+        key={`actions-${user.uid}-${selectedRole}`}
+        user={user}
+        baseUrl={actionsApiUrl}
+        isManager={selectedRole === 'MANAGER'}
+      />
+
       <TrendPanel
         key={`trend-${user.uid}-${selectedRole}`}
         user={user}
@@ -699,6 +722,46 @@ function App() {
                 ? renderSecurityBadge(message.status)
                 : null}
               <p className="message-text">{message.text}</p>
+              {message.sender === 'ai' && message.action ? (
+                <div
+                  className={`action-card${index === messages.length - 1 ? '' : ' settled'}`}
+                  role="group"
+                  aria-label="需要確認的動作"
+                >
+                  <div className="action-card-title">📝 {message.action.title}</div>
+                  <dl>
+                    {message.action.fields.map((field) => (
+                      <Fragment key={field.label}>
+                        <dt>{field.label}</dt>
+                        <dd>{field.value}</dd>
+                      </Fragment>
+                    ))}
+                  </dl>
+                  {index === messages.length - 1 ? (
+                    <>
+                      <div className="action-card-buttons">
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => void handleSend(message.action?.confirmMessage)}
+                        >
+                          ✅ {message.action.confirmLabel}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => void handleSend(message.action?.cancelMessage)}
+                        >
+                          ✖ {message.action.cancelLabel}
+                        </button>
+                      </div>
+                      <p className="action-card-hint">按下「確認」之前不會建立任何東西；10 分鐘內有效。</p>
+                    </>
+                  ) : (
+                    <p className="action-card-hint">此卡片已處理或已失效，請看後續的回覆。</p>
+                  )}
+                </div>
+              ) : null}
               {message.sender === 'ai' && message.references?.length ? (
                 <div className="message-sources">
                   <strong>📍 資料來源</strong>

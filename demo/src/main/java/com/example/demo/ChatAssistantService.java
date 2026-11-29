@@ -19,6 +19,7 @@ import com.example.demo.alerts.AlertChatHandler;
 import com.example.demo.analytics.AnalyticsChatHandler;
 import com.example.demo.analytics.AnalyticsIntentRules;
 import com.example.demo.analytics.PerformanceChatHandler;
+import com.example.demo.actions.ActionCard;
 import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.itsupport.ItTicketRules;
 import com.example.demo.onboarding.OnboardingFlowHandler;
@@ -203,7 +204,8 @@ public class ChatAssistantService {
                         && (ItTicketRules.isConfirmation(userQuery) || ItTicketRules.isCancellation(userQuery))))) {
             ItTicketHandler.Reply reply = itTicketHandler.handle(conversationId, userQuery);
             rememberTurn(conversationId, userQuery, reply.answer());
-            return new ChatResult(List.of(IntentCategory.IT_SUPPORT_TICKET), reply.answer(), reply.status());
+            return new ChatResult(List.of(IntentCategory.IT_SUPPORT_TICKET), reply.answer(), List.of(),
+                    reply.status(), reply.card());
         }
 
         List<IntentCategory> intents = HandoverIntentRules.isHandoverSummaryRequest(userQuery)
@@ -759,15 +761,21 @@ public class ChatAssistantService {
             List<IntentCategory> intents,
             String answer,
             List<ChatSource> references,
-            ChatStatus status) {
+            ChatStatus status,
+            ActionCard action) {
         public ChatResult {
             intents = List.copyOf(intents);
             references = references == null ? List.of() : List.copyOf(references);
             Objects.requireNonNull(status, "status must not be null");
         }
 
+        public ChatResult(
+                List<IntentCategory> intents, String answer, List<ChatSource> references, ChatStatus status) {
+            this(intents, answer, references, status, null);
+        }
+
         public ChatResult(List<IntentCategory> intents, String answer, List<ChatSource> references) {
-            this(intents, answer, references, ChatStatus.SUCCESS);
+            this(intents, answer, references, ChatStatus.SUCCESS, null);
         }
 
         public ChatResult(List<IntentCategory> intents, String answer) {

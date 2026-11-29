@@ -1,5 +1,6 @@
 package com.example.demo;
 
+import com.example.demo.actions.ActionCard;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -49,7 +50,8 @@ public class ChatController {
                 : chatAssistantService.respondForUser(
                         userId, conversationId, request.message(), role, request.filters());
         return ResponseEntity.ok(new ChatResponse(
-                result.status(), result.answer(), result.intent(), result.intents(), result.references()));
+                result.status(), result.answer(), result.intent(), result.intents(), result.references(),
+                result.action()));
     }
 
     private static boolean isValidConversationId(String conversationId) {
@@ -96,7 +98,8 @@ public class ChatController {
             String answer,
             IntentCategory intent,
             List<IntentCategory> intents,
-            List<ChatAssistantService.ChatSource> references) {
+            List<ChatAssistantService.ChatSource> references,
+            ActionCard action) {
         public ChatResponse {
             if (status == null) {
                 throw new IllegalArgumentException("status must not be null");
@@ -108,8 +111,14 @@ public class ChatController {
             references = references == null ? List.of() : List.copyOf(references);
         }
 
+        public ChatResponse(
+                ChatStatus status, String answer, IntentCategory intent, List<IntentCategory> intents,
+                List<ChatAssistantService.ChatSource> references) {
+            this(status, answer, intent, intents, references, null);
+        }
+
         public ChatResponse(ChatStatus status, String answer) {
-            this(status, answer, null, List.of(), List.of());
+            this(status, answer, null, List.of(), List.of(), null);
         }
 
         public ChatResponse(

@@ -1,0 +1,37 @@
+.action-log-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid #d5dbe3;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+}
+.action-log-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.action-log-header h3 { margin: 0; }
+.action-log-hint { margin: 6px 0 0; font-size: 12px; color: #6b7280; }
+.action-log-error { margin: 8px 0 0; color: #b42318; }
+.action-log-empty { margin: 10px 0 0; color: #666; }
+.action-log-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; max-height: 260px; overflow-y: auto; }
+.action-log-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 14px; }
+.action-log-type { font-weight: 600; margin-right: 4px; }
+.action-log-meta { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.action-log-status { flex: none; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 10px; border: 1px solid #d0d5dd; color: #475467; background: #f2f4f7; }
+.action-log-status.status-executed { color: #067647; background: #ecfdf3; border-color: #abefc6; }
+.action-log-status.status-proposed { color: #b54708; background: #fff4e5; border-color: #f7c98b; }
+.action-log-status.status-failed { color: #b42318; background: #fef3f2; border-color: #fecdca; }
+
+.action-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid #f7c98b;
+  border-radius: 8px;
+  background: #fffaf0;
+  font-size: 14px;
+}
+.action-card.settled { border-color: #e5e7eb; background: #f9fafb; color: #6b7280; }
+.action-card-title { font-weight: 700; margin-bottom: 6px; }
+.action-card dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.action-card dt { color: #6b7280; }
+.action-card dd { margin: 0; word-break: break-word; }
+.action-card-buttons { display: flex; gap: 8px; margin-top: 10px; }
+.action-card-hint { margin: 8px 0 0; font-size: 12px; color: #6b7280; }
