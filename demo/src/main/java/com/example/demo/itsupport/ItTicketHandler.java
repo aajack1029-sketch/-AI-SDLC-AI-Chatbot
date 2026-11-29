@@ -1,8 +1,14 @@
 package com.example.demo.itsupport;
 
 import com.example.demo.ChatStatus;
+import com.example.demo.actions.ActionCard;
+import com.example.demo.actions.ActionLogRepository;
 import com.example.demo.report.AuthorResolver;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
@@ -10,20 +16,30 @@ import org.springframework.util.StringUtils;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 聊天視窗的 IT 工單流程 (Step 3c)：先整理草稿 → 使用者回覆「確認建立」才寫入 → 「取消」則丟棄。
  * 草稿只存在伺服器記憶體、綁定對話與登入帳號，10 分鐘過期；沒有確認就不會建立任何工單。
- * (完整的確認卡片與稽核紀錄在 Step 4。)
+ * Step 4d：回覆附上「確認卡片」(前端按鈕等同送出「確認建立」／「取消」)，並把提出、確認、取消、逾時、失敗
+ * 都寫進 agent_action_logs 稽核紀錄。
  */
 @Component
 public class ItTicketHandler {
 
-    public record Reply(String answer, ChatStatus status) {}
+    public record Reply(String answer, ChatStatus status, ActionCard card) {
+        public Reply(String answer, ChatStatus status) {
+            this(answer, status, null);
+        }
+    }
 
-    private record Draft(String email, String category, String summary, Instant expiresAt) {}
+    private record Draft(String email, String category, String summary, Instant expiresAt, Long logId) {}
+
+    static final String ACTION_TYPE = "IT_TICKET";
+    private static final Logger LOG = LoggerFactory.getLogger(ItTicketHandler.class);
 
     static final Duration DRAFT_TTL = Duration.ofMinutes(10);
     private static final int MIN_DESCRIPTION_LENGTH = 4;
@@ -32,6 +48,7 @@ public class ItTicketHandler {
     private final AuthorResolver authorResolver;
     private final Clock clock;
     private final Map<String, Draft> drafts = new ConcurrentHashMap<>();
+    private ActionLogRepository actionLog;
 
     @Autowired
     public ItTicketHandler(ItSupportTools tools, AuthorResolver authorResolver) {
@@ -44,22 +61,33 @@ public class ItTicketHandler {
         this.clock = clock;
     }
 
+    @Autowired(required = false)
+    public void setActionLog(ActionLogRepository actionLog) {
+        this.actionLog = actionLog;
+    }
+
     /** 這個對話是否有尚未過期、等待確認的草稿。 */
     public boolean hasPendingDraft(String conversationId) {
         Draft draft = conversationId == null ? null : drafts.get(conversationId);
         if (draft != null && !draft.expiresAt().isAfter(clock.instant())) {
             drafts.remove(conversationId);
+            logResolved(draft, ActionLogRepository.EXPIRED, "逾時未確認");
             return false;
         }
         return draft != null;
     }
 
     public Reply handle(String conversationId, String userQuery) {
-        return handle(conversationId, userQuery, authorResolver.resolveEmail(
-                SecurityContextHolder.getContext().getAuthentication()).orElse(null));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return handle(conversationId, userQuery, authorResolver.resolveEmail(authentication).orElse(null),
+                roleOf(authentication));
     }
 
     Reply handle(String conversationId, String userQuery, String email) {
+        return handle(conversationId, userQuery, email, "UNKNOWN");
+    }
+
+    Reply handle(String conversationId, String userQuery, String email, String role) {
         if (!StringUtils.hasText(email)) {
             return new Reply("無法辨識目前登入帳號的 email，無法建立 IT 工單。", ChatStatus.VALIDATION_ERROR);
         }
@@ -69,7 +97,8 @@ public class ItTicketHandler {
                 return confirm(key, email);
             }
             if (ItTicketRules.isCancellation(userQuery)) {
-                drafts.remove(key);
+                Draft cancelled = drafts.remove(key);
+                logResolved(cancelled, ActionLogRepository.CANCELLED, "使用者取消");
                 return new Reply("已取消，沒有建立任何 IT 工單。", ChatStatus.SUCCESS);
             }
         }
@@ -77,10 +106,10 @@ public class ItTicketHandler {
             return new Reply("目前沒有待確認的 IT 工單（草稿可能已過期）。需要的話請重新說明問題。",
                     ChatStatus.VALIDATION_ERROR);
         }
-        return propose(key, email, userQuery);
+        return propose(key, email, role, userQuery);
     }
 
-    private Reply propose(String key, String email, String userQuery) {
+    private Reply propose(String key, String email, String role, String userQuery) {
         String description = ItTicketRules.extractDescription(userQuery);
         boolean noDetail = description.length() < MIN_DESCRIPTION_LENGTH
                 || ItTicketRules.isRequest(description) && description.length() < 12;
@@ -93,8 +122,19 @@ public class ItTicketHandler {
                     .formatted(ItSupportTools.MAX_SUMMARY_LENGTH), ChatStatus.VALIDATION_ERROR);
         }
         String category = ItTicketRules.categorize(description);
-        drafts.values().removeIf(old -> !old.expiresAt().isAfter(clock.instant())); // 順手清掉過期草稿
-        drafts.put(key, new Draft(email, category, description, clock.instant().plus(DRAFT_TTL)));
+        drafts.values().removeIf(old -> {                        // 順手清掉過期草稿
+            boolean expired = !old.expiresAt().isAfter(clock.instant());
+            if (expired) logResolved(old, ActionLogRepository.EXPIRED, "逾時未確認");
+            return expired;
+        });
+        Instant expiresAt = clock.instant().plus(DRAFT_TTL);
+        Draft previous = drafts.put(key, new Draft(email, category, description, expiresAt,
+                logProposed(email, role, category, description)));
+        logResolved(previous, ActionLogRepository.CANCELLED, "被新的草稿取代");
+        ActionCard card = new ActionCard(ACTION_TYPE, "建立 IT 工單（尚未送出）",
+                List.of(new ActionCard.Field("申請人", email), new ActionCard.Field("分類", category),
+                        new ActionCard.Field("問題描述", description)),
+                expiresAt.toString(), "確認建立", "確認建立", "取消", "取消");
         return new Reply("""
                 【IT 工單草稿】尚未建立
                 ・申請人：%s
@@ -102,20 +142,54 @@ public class ItTicketHandler {
                 ・問題描述：%s
 
                 確認無誤請回覆「確認建立」，我才會送出；要放棄請回覆「取消」。（10 分鐘內有效）"""
-                .formatted(email, category, description), ChatStatus.SUCCESS);
+                .formatted(email, category, description), ChatStatus.SUCCESS, card);
     }
 
     private Reply confirm(String key, String email) {
         Draft draft = drafts.remove(key);
         if (draft == null || !draft.email().equalsIgnoreCase(email)) {
+            logResolved(draft, ActionLogRepository.CANCELLED, "確認者與申請人帳號不符");
             return new Reply("找不到屬於你的待確認工單，請重新說明問題。", ChatStatus.VALIDATION_ERROR);
         }
-        ItTicketRepository.Ticket ticket = tools.createItSupportTicket(
-                true, draft.email(), draft.category(), draft.summary());
+        ItTicketRepository.Ticket ticket;
+        try {
+            ticket = tools.createItSupportTicket(true, draft.email(), draft.category(), draft.summary());
+        } catch (RuntimeException exception) {
+            logResolved(draft, ActionLogRepository.FAILED, "建立時發生例外");
+            throw exception;
+        }
         if (ticket == null) {
+            logResolved(draft, ActionLogRepository.FAILED, "建立失敗");
             return new Reply("工單建立失敗，請稍後再試或直接聯絡 IT 窗口。", ChatStatus.VALIDATION_ERROR);
         }
+        logResolved(draft, ActionLogRepository.EXECUTED, ticket.code());
         return new Reply("✅ 已建立 IT 工單 %s\n・分類：%s\n・問題描述：%s\n・狀態：待處理（OPEN）"
                 .formatted(ticket.code(), ticket.category(), ticket.summary()), ChatStatus.SUCCESS);
+    }
+
+    private Long logProposed(String email, String role, String category, String description) {
+        if (actionLog == null) return null;
+        try {
+            return actionLog.propose(email, role, ACTION_TYPE,
+                    "建立 IT 工單（%s）：%s".formatted(category, description), LocalDateTime.now(clock));
+        } catch (RuntimeException exception) { // 稽核寫入失敗不能讓使用者的流程壞掉，但不能悄悄吞掉
+            LOG.warn("寫入操作稽核紀錄失敗", exception);
+            return null;
+        }
+    }
+
+    private void logResolved(Draft draft, String status, String reference) {
+        if (actionLog == null || draft == null || draft.logId() == null) return;
+        try {
+            actionLog.resolve(draft.logId(), status, reference, LocalDateTime.now(clock));
+        } catch (RuntimeException exception) {
+            LOG.warn("更新操作稽核紀錄失敗", exception);
+        }
+    }
+
+    private static String roleOf(Authentication authentication) {
+        if (authentication == null) return "UNKNOWN";
+        return authentication.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_MANAGER"::equals) ? "MANAGER" : "DEVELOPER";
     }
 }

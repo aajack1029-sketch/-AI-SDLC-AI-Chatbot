@@ -1,0 +1,53 @@
+// 代理人操作（Step 4d）：確認卡片與稽核紀錄的型別與 API 呼叫。
+import axios from 'axios'
+
+export interface ActionCardField {
+  label: string
+  value: string
+}
+
+/** 需要使用者確認的動作。按鈕只是把 confirmMessage / cancelMessage 當成聊天訊息送出。 */
+export interface ActionCardData {
+  type: string
+  title: string
+  fields: ActionCardField[]
+  expiresAt?: string
+  confirmLabel: string
+  confirmMessage: string
+  cancelLabel: string
+  cancelMessage: string
+}
+
+export type ActionStatus = 'PROPOSED' | 'EXECUTED' | 'CANCELLED' | 'EXPIRED' | 'FAILED'
+
+export interface ActionLogEntry {
+  id: number
+  actorEmail: string
+  actorRole: string
+  actionType: string
+  summary: string
+  status: ActionStatus
+  resultRef: string | null
+  createdAt: string
+  updatedAt: string
+}
+
+export const ACTION_STATUS_LABEL: Record<ActionStatus, string> = {
+  PROPOSED: '等待確認',
+  EXECUTED: '已執行',
+  CANCELLED: '已取消',
+  EXPIRED: '已逾時',
+  FAILED: '失敗',
+}
+
+export const ACTION_TYPE_LABEL: Record<string, string> = {
+  IT_TICKET: 'IT 工單',
+}
+
+export async function fetchActionLogs(baseUrl: string, token: string): Promise<ActionLogEntry[]> {
+  return (await axios.get<ActionLogEntry[]>(baseUrl, { headers: { Authorization: `Bearer ${token}` } })).data
+}
+
+export function formatLogTime(value: string): string {
+  return value.replace('T', ' ').slice(0, 16)
+}

@@ -68,3 +68,18 @@ CREATE TABLE IF NOT EXISTS analytics_alerts (
     updated_at    TIMESTAMP     NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_analytics_alerts_author_status ON analytics_alerts (author, status);
+
+-- 代理人操作稽核紀錄 (Step 4d)：每一個「會對外／對資料庫產生影響的動作」從提出到結案都留一筆。
+-- PROPOSED (已提出、等待確認) → EXECUTED (確認並已執行) / CANCELLED (使用者取消或被新草稿取代) / EXPIRED (逾時) / FAILED (執行失敗)。
+CREATE TABLE IF NOT EXISTS agent_action_logs (
+    id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+    actor_email  VARCHAR(200)  NOT NULL,
+    actor_role   VARCHAR(20)   NOT NULL,
+    action_type  VARCHAR(50)   NOT NULL,
+    summary      VARCHAR(600)  NOT NULL,
+    status       VARCHAR(20)   NOT NULL,
+    result_ref   VARCHAR(200),
+    created_at   TIMESTAMP     NOT NULL,
+    updated_at   TIMESTAMP     NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agent_action_logs_actor ON agent_action_logs (actor_email, id);
