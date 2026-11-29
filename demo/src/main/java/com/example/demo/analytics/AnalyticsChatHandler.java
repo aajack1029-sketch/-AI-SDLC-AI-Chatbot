@@ -50,7 +50,7 @@ public class AnalyticsChatHandler {
         return new Reply(format(report), ChatStatus.SUCCESS);
     }
 
-    static Optional<String> detectAuthor(String userQuery, List<String> authors) {
+    public static Optional<String> detectAuthor(String userQuery, List<String> authors) {
         if (!StringUtils.hasText(userQuery) || authors == null) {
             return Optional.empty();
         }
