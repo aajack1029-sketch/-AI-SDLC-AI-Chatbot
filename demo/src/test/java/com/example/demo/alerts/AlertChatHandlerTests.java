@@ -47,7 +47,7 @@ class AlertChatHandlerTests {
         AlertChatHandler.Reply reply = handler.handle("目前有哪些提醒", "MANAGER", null);
 
         assertThat(reply.status()).isEqualTo(ChatStatus.SUCCESS);
-        assertThat(reply.answer()).contains("共", "2 則", "1. 陳大明｜整合 SSO 登入流程：已停滯約 18 天（未確認）",
+        assertThat(reply.answer()).contains("目前有 2 則", "1. 陳大明｜整合 SSO 登入流程：已停滯約 18 天（未確認）",
                 "2. 林小華｜整合 SSO 登入流程：已停滯約 18 天（已確認）", "「🔔 提醒」面板");
     }
 
