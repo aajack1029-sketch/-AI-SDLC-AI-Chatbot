@@ -10,5 +10,6 @@ public enum IntentCategory {
     IT_SUPPORT_TICKET,
     ANALYTICS_STAGNATION,
     ANALYTICS_TREND,
+    ALERT_LIST,
     GENERAL_CHAT
 }

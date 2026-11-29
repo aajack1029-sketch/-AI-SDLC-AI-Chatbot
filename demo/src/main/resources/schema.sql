@@ -54,3 +54,17 @@ CREATE TABLE IF NOT EXISTS it_support_tickets (
     status          VARCHAR(20)   NOT NULL,
     created_at      TIMESTAMP     NOT NULL
 );
+
+-- 停滯提醒 (Step 4c)：排程偵測到的停滯任務。OPEN → ACKNOWLEDGED (使用者已看過) → RESOLVED (後來不再停滯)。
+CREATE TABLE IF NOT EXISTS analytics_alerts (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+    author        VARCHAR(100)  NOT NULL,
+    task_name     VARCHAR(500)  NOT NULL,
+    message       VARCHAR(1500) NOT NULL,
+    stagnant_days INT           NOT NULL,
+    as_of         DATE          NOT NULL,
+    status        VARCHAR(20)   NOT NULL,
+    created_at    TIMESTAMP     NOT NULL,
+    updated_at    TIMESTAMP     NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_analytics_alerts_author_status ON analytics_alerts (author, status);
