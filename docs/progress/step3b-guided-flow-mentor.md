@@ -44,7 +44,10 @@
 ![DevOps 推薦](img/step3b-chat-recommend-devops.png)
 
 ## 實測發現與修正
-- **「完成第一步」（中文數字）沒被規則抓到**：原本只認阿拉伯數字（第 1 步），中文數字掉到 LLM 一般對話，Gemini 還自己說「已完成 1 / 10 步」，但實際沒有記錄（隨後查進度仍是 0 / 10）。這是最危險的一種錯誤（模型亂報進度）。修正：步驟編號支援中文數字（一～十九、兩），並補測試；截圖見 `img/step3b-chat-chinese-numeral-before-fix.png`。
+- **「完成第一步」（中文數字）沒被規則抓到**：原本只認阿拉伯數字（第 1 步），中文數字掉到 LLM 一般對話，Gemini 還自己說「已完成 1 / 10 步」，但實際沒有記錄（隨後查進度仍是 0 / 10）。這是最危險的一種錯誤（模型亂報進度）。修正：步驟編號支援中文數字（一～十九、兩），並補測試；修正前截圖見 `img/step3b-chat-chinese-numeral-before-fix.png`，修正後重測如下（已記錄 1 / 10，再查進度一致）：
+
+![修正後](img/step3b-chat-chinese-numeral-after-fix.png)
+![修正後進度](img/step3b-chat-status-after-fix.png)
 - 啟動前兩個測試的預期值寫錯、`MentorService` 有兩個建構子導致 Spring 載入失敗（8 個 Error），已修正。
 
 ## 已知限制
