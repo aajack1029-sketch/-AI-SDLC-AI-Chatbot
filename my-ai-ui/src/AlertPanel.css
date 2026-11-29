@@ -1,0 +1,20 @@
+.alert-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid #d5dbe3;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+}
+.alert-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.alert-header h3 { margin: 0; display: flex; align-items: center; gap: 10px; }
+.alert-count { font-size: 12px; font-weight: 600; color: #b54708; background: #fff4e5; border: 1px solid #f7c98b; border-radius: 10px; padding: 2px 8px; }
+.alert-hint { margin: 6px 0 0; font-size: 12px; color: #6b7280; }
+.alert-notice { margin: 8px 0 0; color: #067647; font-size: 14px; }
+.alert-error { margin: 8px 0 0; color: #b42318; }
+.alert-empty { margin: 10px 0 0; color: #666; }
+.alert-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.alert-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 14px; }
+.alert-item.status-open { border-color: #f7c98b; background: #fffaf0; }
+.alert-item.status-acknowledged { color: #6b7280; }
+.alert-meta { font-size: 12px; color: #6b7280; margin-top: 2px; }

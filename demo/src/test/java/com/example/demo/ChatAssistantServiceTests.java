@@ -8,6 +8,7 @@ import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.mockito.ArgumentCaptor;
+import com.example.demo.alerts.AlertChatHandler;
 import com.example.demo.analytics.AnalyticsChatHandler;
 import com.example.demo.analytics.PerformanceChatHandler;
 import com.example.demo.itsupport.ItTicketHandler;
@@ -993,6 +994,28 @@ class ChatAssistantServiceTests {
 
         assertThat(result.intents()).containsExactly(IntentCategory.ANALYTICS_TREND);
         assertThat(result.answer()).contains("每週進度與績效");
+        verifyNoInteractions(intentClassifier, chatClient);
+    }
+
+    @Test
+    void alertListQuestionsGoToTheAlertHandlerWithoutTheClassifierOrTheModel() {
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        AlertChatHandler handler = mock(AlertChatHandler.class);
+        when(handler.handle("目前有哪些提醒？", "DEVELOPER")).thenReturn(
+                new AlertChatHandler.Reply("【停滯提醒】目前有 1 則", ChatStatus.SUCCESS));
+        service.setAlertChatHandler(handler);
+
+        ChatAssistantService.ChatResult result = service.respond("c1", "目前有哪些提醒？", "DEVELOPER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.ALERT_LIST);
+        assertThat(result.answer()).contains("停滯提醒");
         verifyNoInteractions(intentClassifier, chatClient);
     }
 
