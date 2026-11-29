@@ -59,7 +59,7 @@ public class HandoverService {
         return build(author, start, end, rows, sortBy == null ? SortBy.PRIORITY : sortBy);
     }
 
-    static List<String> accessibleRoles(String role) {
+    public static List<String> accessibleRoles(String role) {
         return switch (role == null ? "" : role.toUpperCase(Locale.ROOT)) {
             case "DEVELOPER" -> List.of("DEVELOPER", "PUBLIC");
             case "MANAGER" -> List.of("MANAGER", "DEVELOPER", "PUBLIC");
@@ -158,7 +158,7 @@ public class HandoverService {
      * 去除空白標點與開頭的狀態動詞 (完成、進行、開始…) 後，符合下列任一條件才合併：
      * 1. 完全相同；2. 較短的名稱 (至少 6 字) 完整包含在較長的名稱內；3. 字元二連詞 Jaccard 相似度 ≥ 0.8。
      */
-    static boolean similar(String a, String b) {
+    public static boolean similar(String a, String b) {
         String x = core(a);
         String y = core(b);
         if (x.isEmpty() || y.isEmpty()) {

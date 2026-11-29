@@ -1,0 +1,447 @@
+[
+  {
+    "report_id": "REP-SIM-20261109-1501",
+    "date": "2026-11-09",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "修正報表頁面欄位對齊問題",
+        "progress_percent": 100,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261113-1502",
+    "date": "2026-11-13",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫權限管理頁面元件測試",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261118-1503",
+    "date": "2026-11-18",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "持續整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫權限管理頁面元件測試",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261124-1504",
+    "date": "2026-11-24",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待後端提供 SSO 回呼網址規格，無法繼續串接"
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261127-1505",
+    "date": "2026-11-27",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "優化前端打包體積",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261110-1901",
+    "date": "2026-11-10",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "更新 Docker 映像基底版本",
+        "progress_percent": 100,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261116-1902",
+    "date": "2026-11-16",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立測試環境 VPN 存取規則",
+        "progress_percent": 70,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261123-1903",
+    "date": "2026-11-23",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "持續調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立測試環境 VPN 存取規則",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261127-1904",
+    "date": "2026-11-27",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "規劃部署流程自動化腳本",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261109-7301",
+    "date": "2026-11-09",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "實作 API Gateway 速率限制功能",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261113-7302",
+    "date": "2026-11-13",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "實作 API Gateway 速率限制功能",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "補齊閘道日誌欄位",
+        "progress_percent": 100,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261119-7303",
+    "date": "2026-11-19",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "實作 API Gateway 速率限制功能",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261125-7304",
+    "date": "2026-11-25",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "實作 API Gateway 速率限制功能",
+        "progress_percent": 100,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫速率限制壓力測試腳本",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261111-4301",
+    "date": "2026-11-11",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理資安檢查清單",
+        "progress_percent": 100,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261117-4302",
+    "date": "2026-11-17",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "兩項高風險弱點等待開發團隊排程修補"
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261124-4303",
+    "date": "2026-11-24",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "高風險弱點仍未排入開發排程"
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261110-4601",
+    "date": "2026-11-10",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "擴充 RAG 檢索評估題庫",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261116-4602",
+    "date": "2026-11-16",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "擴充 RAG 檢索評估題庫",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261120-4603",
+    "date": "2026-11-20",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "擴充 RAG 檢索評估題庫",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SIM-20261126-4604",
+    "date": "2026-11-26",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（模擬補充資料）",
+    "tasks": [
+      {
+        "task_name": "擴充 RAG 檢索評估題庫",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  }
+]
