@@ -2,6 +2,7 @@ package com.example.demo.itsupport;
 
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
@@ -21,6 +22,7 @@ public class ItSupportTools {
     private final ItTicketRepository repository;
     private final Clock clock;
 
+    @Autowired
     public ItSupportTools(ItTicketRepository repository) {
         this(repository, Clock.systemDefaultZone());
     }
