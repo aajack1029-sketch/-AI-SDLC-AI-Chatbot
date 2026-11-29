@@ -56,3 +56,7 @@
    ![修正前：掉到一般聊天](img/step4c-employee-chat-before-fix.png)
 
    **修正**：`AlertChatHandler` 規則新增「X 的提醒／警示／警報（清單、列表、事項）」句型（「明天開會的提醒我」這種不會誤判）。修正後同樣的問法會走 `ALERT_LIST`，員工被 RBAC 擋下並顯示「在您的權限範圍內無法查看這些提醒」。
+
+   **修正後實測**：意圖為 `ALERT_LIST`，員工被 RBAC 擋下（「員工只能查看自己的提醒」）：
+
+   ![修正後：RBAC 擋下](img/step4c-employee-chat-after-fix.png)
