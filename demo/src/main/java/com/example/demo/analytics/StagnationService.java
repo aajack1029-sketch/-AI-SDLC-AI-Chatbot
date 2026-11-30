@@ -3,6 +3,7 @@ package com.example.demo.analytics;
 import com.example.demo.report.DailyReportSqlRepository;
 import com.example.demo.report.DailyReportSqlRepository.TaskRow;
 import com.example.demo.report.HandoverService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -16,12 +17,15 @@ import java.util.List;
 /**
  * 停滯任務偵測 (Step 4a)。全部由 SQL 資料與規則計算，不經過 LLM。
  *
- * <p>同一件任務 (名稱相似，沿用交接摘要的比對規則) 在近 {@value #WINDOW_DAYS} 天內：
- * <ul>
- *   <li>NO_PROGRESS：至少回報 {@value #MIN_APPEARANCES} 次、跨度至少 {@value #MIN_SPAN_DAYS} 天，
- *       但進度增加不到 {@value #MIN_PROGRESS_GAIN} 個百分點，且尚未完成；</li>
- *   <li>BLOCKED：最近連續兩次回報都標記卡關，且尚未完成。</li>
- * </ul>
+ * <p>同一件任務 (名稱相似，沿用交接摘要的比對規則、尚未完成) 在近 {@value #WINDOW_DAYS} 天內，
+ * 下面三項條件 <b>符合任 N 項</b> 就視為停滯 (N 預設 {@value #DEFAULT_MIN_CONDITIONS}，可用
+ * {@code app.stagnation.min-conditions} 調成 1～3)：
+ * <ol>
+ *   <li>A 進度幾乎沒動：至少回報 2 次，進度增加不到 {@value #MIN_PROGRESS_GAIN} 個百分點；</li>
+ *   <li>B 目前卡關：最新一次回報標記卡關；</li>
+ *   <li>C 拖了一陣子：至少回報 {@value #MIN_APPEARANCES} 次、跨度至少 {@value #MIN_SPAN_DAYS} 天。</li>
+ * </ol>
+ * 另外，最近連續兩次回報都卡關 (BLOCKED) 不論條件數量一律視為停滯。
  * 基準日預設為所選作者「最新一份日報」的日期，因此資料不是今天的也能正常分析。
  */
 @Service
@@ -32,19 +36,33 @@ public class StagnationService {
     public static final int MIN_SPAN_DAYS = 7;
     public static final int MIN_PROGRESS_GAIN = 10;
 
-    public enum Reason { NO_PROGRESS, BLOCKED }
+    public static final int DEFAULT_MIN_CONDITIONS = 2;
+
+    /** NO_PROGRESS：進度幾乎沒動；BLOCKED：連續兩次卡關；CURRENTLY_BLOCKED：目前卡關 (只有最新一次)。 */
+    public enum Reason { NO_PROGRESS, BLOCKED, CURRENTLY_BLOCKED }
 
     public record Item(
             String author, String taskName, int appearances, LocalDate firstDate, LocalDate lastDate,
             int firstProgress, int lastProgress, boolean blocked, String blockerNote,
             List<Reason> reasons, int stagnantDays) {}
 
-    public record Report(LocalDate asOf, LocalDate from, int windowDays, int authorsChecked, List<Item> items) {}
+    public record Report(LocalDate asOf, LocalDate from, int windowDays, int authorsChecked, List<Item> items,
+                         int minConditions) {
+        public Report(LocalDate asOf, LocalDate from, int windowDays, int authorsChecked, List<Item> items) {
+            this(asOf, from, windowDays, authorsChecked, items, DEFAULT_MIN_CONDITIONS);
+        }
+    }
 
     private final DailyReportSqlRepository repository;
+    private int minConditions = DEFAULT_MIN_CONDITIONS;
 
     public StagnationService(DailyReportSqlRepository repository) {
         this.repository = repository;
+    }
+
+    @Value("${app.stagnation.min-conditions:2}")
+    public void setMinConditions(int minConditions) {
+        this.minConditions = Math.max(1, Math.min(3, minConditions));
     }
 
     /**
@@ -66,19 +84,19 @@ public class StagnationService {
             }
         }
         if (end == null) {
-            return new Report(null, null, WINDOW_DAYS, authors.size(), List.of());
+            return new Report(null, null, WINDOW_DAYS, authors.size(), List.of(), minConditions);
         }
         LocalDate start = end.minusDays(WINDOW_DAYS - 1L);
 
         List<Item> items = new ArrayList<>();
         for (String author : authors) {
-            items.addAll(analyze(author, repository.findTaskRows(author, start, end, roles), end));
+            items.addAll(analyze(author, repository.findTaskRows(author, start, end, roles), end, minConditions));
         }
         items.sort(Comparator
                 .comparing((Item item) -> !item.reasons().contains(Reason.BLOCKED))
                 .thenComparing(Comparator.comparingInt(Item::stagnantDays).reversed())
                 .thenComparing(Item::author));
-        return new Report(end, start, WINDOW_DAYS, authors.size(), List.copyOf(items));
+        return new Report(end, start, WINDOW_DAYS, authors.size(), List.copyOf(items), minConditions);
     }
 
     private List<String> selectAuthors(String role, String requesterAuthor, String requestedAuthor) {
@@ -100,6 +118,10 @@ public class StagnationService {
 
     /** @param rows 同一位作者的任務列，依日報日期由舊到新 */
     static List<Item> analyze(String author, List<TaskRow> rows, LocalDate asOf) {
+        return analyze(author, rows, asOf, DEFAULT_MIN_CONDITIONS);
+    }
+
+    static List<Item> analyze(String author, List<TaskRow> rows, LocalDate asOf, int minConditions) {
         List<List<TaskRow>> clusters = new ArrayList<>();
         for (TaskRow row : rows) {
             List<TaskRow> match = null;
@@ -123,19 +145,27 @@ public class StagnationService {
             if (last.progressPercent() >= 100) {
                 continue;
             }
+            boolean noProgress = cluster.size() >= 2
+                    && last.progressPercent() - first.progressPercent() < MIN_PROGRESS_GAIN;     // 條件 A
+            boolean blockedNow = last.blocked();                                                   // 條件 B
+            boolean longRunning = cluster.size() >= MIN_APPEARANCES
+                    && ChronoUnit.DAYS.between(first.reportDate(), last.reportDate()) >= MIN_SPAN_DAYS; // 條件 C
+            int met = (noProgress ? 1 : 0) + (blockedNow ? 1 : 0) + (longRunning ? 1 : 0);
+            boolean byConditions = met >= minConditions;
+            boolean blockedTwice = cluster.size() >= 2 && blockedNow && cluster.get(cluster.size() - 2).blocked();
+
             List<Reason> reasons = new ArrayList<>();
             LocalDate since = null;
-            boolean noProgress = cluster.size() >= MIN_APPEARANCES
-                    && ChronoUnit.DAYS.between(first.reportDate(), last.reportDate()) >= MIN_SPAN_DAYS
-                    && last.progressPercent() - first.progressPercent() < MIN_PROGRESS_GAIN;
-            if (noProgress) {
+            if (byConditions && noProgress) {
                 reasons.add(Reason.NO_PROGRESS);
                 since = first.reportDate();
             }
-            boolean blockedNow = cluster.size() >= 2
-                    && last.blocked() && cluster.get(cluster.size() - 2).blocked();
-            if (blockedNow) {
+            if (blockedTwice) {
                 reasons.add(Reason.BLOCKED);
+            } else if (byConditions && blockedNow) {
+                reasons.add(Reason.CURRENTLY_BLOCKED);
+            }
+            if (blockedNow && (blockedTwice || byConditions)) {
                 int index = cluster.size() - 1;
                 while (index > 0 && cluster.get(index - 1).blocked()) {
                     index--;

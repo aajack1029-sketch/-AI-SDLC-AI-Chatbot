@@ -112,8 +112,8 @@ public class AlertService {
         StringBuilder text = new StringBuilder("【停滯提醒】%s｜%s：%d%% → %d%%，已停滯約 %d 天"
                 .formatted(item.author(), item.taskName(), item.firstProgress(), item.lastProgress(),
                         item.stagnantDays()));
-        if (item.reasons().contains(Reason.BLOCKED)) {
-            text.append("，連續卡關");
+        if (item.reasons().contains(Reason.BLOCKED) || item.reasons().contains(Reason.CURRENTLY_BLOCKED)) {
+            text.append(item.reasons().contains(Reason.BLOCKED) ? "，連續卡關" : "，目前卡關");
             if (StringUtils.hasText(item.blockerNote())) {
                 text.append("（").append(item.blockerNote()).append("）");
             }

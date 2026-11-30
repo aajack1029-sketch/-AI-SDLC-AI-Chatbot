@@ -62,9 +62,12 @@ public class AnalyticsChatHandler {
         if (report.asOf() == null) {
             return "目前沒有可分析的日報資料。";
         }
-        String criteria = "判斷條件：近 %d 天內同一任務至少回報 %d 次、跨度 ≥ %d 天，進度增加不到 %d 個百分點；或最近連續兩次回報都卡關。"
-                .formatted(StagnationService.WINDOW_DAYS, StagnationService.MIN_APPEARANCES,
-                        StagnationService.MIN_SPAN_DAYS, StagnationService.MIN_PROGRESS_GAIN);
+        int needed = report.minConditions();
+        String criteria = ("判斷條件：近 %d 天內，同一任務（未完成）符合下列任 %d 項即視為停滯："
+                + "①進度增加不到 %d 個百分點（至少回報 2 次）；②最新一次回報標記卡關；"
+                + "③回報 ≥ %d 次且跨度 ≥ %d 天。另外，最近連續兩次回報都卡關也一律列入。")
+                .formatted(StagnationService.WINDOW_DAYS, needed, StagnationService.MIN_PROGRESS_GAIN,
+                        StagnationService.MIN_APPEARANCES, StagnationService.MIN_SPAN_DAYS);
         if (report.items().isEmpty()) {
             return "【停滯任務偵測】%s ～ %s（檢查 %d 位同仁）\n沒有發現停滯的任務。\n%s".formatted(
                     report.from(), report.asOf(), report.authorsChecked(), criteria);
@@ -76,8 +79,8 @@ public class AnalyticsChatHandler {
             text.append("\n%d. %s｜%s：%d%% → %d%%，%d 次回報，已停滯約 %d 天"
                     .formatted(index++, item.author(), item.taskName(), item.firstProgress(),
                             item.lastProgress(), item.appearances(), item.stagnantDays()));
-            if (item.reasons().contains(Reason.BLOCKED)) {
-                text.append("\n   🚧 連續卡關");
+            if (item.reasons().contains(Reason.BLOCKED) || item.reasons().contains(Reason.CURRENTLY_BLOCKED)) {
+                text.append(item.reasons().contains(Reason.BLOCKED) ? "\n   🚧 連續卡關" : "\n   🚧 目前卡關");
                 if (StringUtils.hasText(item.blockerNote())) {
                     text.append("：").append(item.blockerNote());
                 }

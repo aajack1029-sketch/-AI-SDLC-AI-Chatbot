@@ -27,6 +27,7 @@ import com.example.demo.onboarding.OnboardingFlowRules;
 import com.example.demo.onboarding.OnboardingIntentRules;
 import com.example.demo.onboarding.OnboardingKnowledgeService;
 import com.example.demo.report.AuthorResolver;
+import com.example.demo.report.DailyReportSqlRepository;
 import com.example.demo.report.HandoverChatHandler;
 import com.example.demo.report.HandoverIntentRules;
 import com.example.demo.security.InputSanitizer;
@@ -72,6 +73,7 @@ public class ChatAssistantService {
     private final VectorStore githubEventsVectorStore;
     private HandoverChatHandler handoverChatHandler;
     private AuthorResolver authorResolver;
+    private DailyReportSqlRepository dailyReportRepository;
     private OnboardingKnowledgeService onboardingKnowledgeService;
     private OnboardingFlowHandler onboardingFlowHandler;
     private ItTicketHandler itTicketHandler;
@@ -114,6 +116,12 @@ public class ChatAssistantService {
     @Autowired(required = false)
     public void setAuthorResolver(AuthorResolver authorResolver) {
         this.authorResolver = authorResolver;
+    }
+
+    /** 注入後，員工指名查詢「其他同仁」的日報時直接以固定文字回覆 (Step 5a)，不再交給模型回答。 */
+    @Autowired(required = false)
+    public void setDailyReportRepository(DailyReportSqlRepository dailyReportRepository) {
+        this.dailyReportRepository = dailyReportRepository;
     }
 
     /** 新人導引與公司政策由專屬的 Qdrant collection 回答；沒有注入時退回一般對話。 */
@@ -285,6 +293,15 @@ public class ChatAssistantService {
                     .tools(sdLcActionTools)
                     .call()
                     .content());
+        }
+
+        if (intents.contains(IntentCategory.DAILY_STATUS)
+                && "DEVELOPER".equalsIgnoreCase(userRole)
+                && asksAboutAnotherColleague(userQuery)) {
+            String denied = "在您的權限範圍內無法查看其他同仁的日報，員工只能查詢自己的日報。"
+                    + "如果需要其他同仁的進度，請直接詢問該同仁或主管。";
+            rememberTurn(conversationId, userQuery, denied);
+            return new ChatResult(intents, denied, List.of(), ChatStatus.RBAC_DENIED);
         }
 
         if (intents.equals(List.of(IntentCategory.DAILY_STATUS))
@@ -536,6 +553,19 @@ public class ChatAssistantService {
                 .similarityThreshold(0.55)
                 .filterExpression(accessFilter.build())
                 .build();
+    }
+
+    /** 問題裡有指名一位「不是自己」的同仁 (只有在已注入作者對應與日報資料庫時才會判斷)。 */
+    private boolean asksAboutAnotherColleague(String query) {
+        if (authorResolver == null || dailyReportRepository == null) {
+            return false;
+        }
+        String mentioned = AnalyticsChatHandler.detectAuthor(query, dailyReportRepository.findAuthors()).orElse(null);
+        if (mentioned == null) {
+            return false;
+        }
+        String own = authorResolver.resolve(SecurityContextHolder.getContext().getAuthentication()).orElse(null);
+        return !mentioned.equals(own);
     }
 
     private boolean hasManagerOnlyDailyReportMatch(String query) {

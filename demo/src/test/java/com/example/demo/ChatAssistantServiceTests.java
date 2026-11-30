@@ -338,6 +338,45 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void developerAskingAboutAnotherColleagueGetsAFixedDeniedReplyWithoutSearchingOrCallingTheModel() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+        AuthorResolver authorResolver = mock(AuthorResolver.class);
+        when(authorResolver.resolve(any())).thenReturn(java.util.Optional.of("林小華"));
+        service.setAuthorResolver(authorResolver);
+        com.example.demo.report.DailyReportSqlRepository reports =
+                mock(com.example.demo.report.DailyReportSqlRepository.class);
+        when(reports.findAuthors()).thenReturn(java.util.List.of("陳大明", "林小華"));
+        service.setDailyReportRepository(reports);
+
+        ChatAssistantService.ChatResult result = service.respond("陳大明最近做了什麼？", "DEVELOPER");
+
+        assertThat(result.status()).isEqualTo(ChatStatus.RBAC_DENIED);
+        assertThat(result.answer()).isEqualTo("在您的權限範圍內無法查看其他同仁的日報，員工只能查詢自己的日報。"
+                + "如果需要其他同仁的進度，請直接詢問該同仁或主管。");
+        verifyNoInteractions(dailyReports);
+    }
+
+    @Test
+    void developerAskingAboutThemselvesIsNotBlockedByTheColleagueCheck() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+        AuthorResolver authorResolver = mock(AuthorResolver.class);
+        when(authorResolver.resolve(any())).thenReturn(java.util.Optional.of("林小華"));
+        service.setAuthorResolver(authorResolver);
+        com.example.demo.report.DailyReportSqlRepository reports =
+                mock(com.example.demo.report.DailyReportSqlRepository.class);
+        when(reports.findAuthors()).thenReturn(java.util.List.of("陳大明", "林小華"));
+        service.setDailyReportRepository(reports);
+
+        service.respond("林小華最近做了什麼？", "DEVELOPER");
+
+        verify(dailyReports).similaritySearch(any(SearchRequest.class));
+    }
+
+    @Test
     void developerWithoutAuthorMappingMatchesNoDailyReports() {
         VectorStore dailyReports = mock(VectorStore.class);
         ChatAssistantService service = createService(
