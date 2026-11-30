@@ -64,28 +64,6 @@ class VectorIngestionServiceTests {
     }
 
     @Test
-    void writesSyntheticManagerReportWithManagerAccessLabel() throws Exception {
-        VectorStore knowledgeDocsVectorStore = mock(VectorStore.class);
-        VectorStore dailyReportsVectorStore = mock(VectorStore.class);
-        VectorIngestionService service = new VectorIngestionService(
-                knowledgeDocsVectorStore,
-                dailyReportsVectorStore,
-                new ObjectMapper(),
-                chatClientBuilder(),
-                true,
-                0);
-
-        service.run();
-
-        verify(dailyReportsVectorStore, atLeastOnce()).add(argThat(documents ->
-                documents.stream()
-                        .filter(document -> "REP-MOCK-MANAGER-20261102-01"
-                                .equals(document.getMetadata().get("report_id")))
-                        .anyMatch(document -> "MANAGER"
-                                .equals(document.getMetadata().get("role_access")))));
-    }
-
-    @Test
     void marksManagerPerformanceAuditReportsAsManagerOnly() throws Exception {
         VectorStore knowledgeDocsVectorStore = mock(VectorStore.class);
         VectorStore dailyReportsVectorStore = mock(VectorStore.class);

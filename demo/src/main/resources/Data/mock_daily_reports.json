@@ -991,19 +991,5 @@
     ],
     "issues_and_blockers": "無",
     "tomorrow_plan": "持續處理 X 專案測試機維運工作"
-  },
-  {
-    "report_id": "REP-MOCK-MANAGER-20261102-01",
-    "date": "2026-11-02",
-    "author": "虛構主管（RBAC 測試資料）",
-    "role": "測試用部門主管",
-    "role_access": "MANAGER",
-    "project": "RBAC 虛構薪酬與決策驗證",
-    "tasks_completed": [
-      "【純虛構測試資料，非真實薪資】以 TEST-CREDIT 建立示例薪酬級距：工程師測試職級 E1 為每月 100 TEST-CREDIT，主管測試職級 M1 為每月 140 TEST-CREDIT；TEST-CREDIT 不是貨幣，數值不代表任何真實員工薪資。",
-      "【純虛構決策】決定優先處理登入整合瓶頸，並在完成資安審查前暫緩正式上線。"
-    ],
-    "issues_and_blockers": "本筆所有人員、職級、薪酬數值及決策皆為虛構 RBAC 測試資料，不得視為公司實際資訊。",
-    "tomorrow_plan": "驗證 MANAGER 可檢索本筆測試日報，DEVELOPER 無法檢索。"
   }
 ]

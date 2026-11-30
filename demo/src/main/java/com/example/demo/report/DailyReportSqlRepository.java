@@ -59,6 +59,21 @@ public class DailyReportSqlRepository {
         }
     }
 
+    /** 刪除單一日報 (含任務)；回傳是否真的刪到。 */
+    @Transactional
+    public boolean deleteReport(String reportId) {
+        jdbc.sql("DELETE FROM report_tasks WHERE report_id = :id").param("id", reportId).update();
+        return jdbc.sql("DELETE FROM daily_reports WHERE report_id = :id").param("id", reportId).update() > 0;
+    }
+
+    /** 刪除 report_id 以指定前綴開頭的所有日報 (含任務)；回傳刪除的日報數。 */
+    @Transactional
+    public int deleteReportsByIdPrefix(String prefix) {
+        String pattern = prefix.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%";
+        jdbc.sql("DELETE FROM report_tasks WHERE report_id LIKE :p ESCAPE '\\'").param("p", pattern).update();
+        return jdbc.sql("DELETE FROM daily_reports WHERE report_id LIKE :p ESCAPE '\\'").param("p", pattern).update();
+    }
+
     public long countReports() {
         return jdbc.sql("SELECT COUNT(*) FROM daily_reports").query(Long.class).single();
     }

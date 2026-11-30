@@ -36,7 +36,7 @@ class PerformanceServiceTests {
                 .addScript("classpath:schema.sql")
                 .build();
         DailyReportSqlRepository repository = new DailyReportSqlRepository(database);
-        new SupplementReportLoader(repository, true).run();
+        new SupplementReportLoader(repository, true, "/Data/legacy_supplement_fixture.json").run();
         service = new PerformanceService(repository);
     }
 

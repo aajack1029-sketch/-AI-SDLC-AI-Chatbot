@@ -1483,25 +1483,4 @@
     "blocked" : false,
     "blocker_note" : null
   } ]
-}, {
-  "report_id" : "REP-MOCK-MANAGER-20261102-01",
-  "tasks" : [ {
-    "task_name" : "以 TEST-CREDIT 建立示例薪酬級距",
-    "progress_percent" : 100,
-    "priority" : "MEDIUM",
-    "blocked" : false,
-    "blocker_note" : null
-  }, {
-    "task_name" : "決定優先處理登入整合瓶頸並暫緩上線",
-    "progress_percent" : 100,
-    "priority" : "HIGH",
-    "blocked" : false,
-    "blocker_note" : null
-  }, {
-    "task_name" : "驗證 MANAGER 與 DEVELOPER 檢索權限",
-    "progress_percent" : 0,
-    "priority" : "MEDIUM",
-    "blocked" : false,
-    "blocker_note" : null
-  } ]
 } ]

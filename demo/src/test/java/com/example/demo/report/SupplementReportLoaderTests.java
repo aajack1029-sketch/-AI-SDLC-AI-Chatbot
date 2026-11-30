@@ -32,21 +32,36 @@ class SupplementReportLoaderTests {
     }
 
     @Test
-    void bundledSupplementLoadsAndIsMarkedAsSimulatedAndIdempotent() throws Exception {
+    void bundledSimulatedCompanyDataLoadsAndIsMarkedAsSimulatedAndIdempotent() throws Exception {
         SupplementReportLoader loader = new SupplementReportLoader(repository, true);
 
         loader.run();
         loader.run();
 
-        assertThat(repository.countReports()).isEqualTo(20);
-        assertThat(repository.countTasks()).isPositive();
+        assertThat(repository.countReports()).isEqualTo(89);
+        assertThat(repository.countTasks()).isEqualTo(174);
         assertThat(repository.findAuthors()).containsExactlyInAnyOrder("陳大明", "林小華", "張威廉", "黃雅婷", "李哲宇");
         try (var connection = database.getConnection();
                 var rows = connection.createStatement().executeQuery(
-                        "SELECT COUNT(*) FROM daily_reports WHERE project NOT LIKE '%（模擬補充資料）'")) {
+                        "SELECT COUNT(*) FROM daily_reports WHERE project NOT LIKE '%（AI 模擬資料）'")) {
             rows.next();
             assertThat(rows.getInt(1)).isZero();
         }
+    }
+
+    @Test
+    void theLegacyTestFixtureStillLoadsForTheTestsThatRelyOnIt() throws Exception {
+        new SupplementReportLoader(repository, true, "/Data/legacy_supplement_fixture.json").run();
+
+        assertThat(repository.countReports()).isEqualTo(20);
+        assertThat(repository.findAuthors()).containsExactlyInAnyOrder("陳大明", "林小華", "張威廉", "黃雅婷", "李哲宇");
+    }
+
+    @Test
+    void aMissingResourceIsSkippedWithoutFailing() throws Exception {
+        new SupplementReportLoader(repository, true, "/Data/does_not_exist.json").run();
+
+        assertThat(repository.countReports()).isZero();
     }
 
     @Test
