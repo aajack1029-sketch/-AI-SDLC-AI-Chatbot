@@ -6,6 +6,7 @@ import {
   TEAM_COLOR,
   colorMap,
   fetchWeeklyTrend,
+  describeWeights,
   formatValue,
   formatWeek,
   lineSegments,
@@ -255,6 +256,9 @@ export default function TrendPanel({ user, baseUrl }: TrendPanelProps) {
           <p className="trend-note">
             以該週日報裡回報的任務計算；同一任務重複回報會各算一次，代表回報量而非產出量。
           </p>
+          {(metric === 'weightedVolume' || metric === 'weightedAvgProgress') && (
+            <p className="trend-note">{describeWeights(trend.weights)}</p>
+          )}
         </div>
       )}
     </section>

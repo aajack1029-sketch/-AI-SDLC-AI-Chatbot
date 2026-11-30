@@ -10,6 +10,16 @@ export interface WeekPoint {
   blockedCount: number
   avgProgress: number | null
   completionPercent: number | null
+  /** 加權回報量（依優先度與卡關狀態加權後加總；不是績效評分） */
+  weightedVolume: number
+  weightedAvgProgress: number | null
+}
+
+export interface MetricWeights {
+  high: number
+  medium: number
+  low: number
+  blockedFactor: number
 }
 
 export interface WeekSeries {
@@ -23,9 +33,15 @@ export interface WeeklyTrend {
   weekStarts: string[]
   series: WeekSeries[]
   team: WeekSeries | null
+  weights?: MetricWeights
 }
 
-export type MetricKey = 'avgProgress' | 'completionPercent' | 'blockedCount'
+export type MetricKey =
+  | 'avgProgress'
+  | 'completionPercent'
+  | 'blockedCount'
+  | 'weightedVolume'
+  | 'weightedAvgProgress'
 
 export const METRICS: Record<
   MetricKey,
@@ -34,6 +50,8 @@ export const METRICS: Record<
   avgProgress: { label: '平均進度', unit: '%', fixedMax: 100 },
   completionPercent: { label: '完成率', unit: '%', fixedMax: 100 },
   blockedCount: { label: '卡關任務數', unit: '項', fixedMax: null },
+  weightedVolume: { label: '加權回報量', unit: '點', fixedMax: null },
+  weightedAvgProgress: { label: '加權平均進度', unit: '%', fixedMax: 100 },
 }
 
 /** 驗證過的分類色（固定順序，顏色跟著「人」走，不會因篩選而重新分配）。 */
@@ -90,6 +108,15 @@ export function niceMax(max: number): number {
   return Math.ceil(max / step) * step
 }
 
+/** 把加權係數寫成一行說明文字（顯示在圖表下方）。 */
+export function describeWeights(weights: MetricWeights | undefined): string {
+  if (!weights) return ''
+  const n = (value: number) => String(Number(value.toFixed(2)))
+  return `加權回報量＝每項回報的任務依優先度加權（高 ${n(weights.high)}／中 ${n(weights.medium)}／低 ${n(
+    weights.low,
+  )}），卡關且未完成再乘 ${n(weights.blockedFactor)}，加總而得；係數是暫定值、可調整，不是績效評分。`
+}
+
 export function formatWeek(weekStart: string): string {
   return weekStart.slice(5).replace('-', '/')
 }
@@ -97,7 +124,8 @@ export function formatWeek(weekStart: string): string {
 export function formatValue(value: number | null, metric: MetricKey): string {
   if (value === null) return '—'
   const text = Number.isInteger(value) ? String(value) : value.toFixed(1)
-  return `${text}${METRICS[metric].unit === '%' ? '%' : ' 項'}`
+  const unit = METRICS[metric].unit
+  return `${text}${unit === '%' ? '%' : ` ${unit}`}`
 }
 
 export async function fetchWeeklyTrend(

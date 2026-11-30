@@ -68,4 +68,25 @@ class PerformanceChatHandlerTests {
         assertThat(PerformanceChatHandler.format(new Trend(null, null, List.of(), List.of(), null)))
                 .contains("沒有可分析的日報資料");
     }
+
+    @Test
+    void showsTheWeightedVolumeAndExplainsTheCoefficientsWhenTheyAreAvailable() {
+        Series chen = new Series("陳大明", List.of(
+                new WeekPoint(W1, 1, 2, 1, 0, 67.5, 50.0, 2.5, 61.0),
+                new WeekPoint(W2, 2, 3, 0, 2, 36.7, 0.0, 4.6, 36.1)));
+        Trend trend = new Trend(LocalDate.parse("2026-11-27"), W1, List.of(W1, W2), List.of(chen), null,
+                new MetricWeights(1.5, 1.0, 0.7, 1.2));
+
+        String text = PerformanceChatHandler.format(trend);
+
+        assertThat(text).contains(
+                "平均進度 36.7%（較上週 -30.8）；加權回報量 4.6、加權平均進度 36.1%",
+                "高 1.5／中 1／低 0.7", "再乘 1.2", "不是績效評分");
+    }
+
+    @Test
+    void omitsTheWeightedPartForPointsWithoutWeightedValues() {
+        assertThat(PerformanceChatHandler.format(trend())).doesNotContain("加權回報量 ");
+        assertThat(PerformanceChatHandler.weightNote(null)).isEmpty();
+    }
 }
