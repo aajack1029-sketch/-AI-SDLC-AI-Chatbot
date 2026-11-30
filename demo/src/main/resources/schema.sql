@@ -90,3 +90,16 @@ CREATE TABLE IF NOT EXISTS agent_action_log_shares (
     shared_at   TIMESTAMP    NOT NULL,
     expires_at  TIMESTAMP    NOT NULL
 );
+
+-- 操作紀錄清理請求 (Step 5a-3)：排程找出超過保留期限的紀錄，先建立 PENDING 請求，主管確認 (APPROVED) 才刪除；
+-- 主管選擇略過則為 REJECTED。刪除只針對請求當時看到的截止時間之前的紀錄。
+CREATE TABLE IF NOT EXISTS audit_cleanup_requests (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+    cutoff_at     TIMESTAMP    NOT NULL,
+    record_count  INT          NOT NULL,
+    status        VARCHAR(20)  NOT NULL,
+    created_at    TIMESTAMP    NOT NULL,
+    decided_at    TIMESTAMP,
+    decided_by    VARCHAR(200),
+    deleted_count INT          NOT NULL DEFAULT 0
+);
