@@ -67,6 +67,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/analytics/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/alerts/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/actions/**").hasAnyRole("DEVELOPER", "MANAGER")
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
@@ -102,6 +103,7 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/api/v1/analytics/**", configuration);
         source.registerCorsConfiguration("/api/v1/alerts/**", configuration);
         source.registerCorsConfiguration("/api/v1/actions/**", configuration);
+        source.registerCorsConfiguration("/api/v1/admin/**", configuration);
         return source;
     }
 }

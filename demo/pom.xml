@@ -54,6 +54,13 @@
             <artifactId>spring-ai-starter-vector-store-qdrant</artifactId>
         </dependency>
 
+        <!-- 後台使用者管理 (Step 5f)：以 Application Default Credentials 呼叫 Firebase Authentication Admin -->
+        <dependency>
+            <groupId>com.google.firebase</groupId>
+            <artifactId>firebase-admin</artifactId>
+            <version>9.7.0</version>
+        </dependency>
+
         <!-- 結構化統計資料庫 (SQL)：日報任務的進度/優先度/卡關統計。開發用 H2 檔案模式，之後可換 MySQL -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

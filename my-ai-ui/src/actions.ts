@@ -45,6 +45,8 @@ export const ACTION_TYPE_LABEL: Record<string, string> = {
   ACTION_LOG_SHARE: '分享操作紀錄',
   AUDIT_CLEANUP: '清理操作紀錄',
   ONBOARDING_START_DATE: '核准新人到職日',
+  ADMIN_USER_CREATE: '建立帳號',
+  ADMIN_ROLE_CHANGE: '變更角色',
 }
 
 export interface CleanupRequest {
