@@ -1,0 +1,2110 @@
+[
+  {
+    "report_id": "REP-SC-20261103-01",
+    "date": "2026-11-03",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作速率限制功能",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261103-02",
+    "date": "2026-11-03",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立 RAG 評測腳本",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261103-03",
+    "date": "2026-11-03",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建置測試機 Docker Compose 範本",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261103-04",
+    "date": "2026-11-03",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261103-05",
+    "date": "2026-11-03",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "審查 Firebase 權限設定",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261104-01",
+    "date": "2026-11-04",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作速率限制功能",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261104-02",
+    "date": "2026-11-04",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 評測腳本",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261104-03",
+    "date": "2026-11-04",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置測試機 Docker Compose 範本",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261104-04",
+    "date": "2026-11-04",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "修正報表頁面欄位對齊問題",
+        "progress_percent": 100,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261105-01",
+    "date": "2026-11-05",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作速率限制功能",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261105-02",
+    "date": "2026-11-05",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 評測腳本",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261105-03",
+    "date": "2026-11-05",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置測試機 Docker Compose 範本",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261105-04",
+    "date": "2026-11-05",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261105-05",
+    "date": "2026-11-05",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "審查 Firebase 權限設定",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261106-01",
+    "date": "2026-11-06",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作速率限制功能",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261106-02",
+    "date": "2026-11-06",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 評測腳本",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261106-03",
+    "date": "2026-11-06",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置測試機 Docker Compose 範本",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261106-04",
+    "date": "2026-11-06",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261106-05",
+    "date": "2026-11-06",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "審查 Firebase 權限設定",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261109-01",
+    "date": "2026-11-09",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作速率限制功能",
+        "progress_percent": 70,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261109-02",
+    "date": "2026-11-09",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 評測腳本",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261109-03",
+    "date": "2026-11-09",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置測試機 Docker Compose 範本",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261109-04",
+    "date": "2026-11-09",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261109-05",
+    "date": "2026-11-09",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "審查 Firebase 權限設定",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261110-01",
+    "date": "2026-11-10",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作速率限制功能",
+        "progress_percent": 70,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261110-02",
+    "date": "2026-11-10",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 評測腳本",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261110-03",
+    "date": "2026-11-10",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置測試機 Docker Compose 範本",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261110-04",
+    "date": "2026-11-10",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 55,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261110-05",
+    "date": "2026-11-10",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "審查 Firebase 權限設定",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261111-01",
+    "date": "2026-11-11",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作速率限制功能",
+        "progress_percent": 70,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261111-02",
+    "date": "2026-11-11",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 評測腳本",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261111-03",
+    "date": "2026-11-11",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261111-04",
+    "date": "2026-11-11",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 55,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261111-05",
+    "date": "2026-11-11",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "審查 Firebase 權限設定",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261112-01",
+    "date": "2026-11-12",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作速率限制功能",
+        "progress_percent": 100,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261112-02",
+    "date": "2026-11-12",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 評測腳本",
+        "progress_percent": 100,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261112-03",
+    "date": "2026-11-12",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261112-04",
+    "date": "2026-11-12",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261113-01",
+    "date": "2026-11-13",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 20,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261113-02",
+    "date": "2026-11-13",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261113-03",
+    "date": "2026-11-13",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261113-04",
+    "date": "2026-11-13",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 80,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261113-05",
+    "date": "2026-11-13",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261116-01",
+    "date": "2026-11-16",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "串接外部驗證服務",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 20,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261116-02",
+    "date": "2026-11-16",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261116-03",
+    "date": "2026-11-16",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 80,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261116-04",
+    "date": "2026-11-16",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261117-01",
+    "date": "2026-11-17",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "串接外部驗證服務",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待對方提供沙盒金鑰"
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 20,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261117-02",
+    "date": "2026-11-17",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 20,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261117-03",
+    "date": "2026-11-17",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261117-04",
+    "date": "2026-11-17",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "重構儀表板圖表元件",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261117-05",
+    "date": "2026-11-17",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "更新資安合規檢核表",
+        "progress_percent": 40,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261118-01",
+    "date": "2026-11-18",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "串接外部驗證服務",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待對方提供沙盒金鑰"
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 45,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261118-02",
+    "date": "2026-11-18",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 20,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261118-03",
+    "date": "2026-11-18",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 40,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "更新防火牆規則文件",
+        "progress_percent": 100,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261118-04",
+    "date": "2026-11-18",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 20,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261118-05",
+    "date": "2026-11-18",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "更新資安合規檢核表",
+        "progress_percent": 40,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261119-01",
+    "date": "2026-11-19",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "串接外部驗證服務",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 45,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261119-02",
+    "date": "2026-11-19",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 50,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261119-03",
+    "date": "2026-11-19",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 20,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261119-04",
+    "date": "2026-11-19",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "高風險弱點仍未排入開發排程"
+      },
+      {
+        "task_name": "更新資安合規檢核表",
+        "progress_percent": 40,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261120-01",
+    "date": "2026-11-20",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "串接外部驗證服務",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 60,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261120-02",
+    "date": "2026-11-20",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 50,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "比較兩種提示詞版本的回答品質",
+        "progress_percent": 100,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261120-03",
+    "date": "2026-11-20",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261120-04",
+    "date": "2026-11-20",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 45,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261120-05",
+    "date": "2026-11-20",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "高風險弱點仍未排入開發排程"
+      },
+      {
+        "task_name": "更新資安合規檢核表",
+        "progress_percent": 80,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261123-01",
+    "date": "2026-11-23",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261123-02",
+    "date": "2026-11-23",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261123-03",
+    "date": "2026-11-23",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 45,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261123-04",
+    "date": "2026-11-23",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "高風險弱點仍未排入開發排程"
+      },
+      {
+        "task_name": "更新資安合規檢核表",
+        "progress_percent": 80,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261124-01",
+    "date": "2026-11-24",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "設計績效摘要 API 分頁",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "串接外部驗證服務",
+        "progress_percent": 85,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 60,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261124-02",
+    "date": "2026-11-24",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261124-03",
+    "date": "2026-11-24",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 80,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261124-04",
+    "date": "2026-11-24",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 45,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261124-05",
+    "date": "2026-11-24",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "高風險弱點仍未排入開發排程"
+      },
+      {
+        "task_name": "更新資安合規檢核表",
+        "progress_percent": 80,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261125-01",
+    "date": "2026-11-25",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "串接外部驗證服務",
+        "progress_percent": 85,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 70,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261125-02",
+    "date": "2026-11-25",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261125-03",
+    "date": "2026-11-25",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 80,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261125-04",
+    "date": "2026-11-25",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 70,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261125-05",
+    "date": "2026-11-25",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "高風險弱點仍未排入開發排程"
+      },
+      {
+        "task_name": "更新資安合規檢核表",
+        "progress_percent": 80,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261126-01",
+    "date": "2026-11-26",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "串接外部驗證服務",
+        "progress_percent": 100,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 70,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261126-02",
+    "date": "2026-11-26",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261126-03",
+    "date": "2026-11-26",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 80,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261126-04",
+    "date": "2026-11-26",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 70,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261126-05",
+    "date": "2026-11-26",
+    "author": "黃雅婷",
+    "role": "資安工程師",
+    "role_access": "DEVELOPER",
+    "project": "DevSecOps 治理（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "高風險弱點仍未排入開發排程"
+      },
+      {
+        "task_name": "更新資安合規檢核表",
+        "progress_percent": 100,
+        "priority": "LOW",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261127-01",
+    "date": "2026-11-27",
+    "author": "張威廉",
+    "role": "後端工程師",
+    "role_access": "DEVELOPER",
+    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理 API 文件",
+        "progress_percent": 70,
+        "priority": "LOW",
+        "blocked": true,
+        "blocker_note": "等待資安審閱意見"
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261127-02",
+    "date": "2026-11-27",
+    "author": "李哲宇",
+    "role": "AI / Data 工程師",
+    "role_access": "DEVELOPER",
+    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調校 Embedding 切塊策略",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261127-03",
+    "date": "2026-11-27",
+    "author": "林小華",
+    "role": "雲端架構工程師",
+    "role_access": "DEVELOPER",
+    "project": "雲端基建與維運（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "評估 GCP 費用最佳化方案",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  },
+  {
+    "report_id": "REP-SC-20261127-04",
+    "date": "2026-11-27",
+    "author": "陳大明",
+    "role": "高級前端工程師",
+    "role_access": "DEVELOPER",
+    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ]
+  }
+]

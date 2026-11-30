@@ -38,7 +38,7 @@ class AlertServiceTests {
                 .addScript("classpath:schema.sql")
                 .build();
         reports = new DailyReportSqlRepository(database);
-        new SupplementReportLoader(reports, true).run();
+        new SupplementReportLoader(reports, true, "/Data/legacy_supplement_fixture.json").run();
         alerts = new AlertRepository(database);
         service = new AlertService(new StagnationService(reports), alerts,
                 Clock.fixed(Instant.parse("2026-11-29T02:00:00Z"), ZoneId.of("Asia/Taipei")));
