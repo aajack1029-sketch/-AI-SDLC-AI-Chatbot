@@ -29,6 +29,7 @@ public class OnboardingFlowHandler {
     private final MentorService mentorService;
     private final AuthorResolver authorResolver;
     private final Clock clock;
+    private StartDateProposalRepository proposals;
 
     @Autowired
     public OnboardingFlowHandler(
@@ -43,6 +44,12 @@ public class OnboardingFlowHandler {
         this.mentorService = mentorService;
         this.authorResolver = authorResolver;
         this.clock = clock;
+    }
+
+    /** 選擇性注入：有的話，進度回覆會附上到職日提案的狀態 (Step 5c)。 */
+    @Autowired(required = false)
+    public void setProposals(StartDateProposalRepository proposals) {
+        this.proposals = proposals;
     }
 
     /** 以目前請求的登入身分 (Firebase JWT) 處理導引指令。 */
@@ -75,8 +82,9 @@ public class OnboardingFlowHandler {
                     String title = status.steps().stream()
                             .filter(view -> view.step().step() == command.stepNumber())
                             .map(view -> view.step().title()).findFirst().orElse("");
-                    return new Reply("✅ 已記錄第 %d 步完成：%s\n\n%s".formatted(
-                            command.stepNumber(), title, formatStatus(status, contactOf(status))),
+                    return new Reply("✅ 已記錄第 %d 步完成：%s\n\n%s%s".formatted(
+                            command.stepNumber(), title, formatStatus(status, contactOf(status)),
+                            startDateNote(email)),
                             ChatStatus.SUCCESS);
                 } catch (IllegalArgumentException exception) {
                     return new Reply(exception.getMessage(), ChatStatus.VALIDATION_ERROR);
@@ -88,9 +96,26 @@ public class OnboardingFlowHandler {
             }
             default -> {
                 OnboardingFlowService.Status status = flowService.status(email, today);
-                return new Reply(formatStatus(status, contactOf(status)), ChatStatus.SUCCESS);
+                return new Reply(formatStatus(status, contactOf(status)) + startDateNote(email),
+                        ChatStatus.SUCCESS);
             }
         }
+    }
+
+    /** 到職日提案的狀態說明：等待主管核准、已核准或已駁回；沒有提案 (主管預先建立) 時不加任何說明。 */
+    String startDateNote(String email) {
+        if (proposals == null) {
+            return "";
+        }
+        return proposals.findByEmail(email).map(proposal -> switch (proposal.status()) {
+            case StartDateProposalRepository.PENDING -> "\n\n📌 到職日尚待主管核准（目前暫以第一次使用導引的日期計算；"
+                    + "主管可以說「待核准的到職日」處理）。";
+            case StartDateProposalRepository.APPROVED -> "\n\n✅ 到職日已由主管核准（%s）。".formatted(
+                    proposal.finalDate() == null ? proposal.proposedDate() : proposal.finalDate());
+            case StartDateProposalRepository.REJECTED -> "\n\n⚠️ 主管駁回了到職日提議，目前仍暫以第一次使用導引的日期計算；"
+                    + "請向主管確認正式到職日。";
+            default -> "";
+        }).orElse("");
     }
 
     private String contactOf(OnboardingFlowService.Status status) {

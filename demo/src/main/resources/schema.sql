@@ -103,3 +103,18 @@ CREATE TABLE IF NOT EXISTS audit_cleanup_requests (
     decided_by    VARCHAR(200),
     deleted_count INT          NOT NULL DEFAULT 0
 );
+
+-- 新人到職日提案 (Step 5c)：agent 在新人第一次使用導引時依首次使用日提議到職日，主管核准／駁回。
+-- status: PENDING / APPROVED / REJECTED；final_date 是核准時實際採用的日期 (主管可能調整過)。
+CREATE TABLE IF NOT EXISTS onboarding_start_proposals (
+    id            BIGINT AUTO_INCREMENT PRIMARY KEY,
+    email         VARCHAR(200) NOT NULL,
+    proposed_date DATE         NOT NULL,
+    status        VARCHAR(20)  NOT NULL,
+    proposed_at   TIMESTAMP    NOT NULL,
+    decided_by    VARCHAR(200),
+    decided_at    TIMESTAMP,
+    final_date    DATE
+);
+
+CREATE INDEX IF NOT EXISTS idx_start_proposals_email ON onboarding_start_proposals (email);

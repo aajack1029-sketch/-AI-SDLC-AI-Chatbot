@@ -12,5 +12,6 @@ public enum IntentCategory {
     ANALYTICS_TREND,
     ALERT_LIST,
     ACTION_LOG_SHARE,
+    ONBOARDING_START_DATE,
     GENERAL_CHAT
 }
