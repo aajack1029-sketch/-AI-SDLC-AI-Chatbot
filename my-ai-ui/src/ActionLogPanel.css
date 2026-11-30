@@ -35,3 +35,4 @@
 .action-card dd { margin: 0; word-break: break-word; }
 .action-card-buttons { display: flex; gap: 8px; margin-top: 10px; }
 .action-card-hint { margin: 8px 0 0; font-size: 12px; color: #6b7280; }
+.action-log-share { margin: 8px 0 0; font-size: 13px; color: #067647; display: flex; align-items: center; gap: 8px; }

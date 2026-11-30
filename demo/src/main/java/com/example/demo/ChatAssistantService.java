@@ -20,6 +20,8 @@ import com.example.demo.analytics.AnalyticsChatHandler;
 import com.example.demo.analytics.AnalyticsIntentRules;
 import com.example.demo.analytics.PerformanceChatHandler;
 import com.example.demo.actions.ActionCard;
+import com.example.demo.actions.ActionShareHandler;
+import com.example.demo.actions.ActionShareRules;
 import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.itsupport.ItTicketRules;
 import com.example.demo.onboarding.OnboardingFlowHandler;
@@ -77,6 +79,7 @@ public class ChatAssistantService {
     private OnboardingKnowledgeService onboardingKnowledgeService;
     private OnboardingFlowHandler onboardingFlowHandler;
     private ItTicketHandler itTicketHandler;
+    private ActionShareHandler actionShareHandler;
     private AnalyticsChatHandler analyticsChatHandler;
     private PerformanceChatHandler performanceChatHandler;
     private AlertChatHandler alertChatHandler;
@@ -142,6 +145,12 @@ public class ChatAssistantService {
         this.itTicketHandler = itTicketHandler;
     }
 
+    /** 「把我的操作紀錄分享給主管」的確認流程 (Step 5a-2)。 */
+    @Autowired(required = false)
+    public void setActionShareHandler(ActionShareHandler actionShareHandler) {
+        this.actionShareHandler = actionShareHandler;
+    }
+
     /** 停滯任務分析 (事實全由 SQL 規則計算)；沒有注入時退回日報查詢。 */
     @Autowired(required = false)
     public void setAnalyticsChatHandler(AnalyticsChatHandler analyticsChatHandler) {
@@ -204,6 +213,13 @@ public class ChatAssistantService {
 
         if (githubFilters != null) {
             return respondToFilteredGitHubEvents(conversationId, userQuery, userRole, githubFilters);
+        }
+
+        if (actionShareHandler != null && isActionShareTurn(conversationId, userQuery)) {
+            ActionShareHandler.Reply reply = actionShareHandler.handle(conversationId, userQuery);
+            rememberTurn(conversationId, userQuery, reply.answer());
+            return new ChatResult(List.of(IntentCategory.ACTION_LOG_SHARE), reply.answer(), List.of(),
+                    reply.status(), reply.card());
         }
 
         if (itTicketHandler != null
@@ -553,6 +569,24 @@ public class ChatAssistantService {
                 .similarityThreshold(0.55)
                 .filterExpression(accessFilter.build())
                 .build();
+    }
+
+    /**
+     * 這一句是不是屬於「分享操作紀錄」的流程：明確的分享／取消分享要求，或是對「待確認的分享卡片」的回覆。
+     * 同一個對話同時有待確認的 IT 工單草稿時，單純的「取消」優先交給 IT 工單 (避免一句取消兩件事)。
+     */
+    private boolean isActionShareTurn(String conversationId, String userQuery) {
+        if (ActionShareRules.isShareRequest(userQuery) || ActionShareRules.isRevokeRequest(userQuery)) {
+            return true;
+        }
+        if (!actionShareHandler.hasPending(conversationId)) {
+            return false;
+        }
+        if (ActionShareRules.isConfirmation(userQuery)) {
+            return true;
+        }
+        boolean itDraftPending = itTicketHandler != null && itTicketHandler.hasPendingDraft(conversationId);
+        return ActionShareRules.isCancelOfPending(userQuery) && !itDraftPending;
     }
 
     /** 問題裡有指名一位「不是自己」的同仁 (只有在已注入作者對應與日報資料庫時才會判斷)。 */

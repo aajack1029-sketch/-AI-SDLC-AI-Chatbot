@@ -42,10 +42,27 @@ export const ACTION_STATUS_LABEL: Record<ActionStatus, string> = {
 
 export const ACTION_TYPE_LABEL: Record<string, string> = {
   IT_TICKET: 'IT 工單',
+  ACTION_LOG_SHARE: '分享操作紀錄',
+}
+
+export interface ShareStatus {
+  shared: boolean
+  sharedAt: string | null
+  expiresAt: string | null
 }
 
 export async function fetchActionLogs(baseUrl: string, token: string): Promise<ActionLogEntry[]> {
   return (await axios.get<ActionLogEntry[]>(baseUrl, { headers: { Authorization: `Bearer ${token}` } })).data
+}
+
+const authHeader = (token: string) => ({ headers: { Authorization: `Bearer ${token}` } })
+
+export async function fetchShareStatus(baseUrl: string, token: string): Promise<ShareStatus> {
+  return (await axios.get<ShareStatus>(`${baseUrl}/share`, authHeader(token))).data
+}
+
+export async function revokeShare(baseUrl: string, token: string): Promise<ShareStatus> {
+  return (await axios.post<ShareStatus>(`${baseUrl}/share/revoke`, null, authHeader(token))).data
 }
 
 export function formatLogTime(value: string): string {
