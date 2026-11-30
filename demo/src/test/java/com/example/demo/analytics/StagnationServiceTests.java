@@ -98,6 +98,54 @@ class StagnationServiceTests {
     }
 
     @Test
+    void flagsALongRunningTaskThatIsCurrentlyBlockedEvenIfProgressLooksFine() {
+        List<TaskRow> rows = List.of(
+                row("2026-11-09", "設計報表匯出功能", 20, false),
+                row("2026-11-13", "設計報表匯出功能", 50, false),
+                row("2026-11-20", "設計報表匯出功能", 70, true));
+
+        assertThat(StagnationService.analyze("甲", rows, AS_OF)).singleElement().satisfies(item -> {
+            assertThat(item.reasons()).containsExactly(Reason.CURRENTLY_BLOCKED);
+            assertThat(item.stagnantDays()).isEqualTo(7);
+        });
+        assertThat(StagnationService.analyze("甲", rows, AS_OF, 3)).isEmpty();
+    }
+
+    @Test
+    void aSingleBlockedReportAloneIsNotEnough() {
+        assertThat(StagnationService.analyze("甲", List.of(
+                row("2026-11-26", "串接外部驗證服務", 20, true)), AS_OF)).isEmpty();
+    }
+
+    @Test
+    void theNumberOfRequiredConditionsIsAdjustable() {
+        List<TaskRow> twoFlatReports = List.of(
+                row("2026-11-24", "調校切塊策略", 40, false),
+                row("2026-11-27", "調校切塊策略", 40, false));
+
+        assertThat(StagnationService.analyze("甲", twoFlatReports, AS_OF)).isEmpty();
+        assertThat(StagnationService.analyze("甲", twoFlatReports, AS_OF, 1)).singleElement()
+                .satisfies(item -> assertThat(item.reasons()).containsExactly(Reason.NO_PROGRESS));
+    }
+
+    @Test
+    void theServiceReportsAndClampsTheConfiguredConditionCount() {
+        DailyReportSqlRepository repository = new DailyReportSqlRepository(database);
+        StagnationService strict = new StagnationService(repository);
+        strict.setMinConditions(3);
+
+        StagnationService.Report report = strict.detect("MANAGER", null, null, null);
+
+        assertThat(report.minConditions()).isEqualTo(3);
+        assertThat(report.items()).extracting(Item::author).containsExactly("陳大明", "黃雅婷");
+        strict.setMinConditions(9);
+        assertThat(strict.detect("MANAGER", null, null, null).minConditions()).isEqualTo(3);
+        strict.setMinConditions(0);
+        assertThat(strict.detect("MANAGER", null, null, null).minConditions()).isEqualTo(1);
+        assertThat(service.detect("MANAGER", null, null, null).minConditions()).isEqualTo(2);
+    }
+
+    @Test
     void managerSeesEveryoneWithBlockedItemsFirst() {
         StagnationService.Report report = service.detect("MANAGER", null, null, null);
 

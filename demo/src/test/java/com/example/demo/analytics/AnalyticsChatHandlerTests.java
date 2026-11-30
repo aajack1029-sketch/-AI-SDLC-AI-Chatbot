@@ -46,6 +46,18 @@ class AnalyticsChatHandlerTests {
     }
 
     @Test
+    void formatShowsTheConfiguredConditionCountAndCurrentlyBlockedWording() {
+        StagnationService.Item item = new StagnationService.Item("林小華", "設計報表匯出功能", 3,
+                LocalDate.parse("2026-11-09"), LocalDate.parse("2026-11-20"), 20, 70, true, "等待設計稿",
+                List.of(StagnationService.Reason.CURRENTLY_BLOCKED), 7);
+
+        String text = AnalyticsChatHandler.format(new StagnationService.Report(
+                LocalDate.parse("2026-11-27"), LocalDate.parse("2026-11-07"), 21, 1, List.of(item), 3));
+
+        assertThat(text).contains("符合下列任 3 項", "🚧 目前卡關：等待設計稿").doesNotContain("連續卡關：");
+    }
+
+    @Test
     void mentionedColleagueIsPassedToTheService() {
         when(repository.findAuthors()).thenReturn(List.of("陳大明", "林小華"));
         when(service.detect("MANAGER", null, "陳大明", null)).thenReturn(new StagnationService.Report(
