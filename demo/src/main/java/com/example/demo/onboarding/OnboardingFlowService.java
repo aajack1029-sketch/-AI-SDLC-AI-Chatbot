@@ -1,5 +1,6 @@
 package com.example.demo.onboarding;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -36,15 +37,25 @@ public class OnboardingFlowService {
 
     private final OnboardingRepository repository;
     private final OnboardingStepCatalog catalog;
+    private StartDateProposalRepository proposals;
 
     public OnboardingFlowService(OnboardingRepository repository, OnboardingStepCatalog catalog) {
         this.repository = repository;
         this.catalog = catalog;
     }
 
-    /** 第一次查詢的新人以「今天」為 Day 1。 */
+    /** 選擇性注入：有的話，新人第一次使用導引時會同步提出到職日提案 (Step 5c)。 */
+    @Autowired(required = false)
+    public void setProposals(StartDateProposalRepository proposals) {
+        this.proposals = proposals;
+    }
+
+    /**
+     * 第一次查詢的新人暫以「今天」為 Day 1；同時由 agent 提議正式到職日 (遇週末順延到下個工作日)，
+     * 等主管核准。已經有到職資料的帳號 (例如由主管預先建立) 不會產生提案。
+     */
     public Status status(String email, LocalDate today) {
-        OnboardingRepository.Profile profile = repository.createProfileIfAbsent(email, today, null);
+        OnboardingRepository.Profile profile = ensureProfile(email, today);
         return build(profile, repository.completedSteps(email), today, catalog.steps());
     }
 
@@ -55,9 +66,22 @@ public class OnboardingFlowService {
             throw new IllegalArgumentException(
                     "沒有第 %d 步，導引共有 %d 步。".formatted(stepNumber, catalog.steps().size()));
         }
-        repository.createProfileIfAbsent(email, today, null);
+        ensureProfile(email, today);
         repository.markCompleted(email, stepNumber, now);
         return status(email, today);
+    }
+
+    private OnboardingRepository.Profile ensureProfile(String email, LocalDate today) {
+        boolean existed = repository.findProfile(email).isPresent();
+        OnboardingRepository.Profile profile = repository.createProfileIfAbsent(email, today, null);
+        if (!existed && proposals != null) {
+            try {
+                proposals.proposeIfAbsent(email, StartDateRules.nextWorkday(today), LocalDateTime.now());
+            } catch (RuntimeException exception) {
+                // 提案失敗不應該讓新人看不到導引；主管之後仍可用資料檔直接設定到職日。
+            }
+        }
+        return profile;
     }
 
     static Status build(

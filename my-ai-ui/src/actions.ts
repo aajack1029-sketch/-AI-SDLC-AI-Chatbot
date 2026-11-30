@@ -44,6 +44,7 @@ export const ACTION_TYPE_LABEL: Record<string, string> = {
   IT_TICKET: 'IT 工單',
   ACTION_LOG_SHARE: '分享操作紀錄',
   AUDIT_CLEANUP: '清理操作紀錄',
+  ONBOARDING_START_DATE: '核准新人到職日',
 }
 
 export interface CleanupRequest {

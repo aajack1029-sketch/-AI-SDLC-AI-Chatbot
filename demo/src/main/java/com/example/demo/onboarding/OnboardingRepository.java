@@ -51,6 +51,14 @@ public class OnboardingRepository {
         return new Profile(key, startDate, mentor);
     }
 
+    /** 改到職日 (主管核准後)；回傳是否有這個帳號。 */
+    public boolean updateStartDate(String email, LocalDate startDate) {
+        return jdbc.sql("UPDATE onboarding_profiles SET start_date = :startDate WHERE email = :email")
+                .param("startDate", Date.valueOf(startDate))
+                .param("email", normalize(email))
+                .update() > 0;
+    }
+
     public Set<Integer> completedSteps(String email) {
         return jdbc.sql("SELECT step_id FROM onboarding_step_progress WHERE email = :email")
                 .param("email", normalize(email))

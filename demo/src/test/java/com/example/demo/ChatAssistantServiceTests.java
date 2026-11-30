@@ -992,6 +992,61 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void startDateApprovalRequestsAndTheirRepliesGoToTheApprovalFlowBeforeAnyModelCall() {
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        com.example.demo.onboarding.StartDateApprovalHandler handler =
+                mock(com.example.demo.onboarding.StartDateApprovalHandler.class);
+        for (String query : new String[] {"待核准的到職日", "核准到職日", "駁回", "到職日改成 2026-12-07"}) {
+            when(handler.handle("c1", query)).thenReturn(
+                    new com.example.demo.onboarding.StartDateApprovalHandler.Reply("處理：" + query, ChatStatus.SUCCESS));
+        }
+        service.setStartDateApprovalHandler(handler);
+
+        ChatAssistantService.ChatResult list = service.respond("c1", "待核准的到職日", "MANAGER");
+        ChatAssistantService.ChatResult approved = service.respond("c1", "核准到職日", "MANAGER");
+        ChatAssistantService.ChatResult rejected = service.respond("c1", "駁回", "MANAGER");
+        when(handler.hasPending("c1")).thenReturn(true);
+        ChatAssistantService.ChatResult adjusted = service.respond("c1", "到職日改成 2026-12-07", "MANAGER");
+
+        assertThat(list.intents()).containsExactly(IntentCategory.ONBOARDING_START_DATE);
+        assertThat(approved.intents()).containsExactly(IntentCategory.ONBOARDING_START_DATE);
+        assertThat(rejected.intents()).containsExactly(IntentCategory.ONBOARDING_START_DATE);
+        assertThat(adjusted.answer()).contains("到職日改成");
+        assertThat(adjusted.intents()).containsExactly(IntentCategory.ONBOARDING_START_DATE);
+    }
+
+    @Test
+    void aBareCancelGoesToThePendingItDraftBeforeThePendingStartDateCard() {
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(mock(ChatClient.class));
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), mock(IntentClassifier.class),
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        com.example.demo.onboarding.StartDateApprovalHandler approval =
+                mock(com.example.demo.onboarding.StartDateApprovalHandler.class);
+        when(approval.hasPending("c1")).thenReturn(true);
+        ItTicketHandler ticket = mock(ItTicketHandler.class);
+        when(ticket.hasPendingDraft("c1")).thenReturn(true);
+        when(ticket.handle("c1", "取消")).thenReturn(new ItTicketHandler.Reply("已取消，沒有建立任何 IT 工單。", ChatStatus.SUCCESS));
+        service.setStartDateApprovalHandler(approval);
+        service.setItTicketHandler(ticket);
+
+        ChatAssistantService.ChatResult result = service.respond("c1", "取消", "MANAGER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.IT_SUPPORT_TICKET);
+        org.mockito.Mockito.verify(approval, never()).handle(org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString());
+    }
+
+    @Test
     void aBareCancelGoesToThePendingItDraftBeforeThePendingShareCard() {
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(mock(ChatClient.class));

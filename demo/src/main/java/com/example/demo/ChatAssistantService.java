@@ -26,6 +26,8 @@ import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.itsupport.ItTicketRules;
 import com.example.demo.onboarding.OnboardingFlowHandler;
 import com.example.demo.onboarding.OnboardingFlowRules;
+import com.example.demo.onboarding.StartDateApprovalHandler;
+import com.example.demo.onboarding.StartDateRules;
 import com.example.demo.onboarding.OnboardingIntentRules;
 import com.example.demo.onboarding.OnboardingKnowledgeService;
 import com.example.demo.report.AuthorResolver;
@@ -80,6 +82,7 @@ public class ChatAssistantService {
     private OnboardingFlowHandler onboardingFlowHandler;
     private ItTicketHandler itTicketHandler;
     private ActionShareHandler actionShareHandler;
+    private StartDateApprovalHandler startDateApprovalHandler;
     private AnalyticsChatHandler analyticsChatHandler;
     private PerformanceChatHandler performanceChatHandler;
     private AlertChatHandler alertChatHandler;
@@ -143,6 +146,12 @@ public class ChatAssistantService {
     @Autowired(required = false)
     public void setItTicketHandler(ItTicketHandler itTicketHandler) {
         this.itTicketHandler = itTicketHandler;
+    }
+
+    /** 主管核准新人到職日的確認流程 (Step 5c)。 */
+    @Autowired(required = false)
+    public void setStartDateApprovalHandler(StartDateApprovalHandler startDateApprovalHandler) {
+        this.startDateApprovalHandler = startDateApprovalHandler;
     }
 
     /** 「把我的操作紀錄分享給主管」的確認流程 (Step 5a-2)。 */
@@ -219,6 +228,13 @@ public class ChatAssistantService {
             ActionShareHandler.Reply reply = actionShareHandler.handle(conversationId, userQuery);
             rememberTurn(conversationId, userQuery, reply.answer());
             return new ChatResult(List.of(IntentCategory.ACTION_LOG_SHARE), reply.answer(), List.of(),
+                    reply.status(), reply.card());
+        }
+
+        if (startDateApprovalHandler != null && isStartDateTurn(conversationId, userQuery)) {
+            StartDateApprovalHandler.Reply reply = startDateApprovalHandler.handle(conversationId, userQuery);
+            rememberTurn(conversationId, userQuery, reply.answer());
+            return new ChatResult(List.of(IntentCategory.ONBOARDING_START_DATE), reply.answer(), List.of(),
                     reply.status(), reply.card());
         }
 
@@ -587,6 +603,26 @@ public class ChatAssistantService {
         }
         boolean itDraftPending = itTicketHandler != null && itTicketHandler.hasPendingDraft(conversationId);
         return ActionShareRules.isCancelOfPending(userQuery) && !itDraftPending;
+    }
+
+    /**
+     * 這一句是不是屬於「核准新人到職日」的流程：列出待核准、明確的核准／駁回，或是對待核准卡片的調整與取消。
+     * 同一個對話同時有待確認的 IT 工單草稿或分享卡片時，單純的「取消」優先交給它們。
+     */
+    private boolean isStartDateTurn(String conversationId, String userQuery) {
+        if (StartDateRules.isListRequest(userQuery) || StartDateRules.isConfirmation(userQuery)
+                || StartDateRules.isRejection(userQuery)) {
+            return true;
+        }
+        if (!startDateApprovalHandler.hasPending(conversationId)) {
+            return false;
+        }
+        if (StartDateRules.isAdjustment(userQuery)) {
+            return true;
+        }
+        boolean itDraftPending = itTicketHandler != null && itTicketHandler.hasPendingDraft(conversationId);
+        boolean sharePending = actionShareHandler != null && actionShareHandler.hasPending(conversationId);
+        return ItTicketRules.isCancellation(userQuery) && !itDraftPending && !sharePending;
     }
 
     /** 問題裡有指名一位「不是自己」的同仁 (只有在已注入作者對應與日報資料庫時才會判斷)。 */
