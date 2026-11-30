@@ -25,3 +25,37 @@
 3. 再說一次，按「✅ 確認分享」→ 面板顯示「已分享給主管，到 … 為止」；mgr_test 重新整理 → 看得到 dev_test 的紀錄（含操作人）
 4. dev_test 按面板「取消分享」（或聊天「取消分享操作紀錄」）→ mgr_test 重新整理又看不到
 5. mgr_test：聊天「把我的操作紀錄分享給主管」→ 回覆主管不需要分享
+
+## 實測結果
+1. dev_test 做一筆 IT 工單（IT-0003），自己的「🧾 操作紀錄」看得到；面板說明為「只有你看得到」：
+
+   ![員工自己的紀錄](img/step5a2-employee-own-log.png)
+
+2. 此時 mgr_test 的「操作紀錄」是空的（看不到 dev_test 的）：
+
+   ![分享前主管看不到](img/step5a2-manager-before-share.png)
+
+3. dev_test 聊天「把我的操作紀錄分享給主管」→ 分享確認卡片；按「取消」→ 沒有分享：
+
+   ![分享卡片](img/step5a2-share-card.png)
+   ![取消分享卡片](img/step5a2-share-cancel.png)
+
+4. 取消後 mgr_test 仍然看不到：
+
+   ![取消後主管仍看不到](img/step5a2-manager-after-cancel.png)
+
+5. 再說一次並「確認分享」→ 分享 7 天：
+
+   ![確認分享](img/step5a2-share-confirmed.png)
+
+6. mgr_test 重新整理 → 看得到 dev_test 的紀錄（含操作人，包含分享本身的紀錄：已執行／已取消）：
+
+   ![分享後主管看得到](img/step5a2-manager-sees-shared.png)
+
+7. dev_test 取消分享後，mgr_test 重新整理 → 又看不到了：
+
+   ![收回後主管看不到](img/step5a2-manager-after-revoke.png)
+
+8. mgr_test 在聊天說「分享操作紀錄」→ 回覆主管不需要分享：
+
+   ![主管不需要分享](img/step5a2-manager-no-need.png)
