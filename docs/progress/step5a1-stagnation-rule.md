@@ -28,3 +28,20 @@
 2. 「🔔 提醒」按「立即檢查」→ 不會新增重複提醒
 3. dev_test：問「陳大明最近做了什麼？」→ 直接回固定文字、標籤為「RBAC 權限不足」
 4. dev_test：問「林小華最近做了什麼？」（自己的名字）→ 正常回答
+
+## 實測結果
+`.\mvnw.cmd clean test`：248 個測試全過。
+
+![測試全過](img/step5a1-test-success.png)
+
+1. mgr_test：「哪些任務停滯了？」→ 仍是 4 項（陳大明、黃雅婷、李哲宇、林小華），陳大明、黃雅婷標示「連續卡關」：
+
+   ![停滯清單](img/step5a1-stagnation-top.png)
+
+2. 結尾的判斷條件改成「符合下列任 2 項即視為停滯」：
+
+   ![判斷條件](img/step5a1-stagnation-criteria.png)
+
+3. dev_test：問「陳大明最近做了什麼？」→ 固定回覆、標籤「RBAC 權限不足」；問自己「林小華最近做了什麼？」→ 正常回答：
+
+   ![員工問別人與問自己](img/step5a1-employee-other-and-self.png)
