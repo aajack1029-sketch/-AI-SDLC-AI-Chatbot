@@ -29,6 +29,10 @@ class AnalyticsIntentRulesTests {
         assertThat(AnalyticsIntentRules.isTrendRequest("本週績效指標如何")).isTrue();
         assertThat(AnalyticsIntentRules.isTrendRequest("畫出進度折線圖")).isTrue();
         assertThat(AnalyticsIntentRules.isTrendRequest("陳大明的每週表現")).isTrue();
+        assertThat(AnalyticsIntentRules.isTrendRequest("這週的趨勢")).isTrue();
+        assertThat(AnalyticsIntentRules.isTrendRequest("最近的走勢")).isTrue();
+        assertThat(AnalyticsIntentRules.isTrendRequest("看加權回報量")).isTrue();
+        assertThat(AnalyticsIntentRules.isTrendRequest("請說明一下目前半導體產業的整體市場趨勢與未來發展方向")).isFalse();
         assertThat(AnalyticsIntentRules.isTrendRequest("哪些任務停滯了？")).isFalse();
         assertThat(AnalyticsIntentRules.isTrendRequest("最近有哪些工作日報提到測試？")).isFalse();
         assertThat(AnalyticsIntentRules.isTrendRequest("新人導引進度")).isFalse();
