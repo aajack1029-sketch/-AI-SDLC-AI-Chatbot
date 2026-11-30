@@ -83,3 +83,10 @@ CREATE TABLE IF NOT EXISTS agent_action_logs (
     updated_at   TIMESTAMP     NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_agent_action_logs_actor ON agent_action_logs (actor_email, id);
+
+-- 操作紀錄的分享 (Step 5a-2)：員工主動要求 agent 分享後，主管才看得到該員工的操作紀錄；到期或取消即失效。
+CREATE TABLE IF NOT EXISTS agent_action_log_shares (
+    actor_email VARCHAR(200) PRIMARY KEY,
+    shared_at   TIMESTAMP    NOT NULL,
+    expires_at  TIMESTAMP    NOT NULL
+);

@@ -965,6 +965,56 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void shareRequestsAndTheirConfirmationsGoToTheShareFlowBeforeAnyModelCall() {
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        com.example.demo.actions.ActionShareHandler handler = mock(com.example.demo.actions.ActionShareHandler.class);
+        when(handler.handle("c1", "把我的操作紀錄分享給主管")).thenReturn(
+                new com.example.demo.actions.ActionShareHandler.Reply("【分享操作紀錄】尚未分享", ChatStatus.SUCCESS));
+        when(handler.handle("c1", "確認分享")).thenReturn(
+                new com.example.demo.actions.ActionShareHandler.Reply("✅ 已將你的操作紀錄分享給主管", ChatStatus.SUCCESS));
+        service.setActionShareHandler(handler);
+
+        ChatAssistantService.ChatResult card = service.respond("c1", "把我的操作紀錄分享給主管", "DEVELOPER");
+        when(handler.hasPending("c1")).thenReturn(true);
+        ChatAssistantService.ChatResult done = service.respond("c1", "確認分享", "DEVELOPER");
+
+        assertThat(card.intents()).containsExactly(IntentCategory.ACTION_LOG_SHARE);
+        assertThat(done.intents()).containsExactly(IntentCategory.ACTION_LOG_SHARE);
+        assertThat(done.answer()).contains("已將你的操作紀錄分享給主管");
+        verifyNoInteractions(intentClassifier, chatClient);
+    }
+
+    @Test
+    void aBareCancelGoesToThePendingItDraftBeforeThePendingShareCard() {
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(mock(ChatClient.class));
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), mock(IntentClassifier.class),
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        com.example.demo.actions.ActionShareHandler share = mock(com.example.demo.actions.ActionShareHandler.class);
+        when(share.hasPending("c1")).thenReturn(true);
+        ItTicketHandler ticket = mock(ItTicketHandler.class);
+        when(ticket.hasPendingDraft("c1")).thenReturn(true);
+        when(ticket.handle("c1", "取消")).thenReturn(new ItTicketHandler.Reply("已取消，沒有建立任何 IT 工單。", ChatStatus.SUCCESS));
+        service.setActionShareHandler(share);
+        service.setItTicketHandler(ticket);
+
+        ChatAssistantService.ChatResult result = service.respond("c1", "取消", "DEVELOPER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.IT_SUPPORT_TICKET);
+        org.mockito.Mockito.verify(share, never()).handle(org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString());
+    }
+
+    @Test
     void itTicketRequestsAndConfirmationsGoToTheTicketFlowBeforeAnyModelCall() {
         ChatClient chatClient = mock(ChatClient.class);
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();

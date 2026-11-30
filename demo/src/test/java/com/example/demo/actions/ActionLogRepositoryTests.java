@@ -10,7 +10,9 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 import org.springframework.security.access.AccessDeniedException;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -22,6 +24,7 @@ class ActionLogRepositoryTests {
 
     private EmbeddedDatabase database;
     private ActionLogRepository repository;
+    private ActionLogShareRepository shares;
 
     @BeforeEach
     void setUp() {
@@ -30,6 +33,7 @@ class ActionLogRepositoryTests {
                 .addScript("classpath:schema.sql")
                 .build();
         repository = new ActionLogRepository(database);
+        shares = new ActionLogShareRepository(database);
     }
 
     @AfterEach
@@ -75,15 +79,70 @@ class ActionLogRepositoryTests {
     }
 
     @Test
-    void employeesOnlySeeTheirOwnEntriesAndManagersSeeAll() {
+    void employeesOnlySeeTheirOwnEntries() {
         repository.propose("a@example.com", "DEVELOPER", "IT_TICKET", "A 的", NOW);
         repository.propose("b@example.com", "DEVELOPER", "IT_TICKET", "B 的", NOW);
-        ActionLogController controller = new ActionLogController(repository, mock(AuthorResolver.class));
+        ActionLogController controller = controller(NOW);
 
-        assertThat(controller.listFor(true, null, 30)).hasSize(2);
         assertThat(controller.listFor(false, "a@example.com", 30)).extracting(Entry::summary).containsExactly("A 的");
         assertThatThrownBy(() -> controller.listFor(false, null, 30)).isInstanceOf(AccessDeniedException.class);
-        assertThat(controller.listFor(true, null, 100000)).hasSize(2);
-        assertThat(controller.listFor(true, null, -5)).hasSize(1);
+    }
+
+    @Test
+    void managersSeeTheirOwnPlusOnlyEmployeesWhoSharedAndOnlyWhileTheShareIsActive() {
+        repository.propose("a@example.com", "DEVELOPER", "IT_TICKET", "A 的", NOW);
+        repository.propose("b@example.com", "DEVELOPER", "IT_TICKET", "B 的", NOW);
+        repository.propose("boss@example.com", "MANAGER", "IT_TICKET", "主管自己的", NOW);
+        ActionLogController controller = controller(NOW.plusDays(1));
+
+        assertThat(controller.listFor(true, "boss@example.com", 30)).extracting(Entry::summary)
+                .containsExactly("主管自己的");
+
+        shares.share("a@example.com", NOW, NOW.plusDays(7));
+        assertThat(controller.listFor(true, "boss@example.com", 30)).extracting(Entry::summary)
+                .containsExactly("主管自己的", "A 的");
+        assertThat(controller.listFor(true, null, 30)).extracting(Entry::summary).containsExactly("A 的");
+
+        assertThat(controller(NOW.plusDays(8)).listFor(true, "boss@example.com", 30)).extracting(Entry::summary)
+                .containsExactly("主管自己的");
+
+        assertThat(shares.revoke("a@example.com")).isTrue();
+        assertThat(shares.revoke("a@example.com")).isFalse();
+        assertThat(controller.listFor(true, "boss@example.com", 30)).extracting(Entry::summary)
+                .containsExactly("主管自己的");
+    }
+
+    @Test
+    void sharingAgainReplacesTheOldExpiry() {
+        shares.share("a@example.com", NOW, NOW.plusDays(1));
+        shares.share("A@example.com", NOW, NOW.plusDays(7));
+
+        assertThat(shares.findActive("a@example.com", NOW.plusDays(3))).get()
+                .extracting(ActionLogShareRepository.Share::expiresAt).isEqualTo(NOW.plusDays(7));
+        assertThat(shares.findActive("a@example.com", NOW.plusDays(8))).isEmpty();
+    }
+
+    @Test
+    void employeesCanRevokeTheirOwnShareAndItIsAudited() {
+        shares.share("a@example.com", NOW, NOW.plusDays(7));
+        ActionLogController controller = controller(NOW.plusDays(1));
+
+        assertThat(controller.statusFor("DEVELOPER", "a@example.com").shared()).isTrue();
+        assertThat(controller.statusFor("MANAGER", "boss@example.com").shared()).isFalse();
+
+        assertThat(controller.revoke("DEVELOPER", "a@example.com").shared()).isFalse();
+
+        assertThat(controller.statusFor("DEVELOPER", "a@example.com").shared()).isFalse();
+        assertThat(repository.list("a@example.com", 10)).singleElement().satisfies(entry -> {
+            assertThat(entry.actionType()).isEqualTo("ACTION_LOG_SHARE");
+            assertThat(entry.status()).isEqualTo(ActionLogRepository.EXECUTED);
+        });
+        assertThatThrownBy(() -> controller.revoke("MANAGER", "boss@example.com"))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    private ActionLogController controller(LocalDateTime now) {
+        return new ActionLogController(repository, shares, mock(AuthorResolver.class),
+                Clock.fixed(now.atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault()));
     }
 }

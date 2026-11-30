@@ -84,6 +84,35 @@ public class ActionLogRepository {
                 .list();
     }
 
+    /** 直接寫入一筆已完成的紀錄 (例如取消分享這種不需要確認的動作)。 */
+    public long recordDone(String actorEmail, String actorRole, String actionType, String summary,
+                           String status, String resultRef, LocalDateTime now) {
+        long id = propose(actorEmail, actorRole, actionType, summary, now);
+        resolve(id, status, resultRef, now);
+        return id;
+    }
+
+    /** 主管看得到：自己的，加上「目前仍在分享期間」的員工的。managerEmail 可為 null。新的在前。 */
+    public List<Entry> listVisibleToManager(String managerEmail, LocalDateTime now, int limit) {
+        String shared = "actor_email IN (SELECT actor_email FROM agent_action_log_shares WHERE expires_at > :now)";
+        String where = managerEmail == null ? shared : shared + " OR actor_email = :email";
+        JdbcClient.StatementSpec spec = jdbc.sql("""
+                SELECT id, actor_email, actor_role, action_type, summary, status, result_ref, created_at, updated_at
+                FROM agent_action_logs WHERE %s ORDER BY id DESC LIMIT :limit
+                """.formatted(where))
+                .param("now", Timestamp.valueOf(now));
+        if (managerEmail != null) {
+            spec = spec.param("email", managerEmail.trim().toLowerCase(Locale.ROOT));
+        }
+        return spec.param("limit", limit)
+                .query((rs, rowNum) -> new Entry(
+                        rs.getLong("id"), rs.getString("actor_email"), rs.getString("actor_role"),
+                        rs.getString("action_type"), rs.getString("summary"), rs.getString("status"),
+                        rs.getString("result_ref"), rs.getTimestamp("created_at").toLocalDateTime(),
+                        rs.getTimestamp("updated_at").toLocalDateTime()))
+                .list();
+    }
+
     private static String cut(String value, int max) {
         if (value == null) return null;
         return value.length() <= max ? value : value.substring(0, max);
