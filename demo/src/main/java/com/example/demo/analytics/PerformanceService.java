@@ -3,6 +3,8 @@ package com.example.demo.analytics;
 import com.example.demo.report.DailyReportSqlRepository;
 import com.example.demo.report.DailyReportSqlRepository.TaskRow;
 import com.example.demo.report.HandoverService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -24,6 +26,10 @@ import java.util.Set;
  * 日報數＝該週提交的日報份數；任務數＝這些日報裡回報的任務項數；完成數＝進度 100% 的任務項數；
  * 卡關數＝標記卡關且未完成的任務項數；平均進度＝這些任務項進度的平均。
  * 同一任務跨日報重複回報會各算一次，所以這是「回報量」指標，不是「產出量」。
+ *
+ * <p>Step 5d 加上「加權回報量」(每項任務依優先度與卡關狀態乘上難度係數後加總) 與「加權平均進度」
+ * (以同一組係數加權的平均進度)；係數見 {@link MetricWeights}，可用 {@code app.metrics.weight.*} 調整。
+ * 它仍然是回報量，不是績效評分。
  */
 @Service
 public class PerformanceService {
@@ -31,20 +37,53 @@ public class PerformanceService {
     public static final int DEFAULT_WEEKS = 8;
     public static final int MAX_WEEKS = 26;
 
+    /**
+     * @param weightedVolume      該週所有回報任務的加權總和 (無任務時為 0)
+     * @param weightedAvgProgress 以同一組係數加權的平均進度 (無任務時為 null)
+     */
     public record WeekPoint(
             LocalDate weekStart, int reportCount, int taskCount, int doneCount, int blockedCount,
-            Double avgProgress, Double completionPercent) {}
+            Double avgProgress, Double completionPercent, double weightedVolume, Double weightedAvgProgress) {
+
+        /** 不含加權指標 (加權回報量 0、加權平均進度空值)。 */
+        public WeekPoint(LocalDate weekStart, int reportCount, int taskCount, int doneCount, int blockedCount,
+                         Double avgProgress, Double completionPercent) {
+            this(weekStart, reportCount, taskCount, doneCount, blockedCount, avgProgress, completionPercent,
+                    0.0, null);
+        }
+    }
 
     public record Series(String author, List<WeekPoint> weeks) {}
 
     /** @param team 主管查多位同仁時的整體彙總；員工或指定單一同仁時為 null */
     public record Trend(
-            LocalDate asOf, LocalDate from, List<LocalDate> weekStarts, List<Series> series, Series team) {}
+            LocalDate asOf, LocalDate from, List<LocalDate> weekStarts, List<Series> series, Series team,
+            MetricWeights weights) {
+
+        public Trend(LocalDate asOf, LocalDate from, List<LocalDate> weekStarts, List<Series> series, Series team) {
+            this(asOf, from, weekStarts, series, team, MetricWeights.DEFAULT);
+        }
+    }
 
     private final DailyReportSqlRepository repository;
+    private MetricWeights weights = MetricWeights.DEFAULT;
 
     public PerformanceService(DailyReportSqlRepository repository) {
         this.repository = repository;
+    }
+
+    /** 難度係數 (Step 5d)；超出 0.1～5 的值會被限制在範圍內。 */
+    @Autowired
+    public void configureWeights(
+            @Value("${app.metrics.weight.high:1.5}") double high,
+            @Value("${app.metrics.weight.medium:1.0}") double medium,
+            @Value("${app.metrics.weight.low:0.7}") double low,
+            @Value("${app.metrics.weight.blocked-factor:1.2}") double blockedFactor) {
+        this.weights = new MetricWeights(high, medium, low, blockedFactor);
+    }
+
+    public MetricWeights weights() {
+        return weights;
     }
 
     /**
@@ -73,7 +112,7 @@ public class PerformanceService {
             }
         }
         if (end == null) {
-            return new Trend(null, null, List.of(), List.of(), null);
+            return new Trend(null, null, List.of(), List.of(), null, weights);
         }
         LocalDate lastWeek = monday(end);
         LocalDate firstWeek = lastWeek.minusWeeks(weekCount - 1L);
@@ -87,12 +126,12 @@ public class PerformanceService {
         weekStarts.forEach(week -> teamAcc.put(week, new Acc()));
         for (String author : authors) {
             List<TaskRow> rows = repository.findTaskRows(author, firstWeek, lastWeek.plusDays(6), roles);
-            Map<LocalDate, Acc> perWeek = accumulate(rows, weekStarts);
+            Map<LocalDate, Acc> perWeek = accumulate(rows, weekStarts, weights);
             perWeek.forEach((week, acc) -> teamAcc.get(week).add(acc));
             series.add(new Series(author, points(perWeek)));
         }
         Series team = manager && authors.size() > 1 ? new Series("全部同仁", points(teamAcc)) : null;
-        return new Trend(end, firstWeek, List.copyOf(weekStarts), List.copyOf(series), team);
+        return new Trend(end, firstWeek, List.copyOf(weekStarts), List.copyOf(series), team, weights);
     }
 
     private List<String> selectAuthors(boolean manager, String requesterAuthor, String requestedAuthor) {
@@ -112,8 +151,12 @@ public class PerformanceService {
         return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
-    /** @param rows 同一位作者在視窗內的任務列 */
     static Map<LocalDate, Acc> accumulate(List<TaskRow> rows, List<LocalDate> weekStarts) {
+        return accumulate(rows, weekStarts, MetricWeights.DEFAULT);
+    }
+
+    /** @param rows 同一位作者在視窗內的任務列 */
+    static Map<LocalDate, Acc> accumulate(List<TaskRow> rows, List<LocalDate> weekStarts, MetricWeights weights) {
         Map<LocalDate, Acc> perWeek = new LinkedHashMap<>();
         weekStarts.forEach(week -> perWeek.put(week, new Acc()));
         for (TaskRow row : rows) {
@@ -124,6 +167,10 @@ public class PerformanceService {
             acc.reports.add(row.reportId());
             acc.tasks++;
             acc.progressSum += row.progressPercent();
+            boolean openAndBlocked = row.progressPercent() < 100 && row.blocked();
+            double weight = weights.weightOf(row.priority(), openAndBlocked);
+            acc.weighted += weight;
+            acc.weightedProgress += weight * row.progressPercent();
             if (row.progressPercent() >= 100) {
                 acc.done++;
             } else if (row.blocked()) {
@@ -138,7 +185,9 @@ public class PerformanceService {
         perWeek.forEach((week, acc) -> points.add(new WeekPoint(
                 week, acc.reports.size(), acc.tasks, acc.done, acc.blocked,
                 acc.tasks == 0 ? null : round1((double) acc.progressSum / acc.tasks),
-                acc.tasks == 0 ? null : round1(100.0 * acc.done / acc.tasks))));
+                acc.tasks == 0 ? null : round1(100.0 * acc.done / acc.tasks),
+                round1(acc.weighted),
+                acc.tasks == 0 || acc.weighted == 0 ? null : round1(acc.weightedProgress / acc.weighted))));
         return points;
     }
 
@@ -152,6 +201,8 @@ public class PerformanceService {
         int done;
         int blocked;
         long progressSum;
+        double weighted;
+        double weightedProgress;
 
         void add(Acc other) {
             reports.addAll(other.reports);
@@ -159,6 +210,8 @@ public class PerformanceService {
             done += other.done;
             blocked += other.blocked;
             progressSum += other.progressSum;
+            weighted += other.weighted;
+            weightedProgress += other.weightedProgress;
         }
     }
 }

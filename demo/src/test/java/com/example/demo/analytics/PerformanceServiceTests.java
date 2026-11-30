@@ -60,13 +60,57 @@ class PerformanceServiceTests {
         List<WeekPoint> weeks = seriesOf(trend, "陳大明").weeks();
 
         // 11/09、11/13 兩份日報：任務 4 項、完成 1 項、平均 (30+100+30+60)/4 = 55
+        // 加權 (高 1.5／中 1.0／低 0.7)：1.5+0.7+1.5+1.0 = 4.7；加權平均進度 220/4.7 = 46.8
         assertThat(weeks.get(0)).isEqualTo(new WeekPoint(
-                LocalDate.parse("2026-11-09"), 2, 4, 1, 0, 55.0, 25.0));
+                LocalDate.parse("2026-11-09"), 2, 4, 1, 0, 55.0, 25.0, 4.7, 46.8));
         assertThat(weeks.get(1)).isEqualTo(new WeekPoint(
-                LocalDate.parse("2026-11-16"), 1, 2, 1, 0, 67.5, 50.0));
+                LocalDate.parse("2026-11-16"), 1, 2, 1, 0, 67.5, 50.0, 2.5, 61.0));
         // 11/24、11/27：任務 3 項、完成 0、卡關 2 (SSO 兩次)，平均 (35+35+40)/3 = 36.7
+        // 加權：SSO 高優先且卡關 1.5×1.2 = 1.8 兩次，加上中優先 1.0 = 4.6；加權平均進度 166/4.6 = 36.1
         assertThat(weeks.get(2)).isEqualTo(new WeekPoint(
-                LocalDate.parse("2026-11-23"), 2, 3, 0, 2, 36.7, 0.0));
+                LocalDate.parse("2026-11-23"), 2, 3, 0, 2, 36.7, 0.0, 4.6, 36.1));
+    }
+
+    @Test
+    void weightsAreExposedAndDefaultToTheProposedCoefficients() {
+        Trend trend = service.weekly("MANAGER", null, "陳大明", 3, AS_OF);
+
+        assertThat(trend.weights()).isEqualTo(new MetricWeights(1.5, 1.0, 0.7, 1.2));
+        assertThat(service.weights()).isEqualTo(MetricWeights.DEFAULT);
+    }
+
+    @Test
+    void theCoefficientsCanBeChangedAndAreClampedToASaneRange() {
+        service.configureWeights(2.0, 1.0, 0.5, 1.0);
+
+        List<WeekPoint> weeks = seriesOf(service.weekly("MANAGER", null, "陳大明", 3, AS_OF), "陳大明").weeks();
+        // 第一週：2.0+0.5+2.0+1.0 = 5.5；沒有卡關加成 (×1.0)；第三週：2.0+2.0+1.0 = 5.0
+        assertThat(weeks.get(0).weightedVolume()).isEqualTo(5.5);
+        assertThat(weeks.get(2).weightedVolume()).isEqualTo(5.0);
+        // 加權不影響原本的未加權指標
+        assertThat(weeks.get(0).avgProgress()).isEqualTo(55.0);
+
+        service.configureWeights(99, -3, 0, Double.NaN);
+        assertThat(service.weights()).isEqualTo(new MetricWeights(5.0, 0.1, 0.1, 1.0));
+    }
+
+    @Test
+    void weeksWithoutReportsHaveNoWeightedValues() {
+        List<WeekPoint> weeks = seriesOf(service.weekly("MANAGER", null, "黃雅婷", 4, AS_OF), "黃雅婷").weeks();
+
+        assertThat(weeks.get(0).weightedVolume()).isZero();
+        assertThat(weeks.get(0).weightedAvgProgress()).isNull();
+    }
+
+    @Test
+    void theTeamWeightedVolumeIsTheSumOfEveryone() {
+        Trend trend = service.weekly("MANAGER", null, null, 3, AS_OF);
+
+        for (int week = 0; week < 3; week++) {
+            int index = week;
+            double sum = trend.series().stream().mapToDouble(s -> s.weeks().get(index).weightedVolume()).sum();
+            assertThat(trend.team().weeks().get(week).weightedVolume()).isCloseTo(sum, org.assertj.core.data.Offset.offset(0.3));
+        }
     }
 
     @Test
