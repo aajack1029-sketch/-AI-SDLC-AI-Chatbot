@@ -43,6 +43,23 @@ export const ACTION_STATUS_LABEL: Record<ActionStatus, string> = {
 export const ACTION_TYPE_LABEL: Record<string, string> = {
   IT_TICKET: 'IT 工單',
   ACTION_LOG_SHARE: '分享操作紀錄',
+  AUDIT_CLEANUP: '清理操作紀錄',
+}
+
+export interface CleanupRequest {
+  id: number
+  cutoffAt: string
+  recordCount: number
+  status: 'PENDING' | 'APPROVED' | 'REJECTED'
+  createdAt: string
+  decidedAt: string | null
+  decidedBy: string | null
+  deletedCount: number
+}
+
+export interface CleanupStatus {
+  pending: CleanupRequest | null
+  retentionDays: number
 }
 
 export interface ShareStatus {
@@ -63,6 +80,23 @@ export async function fetchShareStatus(baseUrl: string, token: string): Promise<
 
 export async function revokeShare(baseUrl: string, token: string): Promise<ShareStatus> {
   return (await axios.post<ShareStatus>(`${baseUrl}/share/revoke`, null, authHeader(token))).data
+}
+
+export async function fetchCleanup(baseUrl: string, token: string): Promise<CleanupStatus> {
+  return (await axios.get<CleanupStatus>(`${baseUrl}/cleanup`, authHeader(token))).data
+}
+
+export async function runCleanupCheck(baseUrl: string, token: string): Promise<CleanupStatus> {
+  return (await axios.post<CleanupStatus>(`${baseUrl}/cleanup/run`, null, authHeader(token))).data
+}
+
+export async function decideCleanup(
+  baseUrl: string,
+  token: string,
+  id: number,
+  decision: 'approve' | 'reject',
+): Promise<CleanupRequest> {
+  return (await axios.post<CleanupRequest>(`${baseUrl}/cleanup/${id}/${decision}`, null, authHeader(token))).data
 }
 
 export function formatLogTime(value: string): string {

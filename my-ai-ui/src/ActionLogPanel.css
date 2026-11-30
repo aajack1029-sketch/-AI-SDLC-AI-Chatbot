@@ -36,3 +36,6 @@
 .action-card-buttons { display: flex; gap: 8px; margin-top: 10px; }
 .action-card-hint { margin: 8px 0 0; font-size: 12px; color: #6b7280; }
 .action-log-share { margin: 8px 0 0; font-size: 13px; color: #067647; display: flex; align-items: center; gap: 8px; }
+.action-log-cleanup { margin-top: 10px; padding: 8px 10px; border: 1px dashed #d0d5dd; border-radius: 6px; font-size: 13px; }
+.action-log-cleanup-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.action-log-notice { margin: 8px 0 0; color: #067647; }

@@ -4,11 +4,15 @@ import { getIdToken, type User } from 'firebase/auth'
 import {
   ACTION_STATUS_LABEL,
   ACTION_TYPE_LABEL,
+  decideCleanup,
   fetchActionLogs,
+  fetchCleanup,
   fetchShareStatus,
   formatLogTime,
   revokeShare,
+  runCleanupCheck,
   type ActionLogEntry,
+  type CleanupStatus,
   type ShareStatus,
 } from './actions'
 import './ActionLogPanel.css'
@@ -34,6 +38,8 @@ export default function ActionLogPanel({ user, baseUrl, isManager }: ActionLogPa
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [share, setShare] = useState<ShareStatus | null>(null)
+  const [cleanup, setCleanup] = useState<CleanupStatus | null>(null)
+  const [cleanupNotice, setCleanupNotice] = useState('')
 
   const withToken = useCallback(
     async <T,>(call: (token: string) => Promise<T>): Promise<T> => {
@@ -81,6 +87,53 @@ export default function ActionLogPanel({ user, baseUrl, isManager }: ActionLogPa
     }
   }, [baseUrl, isManager, withToken])
 
+  useEffect(() => {
+    if (!isManager) return
+    let cancelled = false
+    withToken((token) => fetchCleanup(baseUrl, token))
+      .then((data) => {
+        if (!cancelled) setCleanup(data)
+      })
+      .catch(() => {
+        /* 清理狀態讀不到時只是不顯示，不影響紀錄清單 */
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [baseUrl, isManager, withToken])
+
+  const act = async (action: () => Promise<void>) => {
+    setLoading(true)
+    setError('')
+    try {
+      await action()
+    } catch (caught) {
+      setError(describeError(caught))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const checkCleanup = () =>
+    act(async () => {
+      const status = await withToken((token) => runCleanupCheck(baseUrl, token))
+      setCleanup(status)
+      setCleanupNotice(
+        status.pending ? '' : `目前沒有超過 ${status.retentionDays} 天的操作紀錄，不需要清理。`,
+      )
+    })
+
+  const decide = (decision: 'approve' | 'reject') =>
+    act(async () => {
+      if (!cleanup?.pending) return
+      const result = await withToken((token) => decideCleanup(baseUrl, token, cleanup.pending!.id, decision))
+      setCleanup({ pending: null, retentionDays: cleanup.retentionDays })
+      setCleanupNotice(
+        decision === 'approve' ? `已刪除 ${result.deletedCount} 筆過期的操作紀錄。` : '已略過，這次不會刪除。',
+      )
+      setEntries(await fetchEntries())
+    })
+
   const stopSharing = async () => {
     setLoading(true)
     setError('')
@@ -127,6 +180,39 @@ export default function ActionLogPanel({ user, baseUrl, isManager }: ActionLogPa
             取消分享
           </button>
         </p>
+      )}
+      {isManager && (
+        <div className="action-log-cleanup">
+          <div className="action-log-cleanup-header">
+            <span>
+              🧹 資料保留：{cleanup ? `${cleanup.retentionDays} 天` : '—'}（超過的要經你確認才會刪除）
+            </span>
+            <button type="button" onClick={() => void checkCleanup()} disabled={loading}>
+              檢查過期紀錄
+            </button>
+          </div>
+          {cleanup?.pending && (
+            <div className="action-card" role="group" aria-label="待確認的清理">
+              <div className="action-card-title">🧹 清理過期的操作紀錄（尚未刪除）</div>
+              <dl>
+                <dt>範圍</dt>
+                <dd>{formatLogTime(cleanup.pending.cutoffAt)} 之前建立的紀錄</dd>
+                <dt>筆數</dt>
+                <dd>{cleanup.pending.recordCount} 筆</dd>
+              </dl>
+              <div className="action-card-buttons">
+                <button type="button" disabled={loading} onClick={() => void decide('approve')}>
+                  ✅ 確認刪除
+                </button>
+                <button type="button" disabled={loading} onClick={() => void decide('reject')}>
+                  ✖ 略過
+                </button>
+              </div>
+              <p className="action-card-hint">刪除後無法復原；你的決定也會留下紀錄。</p>
+            </div>
+          )}
+          {cleanupNotice && <p className="action-log-notice" role="status">{cleanupNotice}</p>}
+        </div>
       )}
       {error && <p className="action-log-error" role="alert">{error}</p>}
       {entries && entries.length === 0 && <p className="action-log-empty">目前沒有操作紀錄。</p>}

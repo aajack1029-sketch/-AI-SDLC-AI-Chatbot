@@ -113,6 +113,20 @@ public class ActionLogRepository {
                 .list();
     }
 
+    /** 早於 cutoff 的紀錄筆數 (清理請求用)。 */
+    public int countOlderThan(LocalDateTime cutoff) {
+        return jdbc.sql("SELECT COUNT(*) FROM agent_action_logs WHERE created_at < :cutoff")
+                .param("cutoff", Timestamp.valueOf(cutoff))
+                .query(Integer.class).single();
+    }
+
+    /** 刪除早於 cutoff 的紀錄，回傳刪除筆數。只應該在主管確認清理請求後呼叫。 */
+    public int deleteOlderThan(LocalDateTime cutoff) {
+        return jdbc.sql("DELETE FROM agent_action_logs WHERE created_at < :cutoff")
+                .param("cutoff", Timestamp.valueOf(cutoff))
+                .update();
+    }
+
     private static String cut(String value, int max) {
         if (value == null) return null;
         return value.length() <= max ? value : value.substring(0, max);
