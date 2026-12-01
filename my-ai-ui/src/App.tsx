@@ -13,6 +13,7 @@ import { auth } from './firebase'
 import HandoverPanel from './HandoverPanel'
 import AlertPanel from './AlertPanel'
 import ActionLogPanel from './ActionLogPanel'
+import AdminPanel from './AdminPanel'
 import './ActionLogPanel.css'
 import type { ActionCardData } from './actions'
 import OnboardingPanel from './OnboardingPanel'
@@ -158,6 +159,16 @@ const alertsApiUrl =
   import.meta.env.VITE_ALERTS_API_URL ||
   new URL(
     '/api/v1/alerts',
+    new URL(
+      import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
+      window.location.origin,
+    ),
+  ).toString()
+
+const adminApiUrl =
+  import.meta.env.VITE_ADMIN_API_URL ||
+  new URL(
+    '/api/v1/admin',
     new URL(
       import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
       window.location.origin,
@@ -563,6 +574,7 @@ function App() {
           <button type="button" onClick={() => void handleSignOut()}>登出</button>
         </div>
       ) : selectedRole === 'ADMIN' ? (
+        <>
         <div style={{ margin: '32px auto', maxWidth: '520px' }}>
           <p>已登入 {user.email || user.uid}，角色：後台管理者。</p>
           {allowedRoles.length > 1 && (
@@ -590,10 +602,12 @@ function App() {
             </label>
           )}
           <p role="status">
-            後台管理功能尚未開放。此角色目前不能使用聊天或日報檢索 API。
+            後台管理者可以管理使用者與角色；此角色不能使用聊天或日報檢索 API。
           </p>
           <button type="button" onClick={() => void handleSignOut()}>登出</button>
         </div>
+        <AdminPanel key={`admin-${user.uid}`} user={user} baseUrl={adminApiUrl} />
+        </>
       ) : (
       <>
       <div

@@ -181,7 +181,7 @@ PowerShell 請以 `$env:GITHUB_SYNC_ENABLED="true"` 啟用排程，並在啟動 
 - API 呼叫需附上由該 issuer 簽發的 Firebase ID Token。React 開發 UI 已整合 Firebase Email/Password 登入，登入後會自動取得並以 Bearer token 傳送 ID Token；前端角色選擇僅顯示 token 中已授權的 `roles`，不會把角色當成授權依據傳給後端。請先依 `my-ai-ui/README.md` 設定 Firebase Web App 環境變數，並在 Firebase Authentication 建立帳號及由可信任管理端設定角色 claim。不要把服務帳戶憑證放入 Vite 環境變數。
 - 日報檢索會在 Qdrant 端套用 `role_access` filter：`DEVELOPER` 可查 `DEVELOPER`/`PUBLIC`，`MANAGER` 可查 `MANAGER`/`DEVELOPER`/`PUBLIC`。所有目前的 mock 工程日報明確標為 `DEVELOPER`；新增主管專屬報告時必須在來源資料標 `MANAGER`。舊 Qdrant 日報沒有 `role_access` 時不會符合任何角色 filter；請在部署時啟用一次 `APP_INGESTION_ENABLED=true` 重新匯入，確認標籤寫入後再關閉啟動匯入。
 - Prompt injection 命中時，請求會在意圖分類、Qdrant 與 Gemini 呼叫之前被攔截。無符合權限的日報檢索結果會直接回覆「在您的權限範圍內未找到相關紀錄。」。
-- Firebase 角色包含 `DEVELOPER`（員工）、`MANAGER`（部門主管）與 `ADMIN`（後台管理者）。`ADMIN` 目前僅作身分辨識，不可呼叫聊天 API；管理使用者、Audit Logs 與 Qdrant 的後台功能尚未實作。
+- Firebase 角色包含 `DEVELOPER`（員工）、`MANAGER`（部門主管）與 `ADMIN`（後台管理者）。`ADMIN` 不可呼叫聊天或日報 API，只能使用 `/api/v1/admin/**` 的後台使用者管理（建立帳號、變更角色，Step 5f）。後台預設關閉：設定 `APP_ADMIN_ENABLED=true`，並在後端所在電腦執行 `gcloud auth application-default login`（需 Firebase Authentication Admin 權限）。Audit Logs 查詢與 Qdrant 管理等後台功能尚未實作。
 - 主管專屬日報 (`REP-20261006-04`、`REP-20261016-04`) 在 `mock_daily_reports.json` 中標為 `MANAGER`，用來驗證 RBAC。Step 5b 起移除原本虛構的 `REP-MOCK-MANAGER-20261102-01`；舊資料庫與向量庫中的副本會在啟動時由 `LegacyMockRetirer` 清除 (`app.data.retire-legacy-mock=false` 可關閉)。
 - 展示用的「AI 模擬公司日報」(`simulated_company_reports.json`，5 人、11/03–11/27、89 份，專案名稱標示「（AI 模擬資料）」，只進 SQL) 由 `scripts/generate_simulated_company_data.py` 產生；`app.sql.import-supplement=false` 可停用。
 - 日報可能記錄測試機 IP `192.168.1.100`，權威文件記載的現行 IP 為 `192.168.1.105`。若問題涉及現行環境配置，系統以權威文件為準；日報僅代表歷史工作紀錄。Ground Truth 的 TC-003 用來檢查回答是否採用權威文件。
