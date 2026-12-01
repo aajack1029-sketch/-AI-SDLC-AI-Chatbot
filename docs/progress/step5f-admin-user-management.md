@@ -43,3 +43,11 @@
 8. 建立重複 Email → 顯示「這個 Email 已經有帳號了」；密碼少於 8 碼 → 顯示錯誤
 9. 面板底部「我的後台操作紀錄」有剛才的建立與變更紀錄（不含密碼）
 10. 把 `APP_ADMIN_ENABLED` 拿掉重啟 → 面板顯示「後台管理尚未啟用…」
+
+## 附註：改用 REST 呼叫（避免 "Not in GZIP format"）
+
+實測時 Firebase Admin SDK（google-http-client）在部分環境會出現 `Not in GZIP format`，換網路也一樣，但 Node 的 `set-role` 正常。
+因此 `FirebaseAdminGateway` 改用 JDK 內建 `HttpClient` 直接呼叫 Identity Toolkit REST API
+（`accounts:batchGet / lookup / 建立 / update`），並自行用 `gcloud auth application-default login` 產生的
+`application_default_credentials.json` 換取 access token（HTTP/1.1、不要求壓縮）。
+對外行為、規則、操作紀錄、前端都不變；認證方式與環境變數設定也和原本相同。

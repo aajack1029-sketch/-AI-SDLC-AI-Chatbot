@@ -1,5 +1,7 @@
 package com.example.demo.admin;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -58,5 +60,34 @@ class FirebaseAdminGatewayTests {
         String text = FirebaseAdminGateway.describeFailure("X", "e".repeat(500), null);
 
         assertThat(text).contains("…").hasSizeLessThan(500);
+    }
+
+    // ---- REST 呼叫 (假的 transport，不連網路) ----
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /** 後端回傳的使用者 JSON 轉成 AdminUser (不連網路)。 */
+    @Test
+    void userJsonIsConvertedToAnAdminUser() throws Exception {
+        JsonNode user = JSON.readTree("""
+                {"localId":"u1","email":"Dev@Example.com","disabled":false,
+                 "createdAt":"1700000000000","lastLoginAt":"0",
+                 "customAttributes":"{\\"roles\\":[\\"manager\\"],\\"other\\":1}"}""");
+
+        AdminUser converted = FirebaseAdminGateway.toAdminUser(user);
+
+        assertThat(converted.email()).isEqualTo("dev@example.com");
+        assertThat(converted.roles()).containsExactly("MANAGER");
+        assertThat(converted.disabled()).isFalse();
+        assertThat(converted.createdAt()).isEqualTo("2023-11-14T22:13:20Z");
+        assertThat(converted.lastSignInAt()).isNull();
+    }
+
+    @Test
+    void aUserWithoutClaimsHasNoRoles() throws Exception {
+        AdminUser converted = FirebaseAdminGateway.toAdminUser(JSON.readTree("{\"email\":\"a@b.c\"}"));
+
+        assertThat(converted.roles()).isEmpty();
+        assertThat(converted.createdAt()).isNull();
     }
 }
