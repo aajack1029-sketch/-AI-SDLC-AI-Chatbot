@@ -141,17 +141,79 @@ public class FirebaseAdminGateway implements FirebaseUserGateway {
                     .orElseGet(() -> FirebaseApp.initializeApp(options, APP_NAME));
             return FirebaseAuth.getInstance(app);
         } catch (IOException | RuntimeException exception) {
-            log.warn("Firebase Admin 初始化失敗：{}", exception.getMessage());
+            log.warn("Firebase Admin 初始化失敗：{}", exception.getMessage(), exception);
             throw new AdminException(AdminException.Kind.UNAVAILABLE,
-                    "無法連線 Firebase 管理服務：請在後端所在的電腦執行 gcloud auth application-default login，"
-                            + "並確認該帳號有 Firebase Authentication Admin 權限。", exception);
+                    "無法初始化 Firebase 管理服務（" + exception.getClass().getSimpleName() + "："
+                            + exception.getMessage() + "）。建議：" + hintFor(
+                                    String.valueOf(exception.getMessage()).toLowerCase(Locale.ROOT)), exception);
         }
     }
 
     private static AdminException unavailable(FirebaseAuthException exception) {
-        log.warn("Firebase Admin 呼叫失敗：{} ({})", exception.getMessage(), exception.getAuthErrorCode());
+        log.warn("Firebase Admin 呼叫失敗：{} ({})", exception.getMessage(), exception.getAuthErrorCode(), exception);
         return new AdminException(AdminException.Kind.UNAVAILABLE,
-                "Firebase 管理服務呼叫失敗，請確認認證與權限（詳見後端日誌）。", exception);
+                describeFailure(exception.getAuthErrorCode() == null ? null : exception.getAuthErrorCode().name(),
+                        exception.getMessage(), rootMessage(exception)), exception);
+    }
+
+    /**
+     * 給管理者看的失敗說明：Firebase 的錯誤代碼與訊息 (管理者才看得到這個端點，不含密碼或金鑰)，
+     * 加上依訊息內容判斷的處理建議。
+     */
+    static String describeFailure(String code, String message, String rootCause) {
+        String detail = firstNonBlank(message, rootCause);
+        String all = ((message == null ? "" : message) + " " + (rootCause == null ? "" : rootCause))
+                .toLowerCase(Locale.ROOT);
+        StringBuilder text = new StringBuilder("Firebase 管理服務呼叫失敗");
+        if (code != null && !code.isBlank()) {
+            text.append("（錯誤代碼 ").append(code).append("）");
+        }
+        if (detail != null) {
+            text.append("：").append(detail.length() > 300 ? detail.substring(0, 300) + "…" : detail);
+        }
+        text.append("。建議：").append(hintFor(all));
+        return text.toString();
+    }
+
+    static String hintFor(String lowerCaseMessage) {
+        String text = lowerCaseMessage == null ? "" : lowerCaseMessage;
+        if (text.contains("service_disabled") || text.contains("has not been used") || text.contains("is disabled")) {
+            return "對應專案尚未啟用 Identity Toolkit API，請執行 gcloud services enable "
+                    + "identitytoolkit.googleapis.com --project=<Firebase 專案 ID>，等幾分鐘再重試。";
+        }
+        if (text.contains("quota") || text.contains("user_project_denied") || text.contains("serviceusage")) {
+            return "quota project 設定不正確，請執行 gcloud auth application-default set-quota-project "
+                    + "<Firebase 專案 ID>（帳號需有 Service Usage Consumer 權限），然後重啟後端。";
+        }
+        if (text.contains("invalid_grant") || text.contains("reauth") || text.contains("expired")
+                || text.contains("could not load the default credentials")) {
+            return "gcloud 登入可能過期或不存在，請重新執行 gcloud auth application-default login，然後重啟後端。";
+        }
+        if (text.contains("permission") || text.contains("403") || text.contains("forbidden")
+                || text.contains("insufficient")) {
+            return "目前 gcloud 登入的帳號沒有這個 Firebase 專案的 Authentication 權限"
+                    + "（需要 Firebase Authentication Admin），請改用有權限的帳號登入 gcloud 或請專案擁有者授權。";
+        }
+        if (text.contains("unauthenticated") || text.contains("401") || text.contains("invalid authentication")) {
+            return "認證被拒絕：請重新執行 gcloud auth application-default login 並重啟後端；"
+                    + "若仍失敗，可能是使用者憑證不被此 API 接受，需改用服務帳戶。";
+        }
+        return "請確認 gcloud 登入、專案 ID 與 Authentication 權限（詳見後端日誌）。";
+    }
+
+    private static String firstNonBlank(String first, String second) {
+        if (first != null && !first.isBlank()) {
+            return first;
+        }
+        return second != null && !second.isBlank() ? second : null;
+    }
+
+    private static String rootMessage(Throwable throwable) {
+        Throwable root = throwable;
+        while (root.getCause() != null && root.getCause() != root) {
+            root = root.getCause();
+        }
+        return root == throwable ? null : root.getClass().getSimpleName() + ": " + root.getMessage();
     }
 
     private static AdminUser toAdminUser(UserRecord record) {
