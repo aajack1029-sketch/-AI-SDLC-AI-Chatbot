@@ -44,6 +44,18 @@
 9. 面板底部「我的後台操作紀錄」有剛才的建立與變更紀錄（不含密碼）
 10. 把 `APP_ADMIN_ENABLED` 拿掉重啟 → 面板顯示「後台管理尚未啟用…」
 
+## 實測結果（全部通過）
+- 測試：345 項全過（`img/step5f-1-tests-345.png`）。
+- 步驟 2 使用者清單與角色：`img/step5f-2-user-list.png`。
+- 步驟 3 建立帳號 `dev5_test`（員工，作者 黃雅婷）：表單 `img/step5f-3-create-form.png`、成功與清單／操作紀錄 `img/step5f-4-created.png`。
+- 步驟 4 新帳號登入，看到黃雅婷的提醒與趨勢：`img/step5f-5-new-user-login.png`。
+- 步驟 5 改成部門主管（`img/step5f-6-role-changed.png`），重新登入後是主管畫面、看得到全部同仁：`img/step5f-7-manager-view.png`。
+- 步驟 6 不能變更自己：`img/step5f-8-cannot-change-self.png`。
+- 步驟 7 非 ADMIN 直接呼叫 `/api/v1/admin/users` 回 403（`insufficient_scope`）：`img/step5f-9-non-admin-403.png`。
+- 步驟 8 重複 Email 顯示「這個 Email 已經有帳號了」（`img/step5f-10-duplicate-email.png`）；密碼少於 8 碼被擋下（`img/step5f-11-short-password.png`）。
+- 步驟 9 操作紀錄有「建立帳號」與「變更角色 DEVELOPER → MANAGER」，不含密碼：`img/step5f-12-audit-log.png`。
+- 步驟 10 拿掉 `APP_ADMIN_ENABLED` 後面板顯示「後台管理尚未啟用…」：`img/step5f-13-admin-disabled.png`。
+
 ## 附註：改用 REST 呼叫（避免 "Not in GZIP format"）
 
 實測時 Firebase Admin SDK（google-http-client）在部分環境會出現 `Not in GZIP format`，換網路也一樣，但 Node 的 `set-role` 正常。
