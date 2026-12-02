@@ -5,6 +5,10 @@ import com.example.demo.report.AuthorResolver;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.client.MockRestServiceServer;
+import org.springframework.web.client.RestClient;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
@@ -17,6 +21,9 @@ import java.time.ZoneOffset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withStatus;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
 class ItTicketHandlerTests {
 
@@ -146,5 +153,56 @@ class ItTicketHandlerTests {
         assertThat(handler.handle(CONVERSATION, "開 IT 工單：" + "字".repeat(600), EMAIL).status())
                 .isEqualTo(ChatStatus.VALIDATION_ERROR);
         assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+    }
+
+    // ---- Step 5e：同步 GitHub Issue ----
+
+    private ItTicketHandler handlerWithGitHub(MockRestServiceServer[] serverOut) {
+        RestClient.Builder builder = RestClient.builder();
+        serverOut[0] = MockRestServiceServer.bindTo(builder).build();
+        TicketIssueSync sync = new TicketIssueSync(builder, true, "t", "team/sim-tickets");
+        ItTicketHandler withSync = new ItTicketHandler(new ItSupportTools(repository, movingClock),
+                mock(AuthorResolver.class), movingClock);
+        withSync.setIssueSync(sync, repository);
+        return withSync;
+    }
+
+    @Test
+    void confirmingAlsoOpensAGitHubIssueAndRemembersItsUrl() {
+        MockRestServiceServer[] server = new MockRestServiceServer[1];
+        ItTicketHandler withSync = handlerWithGitHub(server);
+        server[0].expect(requestTo("https://api.github.com/repos/team/sim-tickets/issues"))
+                .andRespond(withSuccess("{\"number\":3,\"html_url\":\"https://github.com/team/sim-tickets/issues/3\"}",
+                        MediaType.APPLICATION_JSON));
+        withSync.handle(CONVERSATION, "開 IT 工單：筆電無法連上公司 VPN", EMAIL);
+
+        ItTicketHandler.Reply done = withSync.handle(CONVERSATION, "確認建立", EMAIL);
+
+        assertThat(done.answer()).contains("已建立 IT 工單 IT-0001", "GitHub Issue：https://github.com/team/sim-tickets/issues/3");
+        assertThat(repository.findIssueUrl(1)).contains("https://github.com/team/sim-tickets/issues/3");
+        server[0].verify();
+    }
+
+    @Test
+    void aGitHubFailureNeverStopsTheTicketFromBeingCreated() {
+        MockRestServiceServer[] server = new MockRestServiceServer[1];
+        ItTicketHandler withSync = handlerWithGitHub(server);
+        server[0].expect(requestTo("https://api.github.com/repos/team/sim-tickets/issues"))
+                .andRespond(withStatus(HttpStatus.UNAUTHORIZED));
+        withSync.handle(CONVERSATION, "開 IT 工單：筆電無法連上公司 VPN", EMAIL);
+
+        ItTicketHandler.Reply done = withSync.handle(CONVERSATION, "確認建立", EMAIL);
+
+        assertThat(done.status()).isEqualTo(ChatStatus.SUCCESS);
+        assertThat(done.answer()).contains("已建立 IT 工單 IT-0001", "GitHub 同步失敗", "工單已建立");
+        assertThat(repository.findByRequester(EMAIL)).hasSize(1);
+        assertThat(repository.findIssueUrl(1)).isEmpty();
+    }
+
+    @Test
+    void withoutTheSyncFeatureTheReplyHasNoGitHubLine() {
+        handler.handle(CONVERSATION, "開 IT 工單：筆電無法連上公司 VPN", EMAIL);
+
+        assertThat(handler.handle(CONVERSATION, "確認建立", EMAIL).answer()).doesNotContain("GitHub");
     }
 }
