@@ -45,6 +45,21 @@ public class ItTicketRepository {
         return new Ticket(id.longValue(), email, category, summary, "OPEN", now);
     }
 
+    /** 記下這張工單對應的 GitHub Issue 網址 (Step 5e)。 */
+    public void attachIssueUrl(long id, String url) {
+        jdbc.sql("UPDATE it_support_tickets SET github_issue_url = :url WHERE id = :id")
+                .param("url", url)
+                .param("id", id)
+                .update();
+    }
+
+    public java.util.Optional<String> findIssueUrl(long id) {
+        return jdbc.sql("SELECT github_issue_url FROM it_support_tickets WHERE id = :id")
+                .param("id", id)
+                .query(String.class)
+                .optional();
+    }
+
     public List<Ticket> findByRequester(String requesterEmail) {
         return jdbc.sql("""
                 SELECT id, requester_email, category, summary, status, created_at

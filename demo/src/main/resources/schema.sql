@@ -54,6 +54,8 @@ CREATE TABLE IF NOT EXISTS it_support_tickets (
     status          VARCHAR(20)   NOT NULL,
     created_at      TIMESTAMP     NOT NULL
 );
+-- Step 5e：同步到 GitHub 後記下對應 Issue 的網址 (沒有同步則為空)；舊資料庫也能升級。
+ALTER TABLE it_support_tickets ADD COLUMN IF NOT EXISTS github_issue_url VARCHAR(300);
 
 -- 停滯提醒 (Step 4c)：排程偵測到的停滯任務。OPEN → ACKNOWLEDGED (使用者已看過) → RESOLVED (後來不再停滯)。
 CREATE TABLE IF NOT EXISTS analytics_alerts (

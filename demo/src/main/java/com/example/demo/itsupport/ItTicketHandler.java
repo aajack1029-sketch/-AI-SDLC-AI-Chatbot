@@ -49,6 +49,8 @@ public class ItTicketHandler {
     private final Clock clock;
     private final Map<String, Draft> drafts = new ConcurrentHashMap<>();
     private ActionLogRepository actionLog;
+    private TicketIssueSync issueSync;
+    private ItTicketRepository ticketRepository;
 
     @Autowired
     public ItTicketHandler(ItSupportTools tools, AuthorResolver authorResolver) {
@@ -64,6 +66,13 @@ public class ItTicketHandler {
     @Autowired(required = false)
     public void setActionLog(ActionLogRepository actionLog) {
         this.actionLog = actionLog;
+    }
+
+    /** Step 5e：工單建立後同步開 GitHub Issue；沒有注入或功能關閉時完全不影響原本流程。 */
+    @Autowired(required = false)
+    public void setIssueSync(TicketIssueSync issueSync, ItTicketRepository ticketRepository) {
+        this.issueSync = issueSync;
+        this.ticketRepository = ticketRepository;
     }
 
     /** 這個對話是否有尚未過期、等待確認的草稿。 */
@@ -162,9 +171,37 @@ public class ItTicketHandler {
             logResolved(draft, ActionLogRepository.FAILED, "建立失敗");
             return new Reply("工單建立失敗，請稍後再試或直接聯絡 IT 窗口。", ChatStatus.VALIDATION_ERROR);
         }
-        logResolved(draft, ActionLogRepository.EXECUTED, ticket.code());
-        return new Reply("✅ 已建立 IT 工單 %s\n・分類：%s\n・問題描述：%s\n・狀態：待處理（OPEN）"
-                .formatted(ticket.code(), ticket.category(), ticket.summary()), ChatStatus.SUCCESS);
+        TicketIssueSync.Result synced = syncIssue(ticket);
+        logResolved(draft, ActionLogRepository.EXECUTED, referenceOf(ticket, synced));
+        return new Reply("✅ 已建立 IT 工單 %s\n・分類：%s\n・問題描述：%s\n・狀態：待處理（OPEN）%s"
+                .formatted(ticket.code(), ticket.category(), ticket.summary(), syncNote(synced)), ChatStatus.SUCCESS);
+    }
+
+    /** 同步 GitHub Issue；任何狀況都不會讓已建立的工單失敗。 */
+    private TicketIssueSync.Result syncIssue(ItTicketRepository.Ticket ticket) {
+        if (issueSync == null) return null;
+        try {
+            TicketIssueSync.Result result = issueSync.sync(ticket);
+            if (result != null && result.created() && ticketRepository != null) {
+                ticketRepository.attachIssueUrl(ticket.id(), result.url());
+            }
+            return result;
+        } catch (RuntimeException exception) {
+            LOG.warn("工單 {} 同步 GitHub 時發生未預期的錯誤", ticket.code(), exception);
+            return new TicketIssueSync.Result(false, null, "同步時發生未預期的錯誤");
+        }
+    }
+
+    private static String referenceOf(ItTicketRepository.Ticket ticket, TicketIssueSync.Result synced) {
+        if (synced == null) return ticket.code();
+        return synced.created() ? ticket.code() + "＋GitHub Issue" : ticket.code() + "（GitHub 同步失敗）";
+    }
+
+    private static String syncNote(TicketIssueSync.Result synced) {
+        if (synced == null) return "";
+        return synced.created()
+                ? "\n・GitHub Issue：" + synced.url()
+                : "\n・GitHub 同步失敗：" + synced.failure() + "。工單已建立，不受影響，可請管理者稍後處理。";
     }
 
     private Long logProposed(String email, String role, String category, String description) {
