@@ -38,3 +38,12 @@ $env:IT_TICKET_GITHUB_TOKEN="ghp_你的token"
 ## 目前不做的事
 - Issue 狀態回寫工單、同步失敗後的自動重試（目前由管理者視需要處理；之後可加「重新同步」）。
 - 正式上線改接地端 GitLab／Jira：見 `docs/deployment/production-replacement.md`，同步邏輯已集中在 `TicketIssueSync`，替換時只要換這一個元件。
+
+## 實測結果（全部通過）
+- 測試 354 項全過：`img/step5e-1-tests-354.png`。
+- 預設關閉時建立工單，回覆沒有 GitHub 那一行（IT-0004）：`img/step5e-2-disabled-no-github-line.png`。
+- 開啟後建立工單 IT-0005，回覆附上 Issue 網址：`img/step5e-3-issue-created.png`；模擬工單 repo 出現 `[IT-0005][網路與 VPN] 筆電無法連上公司 VPN`，標籤 `it-ticket`：`img/step5e-4-github-issue-list.png`。
+- 操作紀錄結果為「IT-0005＋GitHub Issue」：`img/step5e-5-audit-log-synced.png`。
+- 按「取消」：沒有建立工單、也沒有新增 Issue：`img/step5e-6-cancel.png`。
+- token 設錯：工單 IT-0006 仍建立，回覆顯示「GitHub 同步失敗：GitHub 不接受目前的 token（HTTP 401）」：`img/step5e-7-sync-failed.png`；操作紀錄為「IT-0006（GitHub 同步失敗）」，取消那筆為「已取消」：`img/step5e-8-audit-log-failed-cancelled.png`。
+- 測完已清除三個 `IT_TICKET_GITHUB_*` 環境變數。
