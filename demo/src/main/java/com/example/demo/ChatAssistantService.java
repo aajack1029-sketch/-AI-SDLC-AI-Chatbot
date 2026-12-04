@@ -94,7 +94,7 @@ public class ChatAssistantService {
             SdLcActionTools sdLcActionTools) {
         this.rerankerChatClient = chatClientBuilder.clone().build();
         this.chatClient = chatClientBuilder
-                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build(), new GeminiDiagnosticsAdvisor())
                 .build();
         this.sdLcActionTools = sdLcActionTools;
         this.chatMemory = chatMemory;

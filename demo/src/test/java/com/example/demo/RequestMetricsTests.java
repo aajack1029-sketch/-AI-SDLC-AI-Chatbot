@@ -63,6 +63,20 @@ class RequestMetricsTests {
     }
 
     @Test
+    void addAccumulatesNumbersAndIgnoresNulls() {
+        RequestMetrics.begin();
+
+        RequestMetrics.add("tokens.total", 100);
+        RequestMetrics.add("tokens.total", 50);
+        RequestMetrics.add("tokens.total", null);
+
+        assertThat(RequestMetrics.snapshot().counts()).containsEntry("tokens.total", 150);
+        RequestMetrics.clear();
+        RequestMetrics.add("tokens.total", 1);
+        assertThat(RequestMetrics.snapshot()).isNull();
+    }
+
+    @Test
     void clearForgetsTheCurrentRequest() {
         RequestMetrics.begin();
         RequestMetrics.clear();

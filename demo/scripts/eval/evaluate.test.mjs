@@ -6,7 +6,7 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { aggregate, evaluateGroundTruth, evaluateIntent, groupKey } from './lib/analyze.mjs';
+import { aggregate, evaluateGroundTruth, evaluateIntent, groupKey, summarizeDiagnostics } from './lib/analyze.mjs';
 import { renderHtml, renderMarkdown } from './lib/report.mjs';
 import { percentile, summarize } from './lib/stats.mjs';
 import { Auth, ask, loadCases, main, parseArgs, runAll } from './evaluate.mjs';
@@ -186,4 +186,24 @@ test('沒有 metrics 標頭時報告會明確提醒，不顯示假的呼叫次�
   const html = renderHtml(summary);
   assert.match(html, /APP_EVAL_METRICS_ENABLED/);
   assert.doesNotMatch(html, /每次問答平均 Gemini 呼叫次數/);
+});
+
+test('診斷：統計結束原因、token、思考 token 估算，並列出非自然結束的請求', () => {
+  const withCounts = (counts, extra = {}) => fakeRun({
+    metrics: { gemini_calls: 3, server_ms: 900, stages_ms: {}, counts }, ...extra });
+  const runs = [
+    withCounts({ 'finish.STOP': 1, 'tokens.prompt': 1000, 'tokens.completion': 100, 'tokens.total': 1300 }),
+    withCounts({ 'finish.MAX_TOKENS': 1, 'tokens.prompt': 1000, 'tokens.completion': 3, 'tokens.total': 1503 },
+      { test_id: 'TC-007', attempt: 2, answer: '根據林' }),
+    withCounts({}),
+  ];
+  const diag = summarizeDiagnostics(runs);
+  assert.deepEqual(diag.finish_reasons, { STOP: 1, MAX_TOKENS: 1 });
+  assert.equal(diag.observed_runs, 2);
+  assert.deepEqual(diag.non_stop, [{ test_id: 'TC-007', attempt: 2, reason: 'MAX_TOKENS', answer_length: 3 }]);
+  assert.equal(diag.thinking_tokens_mean_estimate, 350, '(200 + 500) / 2');
+  assert.equal(diag.thinking_tokens_max_estimate, 500);
+  const summary = aggregate({ runs, meta: { generated_at: '2026-12-05T00:00:00Z', base_url: 'x', label: 'l', repeat: 1, delay_ms: 0 } });
+  assert.match(renderMarkdown(summary), /MAX_TOKENS=1/);
+  assert.match(renderHtml(summary), /TC-007#2/);
 });

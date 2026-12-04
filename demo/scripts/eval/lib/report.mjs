@@ -39,6 +39,15 @@ export function renderMarkdown(summary) {
       lines.push(`| ${key === 'ALL' ? '**全部**' : g.label} | ${STAGES.map((s) => g.stages_mean_ms[s]).join(' | ')} | ${g.stages_mean_ms.other} | ${g.server_ms_mean} |`);
     }
   }
+  const diag = summary.diagnostics;
+  if (diag && diag.observed_runs > 0) {
+    lines.push('', '## Gemini 結束原因與 token（診斷回答被截斷）', '');
+    lines.push(`- 觀察到 ${diag.observed_runs} 次有 Gemini 回答的請求；結束原因：` + Object.entries(diag.finish_reasons).map(([k, v]) => `${k}=${v}`).join('、'));
+    lines.push(`- 輸出 token：平均 ${diag.completion_tokens_mean ?? '—'}，最大 ${diag.completion_tokens_max ?? '—'}；思考 token（估算＝總數−輸入−輸出）：平均 ${diag.thinking_tokens_mean_estimate ?? '—'}，最大 ${diag.thinking_tokens_max_estimate ?? '—'}`);
+    if (diag.non_stop.length) {
+      lines.push('- 非自然結束的請求：' + diag.non_stop.map((r) => `${r.test_id}#${r.attempt}（${r.reason}，回答 ${r.answer_length} 字）`).join('、'));
+    }
+  }
   lines.push('', '## 檢索與意圖準確率', '');
   lines.push('| 項目 | 題數 | 請求數 | 結果 |', '|---|---:|---:|---|');
   lines.push(`| 標準答案：引用到全部預期來源 | ${gt.cases} | ${gt.runs} | ${pct(gt.hit_all_rate)} |`);
@@ -208,6 +217,7 @@ ${meta.metrics_available ? '' : '<p class="warn">後端未開啟 <code>APP_EVAL_
 <h2>回應時間</h2>${latencyChart}${latencyTable}
 ${callsChart ? `<h2>Gemini 呼叫次數</h2>${callsChart}` : ''}
 ${stageChart ? `<h2>時間花在哪裡</h2>${stageChart}${stageTable}` : ''}
+${summary.diagnostics && summary.diagnostics.observed_runs > 0 ? `<h2>Gemini 結束原因與 token</h2><p class="note">觀察到 ${summary.diagnostics.observed_runs} 次有 Gemini 回答的請求；結束原因：${esc(Object.entries(summary.diagnostics.finish_reasons).map(([k, v]) => `${k}=${v}`).join('、'))}。輸出 token 平均 ${summary.diagnostics.completion_tokens_mean ?? '—'}、最大 ${summary.diagnostics.completion_tokens_max ?? '—'}；思考 token（估算）平均 ${summary.diagnostics.thinking_tokens_mean_estimate ?? '—'}、最大 ${summary.diagnostics.thinking_tokens_max_estimate ?? '—'}。${summary.diagnostics.non_stop.length ? `<br>非自然結束：${esc(summary.diagnostics.non_stop.map((r) => `${r.test_id}#${r.attempt}（${r.reason}）`).join('、'))}` : ''}</p>` : ''}
 <h2>檢索與意圖準確率</h2>${accuracyChart}
 ${tableHtml(['項目', '題數', '請求數', '結果'], [
     ['標準答案：引用全部預期來源', gt.cases, gt.runs, pct(gt.hit_all_rate)],

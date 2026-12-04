@@ -92,6 +92,40 @@ function summarizeGroup(runs) {
   };
 }
 
+/** Gemini 結束原因與 token 用量 (後端 GeminiDiagnosticsAdvisor 提供)。thinking 以 總數 − 輸入 − 輸出 估算。 */
+export function summarizeDiagnostics(runs) {
+  const reasons = {};
+  const completion = [];
+  const thinking = [];
+  const nonStop = [];
+  let observedRuns = 0;
+  for (const run of runs) {
+    const counts = run.metrics?.counts;
+    if (!counts) continue;
+    const finishKeys = Object.keys(counts).filter((k) => k.startsWith('finish.'));
+    if (finishKeys.length === 0) continue;
+    observedRuns++;
+    for (const key of finishKeys) {
+      const reason = key.slice('finish.'.length);
+      reasons[reason] = (reasons[reason] || 0) + counts[key];
+      if (reason !== 'STOP') nonStop.push({ test_id: run.test_id, attempt: run.attempt, reason, answer_length: (run.answer || '').length });
+    }
+    if (typeof counts['tokens.completion'] === 'number') completion.push(counts['tokens.completion']);
+    if (['tokens.total', 'tokens.prompt', 'tokens.completion'].every((k) => typeof counts[k] === 'number')) {
+      thinking.push(Math.max(0, counts['tokens.total'] - counts['tokens.prompt'] - counts['tokens.completion']));
+    }
+  }
+  return {
+    observed_runs: observedRuns,
+    finish_reasons: reasons,
+    non_stop: nonStop,
+    completion_tokens_mean: completion.length ? round(mean(completion), 0) : null,
+    completion_tokens_max: completion.length ? Math.max(...completion) : null,
+    thinking_tokens_mean_estimate: thinking.length ? round(mean(thinking), 0) : null,
+    thinking_tokens_max_estimate: thinking.length ? Math.max(...thinking) : null,
+  };
+}
+
 function rate(numerator, denominator) {
   return denominator === 0 ? null : round((numerator / denominator) * 100, 1);
 }
@@ -135,6 +169,7 @@ export function aggregate({ runs, meta }) {
     },
     overall: { label: '全部', ...summarizeGroup(ok) },
     groups: summaryGroups,
+    diagnostics: summarizeDiagnostics(ok),
     ground_truth: {
       runs: gtEval.length,
       cases: Object.keys(gtByCase).length,
