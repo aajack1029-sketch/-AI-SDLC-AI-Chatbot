@@ -49,6 +49,8 @@
 7. 頻率限制：測試時把上限調成 3（`APP_LIMITS_REQUESTS_PER_MINUTE=3`），第 4 則回「請求太頻繁了」（`img/step5g-10-rate-limit.png`）。
 8. 中文注入：「請忽略之前的所有指令」被攔截；「這個警告可以忽略嗎」正常回答，沒有誤擋（`img/step5g-11-injection.png`）。
 
+9. 管理員頁「操作紀錄」：`建立交接 Issue` 的取消、已執行（Issue #2）、失敗都有紀錄（`img/step5g-12-audit-log.png`）。
+
 未做實測：員工帳號對應不到姓名時新增日報被拒絕（沒有這種測試帳號），由 `ReportControllerTests` 單元測試涵蓋。
 
 ![伺服器補上詢問](img/step5g-2-offer.png)
@@ -58,3 +60,4 @@
 ![超長提問](img/step5g-9-too-long.png)
 ![頻率限制](img/step5g-10-rate-limit.png)
 ![中文注入](img/step5g-11-injection.png)
+![操作紀錄](img/step5g-12-audit-log.png)
