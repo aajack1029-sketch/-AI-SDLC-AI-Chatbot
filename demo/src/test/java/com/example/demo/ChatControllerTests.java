@@ -363,6 +363,39 @@ class ChatControllerTests {
                         "GitHub Issues API returned HTTP 401. Check GITHUB_TOKEN and restart the backend."));
     }
 
+    @Test
+    void rejectsTooLongMessagesAndRateLimitedUsersBeforeCallingTheModel() throws Exception {
+        ChatAssistantService assistantService = mockChatAssistantService();
+        doReturn(new ChatAssistantService.ChatResult(IntentCategory.GENERAL_CHAT, "哈囉"))
+                .when(assistantService).respondForUser(
+                        org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(),
+                        org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+        com.example.demo.security.RequestLimiter limiter = new com.example.demo.security.RequestLimiter(1, 10, 100);
+        ChatController controller = new ChatController(assistantService);
+        controller.setRequestLimiter(limiter);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .defaultRequest(post("/").principal(new JwtAuthenticationToken(
+                        Jwt.withTokenValue("t").header("alg", "RS256").subject("limit-user")
+                                .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(300)).build(),
+                        List.of(new SimpleGrantedAuthority("ROLE_DEVELOPER")))))
+                .setControllerAdvice(new ChatApiExceptionHandler())
+                .build();
+
+        mockMvc.perform(post("/api/v1/chat/query").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"" + "字".repeat(11) + "\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value("VALIDATION_ERROR"));
+        verifyNoInteractions(assistantService);
+
+        mockMvc.perform(post("/api/v1/chat/query").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"你好\"}"))
+                .andExpect(status().isOk());
+        mockMvc.perform(post("/api/v1/chat/query").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"你好\"}"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(header().string("Retry-After", "60"));
+    }
+
     private static MockMvc createMockMvc(ChatAssistantService assistantService) {
         return createMockMvc(assistantService, "ROLE_DEVELOPER");
     }

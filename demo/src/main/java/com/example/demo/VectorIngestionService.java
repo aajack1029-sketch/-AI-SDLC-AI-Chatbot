@@ -105,9 +105,8 @@ public class VectorIngestionService implements CommandLineRunner {
         }
 
         RoleAccess effectiveRole = authenticatedRole;
-        String reportId = StringUtils.hasText(extracted.reportId())
-                ? extracted.reportId()
-                : "REP-" + extracted.date().format(DateTimeFormatter.BASIC_ISO_DATE)
+        // 日報編號一律由伺服器產生，不採用使用者文字或 LLM 讀出的編號，避免冒用或覆蓋既有日報 (Step 5g)
+        String reportId = "REP-" + extracted.date().format(DateTimeFormatter.BASIC_ISO_DATE)
                         + "-" + UUID.randomUUID().toString().toUpperCase(Locale.ROOT);
         ExtractedDailyReport finalReport = new ExtractedDailyReport(
                 reportId,
@@ -135,22 +134,47 @@ public class VectorIngestionService implements CommandLineRunner {
                 finalReport.author(),
                 finalReport.ipAddress(),
                 finalReport.summary());
-        dailyReportsVectorStore.add(List.of(new Document(searchableContent, metadata)));
-        recordTasks(finalReport, rawText);
+        String documentId = UUID.randomUUID().toString();
+        dailyReportsVectorStore.add(List.of(new Document(documentId, searchableContent, metadata)));
+        try {
+            recordTasks(finalReport, rawText);
+        } catch (RuntimeException failure) {
+            rollbackVectorDocument(documentId, finalReport.reportId());
+            throw new IllegalStateException("日報任務寫入失敗，已復原，請稍後重新送出。", failure);
+        }
         return finalReport;
     }
 
-    /** 任務抽取或寫入 SQL 失敗時只記警告，不影響日報已寫入向量庫。 */
+    /**
+     * 把日報任務寫入 SQL；失敗時重試一次，仍失敗就丟出例外 (呼叫端會復原向量庫，避免兩邊資料不一致)。
+     */
     private void recordTasks(ExtractedDailyReport report, String rawText) {
         if (taskRecorder == null) {
             return;
         }
+        RuntimeException last = null;
+        for (int attempt = 1; attempt <= 2; attempt++) {
+            try {
+                taskRecorder.record(report.reportId(), report.date(), report.author(),
+                        report.roleAccess().name(), rawText);
+                return;
+            } catch (RuntimeException exception) {
+                last = exception;
+                log.warn("日報 {} 任務寫入 SQL 失敗 (第 {} 次)：{}",
+                        report.reportId(), attempt, exception.getMessage());
+            }
+        }
+        throw last;
+    }
+
+    /** 補償：SQL 寫入失敗時，把剛寫入向量庫的日報刪掉；刪除也失敗就留下明確的錯誤紀錄供人工處理。 */
+    private void rollbackVectorDocument(String documentId, String reportId) {
         try {
-            taskRecorder.record(report.reportId(), report.date(), report.author(),
-                    report.roleAccess().name(), rawText);
+            dailyReportsVectorStore.delete(List.of(documentId));
+            log.warn("日報 {} 已從向量庫復原 (document {})", reportId, documentId);
         } catch (RuntimeException exception) {
-            log.warn("日報 {} 已寫入向量庫，但任務抽取或寫入 SQL 失敗：{}",
-                    report.reportId(), exception.getMessage());
+            log.error("日報 {} 任務寫入失敗，且無法從向量庫復原 (document {})，需要人工清除：{}",
+                    reportId, documentId, exception.getMessage());
         }
     }
 

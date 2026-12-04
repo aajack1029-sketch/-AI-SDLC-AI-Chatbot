@@ -24,6 +24,14 @@ public class ReportController {
     private final InputSanitizer inputSanitizer;
     private final AuthorResolver authorResolver;
 
+    private com.example.demo.security.RequestLimiter requestLimiter;
+
+    /** 每人頻率與內容長度上限 (Step 5g)；沒有注入時不做限制。 */
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    public void setRequestLimiter(com.example.demo.security.RequestLimiter requestLimiter) {
+        this.requestLimiter = requestLimiter;
+    }
+
     public ReportController(
             VectorIngestionService ingestionService,
             InputSanitizer inputSanitizer,
@@ -44,6 +52,16 @@ public class ReportController {
             return ResponseEntity.badRequest()
                     .body(new ErrorResponse(ChatStatus.VALIDATION_ERROR, "請輸入有效的日報內容。"));
         }
+        if (requestLimiter != null && requestLimiter.reportTooLong(request.rawText())) {
+            return ResponseEntity.badRequest()
+                    .body(new ErrorResponse(ChatStatus.VALIDATION_ERROR,
+                            "日報內容太長了（上限 %d 字），請分段輸入。".formatted(requestLimiter.maxReportLength())));
+        }
+        if (requestLimiter != null && !requestLimiter.tryAcquire(userKey(authentication))) {
+            return ResponseEntity.status(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS)
+                    .header(org.springframework.http.HttpHeaders.RETRY_AFTER, "60")
+                    .body(new ErrorResponse(ChatStatus.ERROR, "請求太頻繁了，請稍候一分鐘再試。"));
+        }
         if (inputSanitizer.containsPromptInjection(request.rawText())) {
             return ResponseEntity.badRequest()
                     .body(new ErrorResponse(
@@ -51,11 +69,20 @@ public class ReportController {
                             "日報內容包含不允許的指令，系統已拒絕寫入。"));
         }
 
+        String author = authorResolver.resolve(authentication).orElse(null);
+        if (authenticatedRole == RoleAccess.DEVELOPER && !StringUtils.hasText(author)) {
+            // 員工必須能對應到同仁姓名，否則日報會記在 LLM 從文字猜的名字底下 (Step 5g)
+            return ResponseEntity.status(org.springframework.http.HttpStatus.FORBIDDEN)
+                    .body(new ErrorResponse(ChatStatus.RBAC_DENIED,
+                            "找不到您的帳號對應的同仁姓名，無法新增日報。請聯絡管理員設定。"));
+        }
         ExtractedDailyReport savedReport =
-                ingestionService.ingestRawReport(
-                        request.rawText(), authenticatedRole,
-                        authorResolver.resolve(authentication).orElse(null));
+                ingestionService.ingestRawReport(request.rawText(), authenticatedRole, author);
         return ResponseEntity.ok(new IngestResponse("INGESTED", savedReport));
+    }
+
+    private static String userKey(Authentication authentication) {
+        return authentication == null ? null : authentication.getName();
     }
 
     private RoleAccess resolveRole(Authentication authentication) {

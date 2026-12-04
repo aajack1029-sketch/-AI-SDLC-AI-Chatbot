@@ -292,6 +292,44 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void serverAppendsTheHandoverIssueOfferWhenALeaveAnswerCitesReports() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        when(dailyReports.similaritySearch(any(SearchRequest.class)))
+                .thenReturn(List.of(new Document("r", "陳大明隔天請假，預計去 A 客戶端。",
+                        Map.of("role_access", "DEVELOPER", "report_id", "REP-20261006-01"))));
+        ChatClient answerChatClient = mock(ChatClient.class);
+        ChatClient.ChatClientRequestSpec promptSpec =
+                mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+        ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
+        when(answerChatClient.prompt()).thenReturn(promptSpec);
+        when(promptSpec.call()).thenReturn(responseSpec);
+        when(responseSpec.content()).thenReturn("陳大明隔天請假。來源：REP-20261006-01");
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(answerChatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        when(intentClassifier.classify(any())).thenReturn(List.of(IntentCategory.DAILY_STATUS));
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(),
+                intentClassifier, new InputSanitizer(),
+                knowledgeDocs, dailyReports, githubEvents, mock(SdLcActionTools.class));
+        service.setHandoverIssueHandler(mock(com.example.demo.tools.HandoverIssueHandler.class));
+        String conversationId = java.util.UUID.randomUUID().toString();
+
+        ChatAssistantService.ChatResult first =
+                service.respondForUser("u1", conversationId, "陳大明 10/06 隔天有請假嗎？", "DEVELOPER");
+
+        assertThat(first.answer()).endsWith("若需要，請確認並提供接手人的 GitHub 使用者名稱。")
+                .contains("是否需要為您自動建立一張 GitHub 交接 Issue？");
+
+        ChatAssistantService.ChatResult second =
+                service.respondForUser("u1", conversationId, "要，接手人是 octocat", "DEVELOPER");
+
+        assertThat(second.intents()).containsExactly(IntentCategory.GENERAL_CHAT);
+    }
+
+    @Test
     void filtersDeveloperDailyReportSearchToDeveloperAndPublicPayloads() {
         VectorStore knowledgeDocs = mock(VectorStore.class);
         VectorStore dailyReports = mock(VectorStore.class);
@@ -761,7 +799,7 @@ class ChatAssistantServiceTests {
         verify(promptSpec).tools(actionTools);
         assertThat(systemPrompt.getValue())
                 .contains("文件編號", "日報編號", "不可捏造識別碼",
-                        "主動交接工單工具規範", "明確確認建立", "GitHub 使用者名稱");
+                        "交接 Issue 草稿工具規範", "只會產生「草稿」", "GitHub 使用者名稱");
     }
 
     @Test
