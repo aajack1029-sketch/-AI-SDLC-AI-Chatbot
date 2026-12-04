@@ -42,6 +42,7 @@ export const ACTION_STATUS_LABEL: Record<ActionStatus, string> = {
 
 export const ACTION_TYPE_LABEL: Record<string, string> = {
   IT_TICKET: 'IT 工單',
+  HANDOVER_ISSUE: '建立交接 Issue',
   ACTION_LOG_SHARE: '分享操作紀錄',
   AUDIT_CLEANUP: '清理操作紀錄',
   ONBOARDING_START_DATE: '核准新人到職日',

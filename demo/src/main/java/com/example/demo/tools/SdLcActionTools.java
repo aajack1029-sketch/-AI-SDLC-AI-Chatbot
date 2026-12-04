@@ -45,11 +45,42 @@ public class SdLcActionTools {
         this.repositoryName = repositoryPart(repositoryName, repository, 1);
     }
 
+    /** 交接 Issue 草稿的接收端 (Step 5g)：LLM 只能提出草稿，不能直接建立 Issue。 */
+    public interface HandoverProposals {
+        String propose(String originalOwner, String assignee, String taskSummary);
+    }
+
+    private volatile HandoverProposals proposals;
+
+    public void setProposals(HandoverProposals proposals) {
+        this.proposals = proposals;
+    }
+
+    /**
+     * 給 LLM 呼叫的唯一工具：只產生「草稿」，實際建立要等使用者在確認卡片按下確認，
+     * 由伺服器端流程執行 (含權限檢查與操作紀錄)。LLM 無法自行建立 Issue。
+     */
     @Tool(description = """
-            在已設定的 GitHub repository 建立交接 Issue。
-            只有使用者明確確認要建立交接工單後才可呼叫；不得把詢問、建議或未確認的要求視為確認。
-            assignee 必須是 GitHub 使用者名稱（login）。
+            為交接工作準備一份 GitHub 交接 Issue「草稿」。這個工具不會建立 Issue；
+            使用者必須在畫面上的確認卡片按下確認才會建立。
+            只有使用者已提供接手人的 GitHub 使用者名稱（login）時才可呼叫；不得猜測或捏造。
+            呼叫後請告知使用者「草稿已準備好，請在確認卡片確認或取消」，不可宣稱已經建立。
             """)
+    public String proposeHandoverIssue(
+            @ToolParam(description = "原負責人姓名") String originalOwner,
+            @ToolParam(description = "接手代理人的 GitHub 使用者名稱（login）") String assignee,
+            @ToolParam(description = "交接任務內容摘要") String taskSummary) {
+        HandoverProposals target = proposals;
+        if (target == null) {
+            return jsonResult("not_created", "交接 Issue 功能尚未啟用。", null, null, null);
+        }
+        return target.propose(originalOwner, assignee, taskSummary);
+    }
+
+    /**
+     * 實際建立交接 Issue。只給伺服器端的確認流程呼叫 (不是 LLM 工具)；
+     * userConfirmed 必須由使用者在確認卡片的動作決定，不可由模型提供。
+     */
     public String createHandoverTicket(
             @ToolParam(description = "使用者是否已明確確認建立交接工單；未確認時必須為 false")
             boolean userConfirmed,

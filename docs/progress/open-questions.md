@@ -21,3 +21,10 @@
 | 17 | 5f | 後台使用者管理（建立帳號、變更角色）由後端用 Firebase Admin 權限操作。正式部署時：這個權限放在哪台機器、誰有權啟用（目前用本機 gcloud 登入、預設關閉）？是否要補「停用／刪除帳號、重設密碼」？ | 預設關閉，用 gcloud 登入 | 否 |
 
 目前沒有需要馬上確認的緊急事項。
+
+
+## Step 5g 後新增的待決事項
+- GitHub 事件與權威文件是否依角色過濾（目前所有員工可查）：已向組員提問，待回覆。
+- 請求頻率計數目前存在單一後端記憶體；正式上線若多副本，需改成共用計數器（例如資料庫或 Redis）。
+- `application.properties` 被 gitignore：新 clone 的人需照 README 建立；考慮提供 `application.properties.example`。
+- 前端 `npm audit` 有可修的弱點，尚未處理。

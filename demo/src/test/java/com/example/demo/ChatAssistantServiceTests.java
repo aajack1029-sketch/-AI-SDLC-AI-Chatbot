@@ -761,7 +761,7 @@ class ChatAssistantServiceTests {
         verify(promptSpec).tools(actionTools);
         assertThat(systemPrompt.getValue())
                 .contains("文件編號", "日報編號", "不可捏造識別碼",
-                        "主動交接工單工具規範", "明確確認建立", "GitHub 使用者名稱");
+                        "交接 Issue 草稿工具規範", "只會產生「草稿」", "GitHub 使用者名稱");
     }
 
     @Test

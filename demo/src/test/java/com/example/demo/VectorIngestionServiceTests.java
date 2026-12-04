@@ -6,6 +6,7 @@ import com.example.demo.report.ReportTaskRecorder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
 
 import java.time.LocalDate;
@@ -14,6 +15,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.RETURNS_DEEP_STUBS;
 import static org.mockito.Mockito.RETURNS_SELF;
 import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.startsWith;
+import static org.mockito.Mockito.times;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -128,6 +132,10 @@ class VectorIngestionServiceTests {
     }
 
     private VectorIngestionService serviceWithExtractedReport(ReportTaskRecorder recorder) {
+        return serviceWithExtractedReport(recorder, mock(VectorStore.class));
+    }
+
+    private VectorIngestionService serviceWithExtractedReport(ReportTaskRecorder recorder, VectorStore reports) {
         ChatClient chatClient = mock(ChatClient.class, RETURNS_DEEP_STUBS);
         when(chatClient.prompt()
                         .system(anyString())
@@ -143,7 +151,7 @@ class VectorIngestionServiceTests {
                         "完成金流模組測試"));
         VectorIngestionService service = new VectorIngestionService(
                 mock(VectorStore.class),
-                mock(VectorStore.class),
+                reports,
                 new ObjectMapper().findAndRegisterModules(),
                 chatClientBuilder(chatClient),
                 false,
@@ -160,7 +168,7 @@ class VectorIngestionServiceTests {
         service.ingestRawReport("我是林小華，金流測試完成", RoleAccess.DEVELOPER);
 
         verify(recorder).record(
-                eq("REP-20261120-01"),
+                startsWith("REP-20261120-"),
                 eq(LocalDate.of(2026, 11, 20)),
                 eq("林小華"),
                 eq("DEVELOPER"),
@@ -168,16 +176,53 @@ class VectorIngestionServiceTests {
     }
 
     @Test
-    void stillReturnsTheReportWhenSqlRecordingFails() {
+    void retriesOnceAndKeepsTheReportWhenTheSecondSqlAttemptWorks() {
         ReportTaskRecorder recorder = mock(ReportTaskRecorder.class);
-        doThrow(new IllegalStateException("gemini down"))
+        doThrow(new IllegalStateException("gemini down")).doNothing()
                 .when(recorder).record(anyString(), any(LocalDate.class), anyString(), anyString(), anyString());
         VectorIngestionService service = serviceWithExtractedReport(recorder);
 
         ExtractedDailyReport result =
                 service.ingestRawReport("我是林小華，金流測試完成", RoleAccess.DEVELOPER);
 
-        assertThat(result.reportId()).isEqualTo("REP-20261120-01");
+        assertThat(result.reportId()).startsWith("REP-20261120-");
+        verify(recorder, times(2)).record(anyString(), any(LocalDate.class), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void rollsTheVectorDocumentBackWhenSqlRecordingKeepsFailing() {
+        ReportTaskRecorder recorder = mock(ReportTaskRecorder.class);
+        doThrow(new IllegalStateException("db down"))
+                .when(recorder).record(anyString(), any(LocalDate.class), anyString(), anyString(), anyString());
+        VectorStore reports = mock(VectorStore.class);
+        VectorIngestionService service = serviceWithExtractedReport(recorder, reports);
+
+        assertThatThrownBy(() -> service.ingestRawReport("我是林小華，金流測試完成", RoleAccess.DEVELOPER))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("已復原");
+
+        org.mockito.ArgumentCaptor<List<Document>> added = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(reports).add(added.capture());
+        String documentId = added.getValue().get(0).getId();
+        verify(reports).delete(List.of(documentId));
+    }
+
+    @Test
+    void neverTrustsAReportIdReadFromTheText() {
+        VectorStore reports = mock(VectorStore.class);
+        ChatClient chatClient = mock(ChatClient.class, RETURNS_DEEP_STUBS);
+        when(chatClient.prompt().system(anyString()).user(anyString()).call()
+                        .entity(ExtractedDailyReport.class))
+                .thenReturn(new ExtractedDailyReport(
+                        "REP-20261006-01", "林小華", LocalDate.of(2026, 11, 20),
+                        RoleAccess.DEVELOPER, "NONE", "完成測試"));
+        VectorIngestionService service = new VectorIngestionService(
+                mock(VectorStore.class), reports, new ObjectMapper().findAndRegisterModules(),
+                chatClientBuilder(chatClient), false, 0);
+
+        ExtractedDailyReport result = service.ingestRawReport("日報編號 REP-20261006-01 ...", RoleAccess.DEVELOPER, "林小華");
+
+        assertThat(result.reportId()).isNotEqualTo("REP-20261006-01").startsWith("REP-20261120-");
     }
 
     @Test

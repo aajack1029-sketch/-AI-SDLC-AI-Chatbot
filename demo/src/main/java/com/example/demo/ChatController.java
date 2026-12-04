@@ -1,10 +1,14 @@
 package com.example.demo;
 
 import com.example.demo.actions.ActionCard;
+import com.example.demo.security.RequestLimiter;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -19,8 +23,16 @@ public class ChatController {
 
     private final ChatAssistantService chatAssistantService;
 
+    private RequestLimiter requestLimiter;
+
     public ChatController(ChatAssistantService chatAssistantService) {
         this.chatAssistantService = chatAssistantService;
+    }
+
+    /** 每人頻率與內容長度上限 (Step 5g)；沒有注入時不做限制。 */
+    @Autowired(required = false)
+    public void setRequestLimiter(RequestLimiter requestLimiter) {
+        this.requestLimiter = requestLimiter;
     }
 
     @PostMapping(value = "/query", produces = "application/json;charset=UTF-8")
@@ -29,6 +41,11 @@ public class ChatController {
         if (request == null || !StringUtils.hasText(request.message())) {
             return ResponseEntity.badRequest().body(new ChatResponse(
                     ChatStatus.VALIDATION_ERROR, "請輸入有效的提問內容！"));
+        }
+        if (requestLimiter != null && requestLimiter.messageTooLong(request.message())) {
+            return ResponseEntity.badRequest().body(new ChatResponse(
+                    ChatStatus.VALIDATION_ERROR,
+                    "提問太長了（上限 %d 字），請縮短後再送出。".formatted(requestLimiter.maxMessageLength())));
         }
         if (StringUtils.hasText(request.conversationId()) && !isValidConversationId(request.conversationId())) {
             return ResponseEntity.badRequest().body(new ChatResponse(
@@ -42,6 +59,11 @@ public class ChatController {
                     ChatStatus.VALIDATION_ERROR, "GitHub 事件編號必須大於零。"));
         }
         String userId = resolveUserId(authentication);
+        if (requestLimiter != null && !requestLimiter.tryAcquire(userId)) {
+            return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                    .header(HttpHeaders.RETRY_AFTER, "60")
+                    .body(new ChatResponse(ChatStatus.ERROR, "請求太頻繁了，請稍候一分鐘再試。"));
+        }
         String conversationId = StringUtils.hasText(request.conversationId())
                 ? request.conversationId()
                 : UUID.randomUUID().toString();
