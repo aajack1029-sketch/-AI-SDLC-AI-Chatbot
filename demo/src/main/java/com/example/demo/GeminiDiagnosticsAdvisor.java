@@ -37,6 +37,9 @@ public class GeminiDiagnosticsAdvisor implements CallAdvisor {
         }
         String finishReason = null;
         int textLength = 0;
+        int generations = chatResponse.getResults() == null ? 0 : chatResponse.getResults().size();
+        String fullText = ModelText.join(chatResponse);
+        int fullLength = fullText == null ? 0 : fullText.length();
         if (chatResponse.getResult() != null) {
             if (chatResponse.getResult().getMetadata() != null) {
                 finishReason = chatResponse.getResult().getMetadata().getFinishReason();
@@ -60,6 +63,14 @@ public class GeminiDiagnosticsAdvisor implements CallAdvisor {
         RequestMetrics.add("tokens.prompt", promptTokens);
         RequestMetrics.add("tokens.completion", completionTokens);
         RequestMetrics.add("tokens.total", totalTokens);
+        // 多個 Generation 代表回答被拆成多段；first/all 字數不同就是 content() 會截斷的證據
+        RequestMetrics.add("generations", generations);
+        RequestMetrics.add("chars.first", textLength);
+        RequestMetrics.add("chars.all", fullLength);
+        if (fullLength > textLength) {
+            LOG.warn("Gemini 回應被拆成 {} 段：第一段 {} 字，全部 {} 字（只讀第一段會截斷回答）",
+                    generations, textLength, fullLength);
+        }
 
         if ("STOP".equals(reason)) {
             LOG.debug("Gemini 回應 finishReason=STOP promptTokens={} completionTokens={} totalTokens={} textLength={}",

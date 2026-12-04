@@ -336,7 +336,7 @@ public class ChatAssistantService {
         }
         if (intents.contains(IntentCategory.GENERAL_CHAT)) {
             RequestMetrics.count("gemini.chat");
-            return new ChatResult(intents, RequestMetrics.time("llm_answer", () -> chatClient.prompt()
+            return new ChatResult(intents, ModelText.join(RequestMetrics.time("llm_answer", () -> chatClient.prompt()
                     .system(PromptLibrary.load("general-chat-system").formatted(
                             userRole != null ? userRole : "一般員工", HANDOVER_TOOL_GUIDANCE))
                     .user(userQuery)
@@ -344,7 +344,7 @@ public class ChatAssistantService {
                             advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId))
                     .tools(sdLcActionTools)
                     .call()
-                    .content()));
+                    .chatResponse())));
         }
 
         if (intents.contains(IntentCategory.DAILY_STATUS)
@@ -794,13 +794,13 @@ public class ChatAssistantService {
                 instructions, HANDOVER_TOOL_GUIDANCE);
 
         RequestMetrics.count("gemini.answer");
-        return RequestMetrics.time("llm_answer", () -> chatClient.prompt()
+        return ModelText.join(RequestMetrics.time("llm_answer", () -> chatClient.prompt()
                 .system(systemPrompt)
                 .user(PromptLibrary.load("answer-user").formatted(userQuery, context))
                 .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId))
                 .tools(sdLcActionTools)
                 .call()
-                .content());
+                .chatResponse()));
     }
 
     /**
