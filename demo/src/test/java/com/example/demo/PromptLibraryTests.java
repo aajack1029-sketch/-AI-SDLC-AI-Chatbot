@@ -1,0 +1,56 @@
+package com.example.demo;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.Map;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+class PromptLibraryTests {
+
+    /** 每個提示詞檔案與程式端代入的 %s 數量；兩邊不一致會在執行時才出錯，所以用測試把關。 */
+    private static final Map<String, Integer> PLACEHOLDERS = Map.ofEntries(
+            Map.entry("handover-tool-guidance", 0),
+            Map.entry("general-chat-system", 2),
+            Map.entry("rag-instructions", 0),
+            Map.entry("onboarding-instructions", 0),
+            Map.entry("github-filtered-instructions", 0),
+            Map.entry("rerank-system", 0),
+            Map.entry("rerank-user", 2),
+            Map.entry("answer-system", 3),
+            Map.entry("answer-user", 2),
+            Map.entry("intent-classification", 0),
+            Map.entry("report-extraction", 1),
+            Map.entry("task-extraction-file", 0),
+            Map.entry("task-extraction-text", 0),
+            Map.entry("handover-advice", 0));
+
+    @Test
+    void everyPromptFileLoadsWithTheExpectedNumberOfPlaceholders() {
+        PLACEHOLDERS.forEach((name, expected) -> {
+            String text = PromptLibrary.load(name);
+            assertThat(text).as(name).isNotBlank().doesNotContain("\r");
+            assertThat(text.split("%s", -1).length - 1).as(name + " %s 數量").isEqualTo(expected);
+            assertThat(text.replace("%s", "")).as(name + " 不可有其他 %").doesNotContain("%");
+        });
+    }
+
+    @Test
+    void formattedPromptsKeepTheirKeyRules() {
+        assertThat(PromptLibrary.load("answer-system").formatted("DEVELOPER", "INSTR", "GUIDE"))
+                .contains("DEVELOPER", "INSTR", "GUIDE", "禁止捏造", "不可信資料");
+        assertThat(PromptLibrary.load("intent-classification"))
+                .contains("ENVIRONMENT_DOC", "HANDOVER_SUMMARY", "GENERAL_CHAT");
+        assertThat(PromptLibrary.load("handover-tool-guidance")).contains("proposeHandoverIssue");
+    }
+
+    @Test
+    void rejectsMissingFilesAndUnsafeNames() {
+        assertThatThrownBy(() -> PromptLibrary.load("no-such-prompt"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("Prompt file not found");
+        assertThatThrownBy(() -> PromptLibrary.load("../application"))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+}
