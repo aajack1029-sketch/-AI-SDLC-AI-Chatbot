@@ -24,7 +24,11 @@
 
 ## 測試
 新增／調整：`HandoverIssueHandlerTests`（10）、`RequestLimiterTests`（3）、`ReportControllerTests`（4）、`PermissionMatrixTests`（5）、`InputSanitizerTests`＋2、`ChatControllerTests`＋1、`VectorIngestionServiceTests`（SQL 失敗改為重試與復原，新增 2 項）。
-驗證：`.\mvnw.cmd clean test`，通過後重啟後端、重新整理前端。
+驗證：`.\mvnw.cmd clean test`，測試 383 項全過（原 354 項）：`img/step5g-1-tests-383.png`。
+
+![測試 383 項全過](img/step5g-1-tests-383.png)
+
+補充：Spring Security 7 會替 Bearer 登入額外加上 `FACTOR_BEARER` 權限（不是角色），權限測試只比對 `ROLE_` 開頭的項目。
 
 ## 實測方式
 1. 交接 Issue：需設定 `GITHUB_REPO`／`GITHUB_TOKEN`。問「陳大明 10/06 請假，工作要交接嗎」→ 回答詢問是否建立 → 回「要，接手人是 <GitHub 帳號>」→ 出現確認卡片；先不按，確認 GitHub 上沒有新 Issue；按「確認建立」→ 出現 Issue 連結；管理員頁的操作紀錄有 `HANDOVER_ISSUE`。再試一次按「取消」。
