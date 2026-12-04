@@ -1,4 +1,6 @@
-# Daily Report RAG AI Chatbot POC
+# 後端說明（RAG、GitHub MCP、SQL 與評測）
+
+> 專案總覽、角色權限、環境變數總表與文件導覽請先看[根目錄 README](../README.md)。本檔是後端的細部參考。
 
 本專案為基於 SDLC（軟體開發生命週期）脈絡開發之「工作日報 AI 檢索問答系統」，結合 Spring Boot 4、React + Vite、Qdrant 向量資料庫與 Google Gemini API，實現 RAG (Retrieval-Augmented Generation) 語意問答。
 
@@ -40,7 +42,7 @@ docker run -d --name qdrant-dev-v1-18 -p 6333:6333 -p 6334:6334 qdrant/qdrant:v1
 
 步驟 2：設定環境變數並啟動 Spring Boot 後端
 在 `demo` 目錄開啟 PowerShell 視窗，設定 API Key 並啟動服務：
-【首次啟動】（自動匯入權威文件與 72 筆日報，含 1 筆明確標示的虛構 MANAGER RBAC 測試資料）
+【首次啟動】（自動匯入權威文件與範例日報；含標示為 MANAGER 的 RBAC 測試日報）
 ```powershell
 $env:GOOGLE_API_KEY="你的_GEMINI_API_KEY"
 $env:JWT_ISSUER_URI="你的_OIDC_issuer_URL"
