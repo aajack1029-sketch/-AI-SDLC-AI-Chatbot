@@ -81,8 +81,9 @@ class GeminiDiagnosticsAdvisorTests {
     void advisorReadsTheResponseFromTheChain() {
         RequestMetrics.begin();
         ChatClientRequest request = mock(ChatClientRequest.class);
+        ChatResponse chatResponse = responseWith("STOP", "好的。", 10, 2, 12);
         ChatClientResponse modelResponse = mock(ChatClientResponse.class);
-        when(modelResponse.chatResponse()).thenReturn(responseWith("STOP", "好的。", 10, 2, 12));
+        when(modelResponse.chatResponse()).thenReturn(chatResponse);
         CallAdvisorChain chain = mock(CallAdvisorChain.class);
         when(chain.nextCall(request)).thenReturn(modelResponse);
 
