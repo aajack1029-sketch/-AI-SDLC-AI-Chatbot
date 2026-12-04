@@ -287,7 +287,7 @@ public class ChatAssistantService {
                 ? List.of(IntentCategory.ONBOARDING_FLOW)
                 : OnboardingIntentRules.isOnboardingRequest(userQuery)
                 ? List.of(IntentCategory.ONBOARDING_GUIDE)
-                : intentClassifier.classify(userQuery);
+                : RequestMetrics.time("classify", () -> intentClassifier.classify(userQuery));
         if (isAwaitingHandoverConfirmation(conversationId)
                 && !intents.contains(IntentCategory.GENERAL_CHAT)) {
             intents = List.of(IntentCategory.GENERAL_CHAT);
@@ -335,7 +335,8 @@ public class ChatAssistantService {
             }
         }
         if (intents.contains(IntentCategory.GENERAL_CHAT)) {
-            return new ChatResult(intents, chatClient.prompt()
+            RequestMetrics.count("gemini.chat");
+            return new ChatResult(intents, RequestMetrics.time("llm_answer", () -> chatClient.prompt()
                     .system(PromptLibrary.load("general-chat-system").formatted(
                             userRole != null ? userRole : "一般員工", HANDOVER_TOOL_GUIDANCE))
                     .user(userQuery)
@@ -343,7 +344,7 @@ public class ChatAssistantService {
                             advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId))
                     .tools(sdLcActionTools)
                     .call()
-                    .content());
+                    .content()));
         }
 
         if (intents.contains(IntentCategory.DAILY_STATUS)
@@ -420,7 +421,7 @@ public class ChatAssistantService {
         StringBuilder context = new StringBuilder();
         List<ChatSource> sources = new ArrayList<>();
         appendDocuments(context, sources, "GitHub SDLC 事件",
-                githubEventsVectorStore.similaritySearch(searchRequest));
+                search(githubEventsVectorStore, searchRequest));
         if (context.isEmpty()) {
             String noResults = "GitHub SDLC 事件中沒有符合所提供篩選條件的資料。";
             rememberTurn(conversationId, userQuery, noResults);
@@ -470,19 +471,25 @@ public class ChatAssistantService {
         boolean githubQuestion = intents.contains(IntentCategory.GITHUB_SDLC);
         if (githubQuestion || intents.contains(IntentCategory.ENVIRONMENT_DOC)) {
             appendDocuments(context, sources, "權威知識庫文件",
-                    knowledgeDocsVectorStore.similaritySearch(searchRequest));
+                    search(knowledgeDocsVectorStore, searchRequest));
         }
         if (githubQuestion || intents.contains(IntentCategory.DAILY_STATUS)) {
             appendDocuments(context, sources, "同仁日報",
                     rerankDocuments(
                             dailyReportsSearchRequest.getQuery(),
-                            dailyReportsVectorStore.similaritySearch(dailyReportsSearchRequest)));
+                            search(dailyReportsVectorStore, dailyReportsSearchRequest)));
         }
         if (githubQuestion) {
             appendDocuments(context, sources, "GitHub SDLC 事件",
-                    githubEventsVectorStore.similaritySearch(searchRequest));
+                    search(githubEventsVectorStore, searchRequest));
         }
         return new ContextResult(context.toString(), List.copyOf(new LinkedHashSet<>(sources)));
+    }
+
+    /** 向量檢索 (含把問題轉成向量的 Embedding 呼叫)；評測模式下記錄次數與耗時。 */
+    private List<Document> search(VectorStore store, SearchRequest request) {
+        RequestMetrics.count("vector.search");
+        return RequestMetrics.time("retrieval", () -> store.similaritySearch(request));
     }
 
     private List<Document> rerankDocuments(String userQuery, List<Document> candidates) {
@@ -506,11 +513,12 @@ public class ChatAssistantService {
                     .append("\n\n");
         }
 
-        String rerankResponse = rerankerChatClient.prompt()
+        RequestMetrics.count("gemini.rerank");
+        String rerankResponse = RequestMetrics.time("rerank", () -> rerankerChatClient.prompt()
                 .system(PromptLibrary.load("rerank-system"))
                 .user(PromptLibrary.load("rerank-user").formatted(userQuery, candidateList))
                 .call()
-                .content();
+                .content());
 
         return parseRerankerResponse(rerankResponse, usableCandidates);
     }
@@ -636,7 +644,7 @@ public class ChatAssistantService {
                 .similarityThreshold(0.55)
                 .filterExpression(expressions.eq("role_access", "MANAGER").build())
                 .build();
-        List<Document> managerDocuments = dailyReportsVectorStore.similaritySearch(managerOnlyRequest);
+        List<Document> managerDocuments = search(dailyReportsVectorStore, managerOnlyRequest);
         return managerDocuments != null && managerDocuments.stream().anyMatch(Objects::nonNull);
     }
 
@@ -785,13 +793,14 @@ public class ChatAssistantService {
         String systemPrompt = PromptLibrary.load("answer-system").formatted(userRole != null ? userRole : "一般員工",
                 instructions, HANDOVER_TOOL_GUIDANCE);
 
-        return chatClient.prompt()
+        RequestMetrics.count("gemini.answer");
+        return RequestMetrics.time("llm_answer", () -> chatClient.prompt()
                 .system(systemPrompt)
                 .user(PromptLibrary.load("answer-user").formatted(userQuery, context))
                 .advisors(advisorSpec -> advisorSpec.param(ChatMemory.CONVERSATION_ID, conversationId))
-                        .tools(sdLcActionTools)
+                .tools(sdLcActionTools)
                 .call()
-                .content();
+                .content());
     }
 
     /**

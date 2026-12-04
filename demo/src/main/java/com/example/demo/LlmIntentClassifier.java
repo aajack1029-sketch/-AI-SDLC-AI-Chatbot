@@ -21,6 +21,7 @@ public class LlmIntentClassifier implements IntentClassifier {
 
     @Override
     public List<IntentCategory> classify(String userQuery) {
+        RequestMetrics.count("gemini.intent");
         String result = chatClient.prompt()
                 .system(CLASSIFICATION_PROMPT)
                 .user(userQuery)

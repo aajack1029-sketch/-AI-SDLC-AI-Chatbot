@@ -1,6 +1,7 @@
 package com.example.demo.report;
 
 import com.example.demo.PromptLibrary;
+import com.example.demo.RequestMetrics;
 import com.example.demo.ChatStatus;
 import com.example.demo.report.HandoverSummary.HandoverTask;
 import com.example.demo.report.HandoverSummary.TaskStatus;
@@ -61,11 +62,14 @@ public class HandoverChatHandler {
     }
 
     private static Function<String, String> adviceGeneratorOf(ChatClient client) {
-        return summaryText -> client.prompt()
-                .system(ADVICE_PROMPT)
-                .user(summaryText)
-                .call()
-                .content();
+        return summaryText -> {
+            RequestMetrics.count("gemini.advice");
+            return RequestMetrics.time("llm_answer", () -> client.prompt()
+                    .system(ADVICE_PROMPT)
+                    .user(summaryText)
+                    .call()
+                    .content());
+        };
     }
 
     /** 以目前請求的登入身分 (Firebase JWT) 對應作者，再產生交接摘要。 */

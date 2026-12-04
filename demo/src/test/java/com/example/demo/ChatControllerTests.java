@@ -396,6 +396,49 @@ class ChatControllerTests {
                 .andExpect(header().string("Retry-After", "60"));
     }
 
+    private MockMvc metricsMockMvc(ChatAssistantService assistantService, boolean enabled) {
+        ChatController controller = new ChatController(assistantService);
+        org.springframework.test.util.ReflectionTestUtils.setField(controller, "evalMetricsEnabled", enabled);
+        return MockMvcBuilders.standaloneSetup(controller)
+                .defaultRequest(post("/").principal(new JwtAuthenticationToken(
+                        Jwt.withTokenValue("t").header("alg", "RS256").subject("metrics-user")
+                                .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(300)).build(),
+                        List.of(new SimpleGrantedAuthority("ROLE_DEVELOPER")))))
+                .setControllerAdvice(new ChatApiExceptionHandler())
+                .build();
+    }
+
+    private static ChatAssistantService assistantThatCountsOneGeminiCall() {
+        ChatAssistantService assistantService = mockChatAssistantService();
+        org.mockito.Mockito.doAnswer(invocation -> {
+            RequestMetrics.count("gemini.answer");
+            RequestMetrics.count("vector.search");
+            return new ChatAssistantService.ChatResult(IntentCategory.GENERAL_CHAT, "好的");
+        }).when(assistantService).respondForUser(
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(),
+                org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+        return assistantService;
+    }
+
+    @Test
+    void addsEvaluationMetricsHeaderOnlyWhenEnabled() throws Exception {
+        String body = "{\"message\":\"你好\"}";
+
+        metricsMockMvc(assistantThatCountsOneGeminiCall(), true).perform(post("/api/v1/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Eval-Metrics",
+                        org.hamcrest.Matchers.allOf(
+                                org.hamcrest.Matchers.containsString("\"gemini_calls\":2"),
+                                org.hamcrest.Matchers.containsString("\"server_ms\""))));
+
+        metricsMockMvc(assistantThatCountsOneGeminiCall(), false).perform(post("/api/v1/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("X-Eval-Metrics"));
+        org.assertj.core.api.Assertions.assertThat(RequestMetrics.snapshot()).isNull();
+    }
+
     private static MockMvc createMockMvc(ChatAssistantService assistantService) {
         return createMockMvc(assistantService, "ROLE_DEVELOPER");
     }
