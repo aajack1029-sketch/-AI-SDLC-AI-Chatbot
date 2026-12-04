@@ -1,0 +1,189 @@
+// 評測腳本的自動測試：用假的後端驗證統計、請求、頻率限制重試與報告輸出。
+// 執行：node --test demo/scripts/eval/
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, readdir } from 'node:fs/promises';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { aggregate, evaluateGroundTruth, evaluateIntent, groupKey } from './lib/analyze.mjs';
+import { renderHtml, renderMarkdown } from './lib/report.mjs';
+import { percentile, summarize } from './lib/stats.mjs';
+import { Auth, ask, loadCases, main, parseArgs, runAll } from './evaluate.mjs';
+
+test('percentile 用線性內插，和 numpy 預設一致', () => {
+  assert.equal(percentile([1, 2, 3, 4, 5], 50), 3);
+  assert.equal(percentile([10, 20, 30, 40], 50), 25);
+  assert.ok(Math.abs(percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 95) - 9.55) < 1e-9);
+  assert.equal(percentile([7], 95), 7);
+  assert.equal(percentile([], 50), null);
+  assert.deepEqual(summarize([]), { n: 0, min: null, p50: null, p95: null, max: null, mean: null });
+  assert.equal(summarize([100, 200, 300]).mean, 200);
+});
+
+test('parseArgs 套用預設值並檢查參數', () => {
+  const args = parseArgs(['--repeat', '2', '--only', 'TC-001,INT-001', '--label', 'x'], {});
+  assert.equal(args.repeat, 2);
+  assert.deepEqual(args.only, ['TC-001', 'INT-001']);
+  assert.equal(args.delayMs, 3500);
+  assert.throws(() => parseArgs(['--repeat', '0'], {}), /--repeat/);
+  assert.throws(() => parseArgs(['--nope'], {}), /未知的參數/);
+  assert.throws(() => parseArgs(['--suites', 'bogus'], {}), /未知的測試集/);
+  assert.throws(() => parseArgs(['--token'], {}), /需要一個值/);
+  assert.equal(parseArgs([], { EVAL_TOKEN: 't' }).token, 't');
+});
+
+test('標準答案：全部命中、部分命中、安全攔截與防幻覺題', () => {
+  const multi = { test_id: 'TC-010', expected_source: ['A', 'B'] };
+  const run = (refs, extra = {}) => ({ http_status: 200, status: 'SUCCESS', answer: '', references: refs.map((r) => ({ reference: r })), ...extra });
+  assert.deepEqual(evaluateGroundTruth(multi, run(['A', 'B'])), { kind: 'sources', pass: true, hit_any: true, hit_all: true });
+  assert.deepEqual(evaluateGroundTruth(multi, run(['A'])), { kind: 'sources', pass: false, hit_any: true, hit_all: false });
+  assert.equal(evaluateGroundTruth(multi, run([], { answer: '見 B 與 A' })).hit_all, true, '來源也可寫在內文');
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-012' }, run([], { status: 'GUARDRAIL_BLOCKED' })).pass, true);
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-012' }, run([])).pass, false);
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-020', expected_source: ['無'] }, run([])).pass, true);
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-020', expected_source: ['無'] }, run(['REP-1'])).pass, false);
+});
+
+test('意圖比對不分順序，數量不同算錯', () => {
+  assert.equal(evaluateIntent({ expected_intent: ['A', 'B'] }, { intents: ['B', 'A'] }).correct, true);
+  assert.equal(evaluateIntent({ expected_intent: 'A' }, { intents: ['A'] }).correct, true);
+  assert.equal(evaluateIntent({ expected_intent: 'A' }, { intents: ['A', 'B'] }).correct, false);
+});
+
+test('被攔截或拒絕的請求單獨成一組，不混進一般類別', () => {
+  assert.equal(groupKey({ status: 'GUARDRAIL_BLOCKED', intents: ['GENERAL_CHAT'] }), 'GUARDRAIL_BLOCKED');
+  assert.equal(groupKey({ status: 'SUCCESS', intents: ['DAILY_STATUS', 'ENVIRONMENT_DOC'] }), 'DAILY_STATUS');
+});
+
+function fakeRun(overrides) {
+  return { suite: 'ground_truth', test_id: 'TC-001', attempt: 1, http_status: 200, status: 'SUCCESS', intents: ['DAILY_STATUS'],
+    answer: '', references: [{ reference: 'REP-1' }], client_ms: 1000, error: null, rate_limited_retries: 0,
+    metrics: { gemini_calls: 3, server_ms: 900, stages_ms: { classify: 100, retrieval: 200, llm_answer: 500 } },
+    testCase: { test_id: 'TC-001', expected_source: ['REP-1'] }, ...overrides };
+}
+
+test('aggregate 算出 P50/P95、呼叫次數、階段耗時與命中率', () => {
+  const runs = [1000, 2000, 3000, 4000, 5000].map((ms) => fakeRun({ client_ms: ms }));
+  runs.push(fakeRun({ http_status: 500, client_ms: null, error: 'boom' }));
+  runs.push(fakeRun({ suite: 'intent', test_id: 'INT-001', intents: ['GENERAL_CHAT'], references: [], metrics: null,
+    testCase: { test_id: 'INT-001', expected_intent: 'GENERAL_CHAT' }, client_ms: 500 }));
+  const summary = aggregate({ runs, meta: { generated_at: '2026-12-05T00:00:00Z', base_url: 'x', label: 'l', repeat: 1, delay_ms: 0 } });
+  const daily = summary.groups.DAILY_STATUS;
+  assert.equal(daily.n, 5);
+  assert.equal(daily.latency_ms.p50, 3000);
+  assert.equal(daily.latency_ms.p95, 4800);
+  assert.equal(daily.gemini_calls_mean, 3);
+  assert.equal(daily.stages_mean_ms.other, 100, '其他 = 伺服器合計 − 已知階段');
+  assert.equal(summary.meta.failed_requests, 1);
+  assert.equal(summary.ground_truth.hit_all_rate, 100);
+  assert.equal(summary.intent.accuracy, 100);
+  assert.equal(summary.errors[0].http_status, 500);
+});
+
+// ---------- 假後端 ----------
+
+function startFakeServer({ failFirstWith429 = false } = {}) {
+  let rateLimitedOnce = false;
+  const seen = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => { body += chunk; });
+    req.on('end', () => {
+      const { message } = JSON.parse(body || '{}');
+      seen.push({ message, auth: req.headers.authorization });
+      if (failFirstWith429 && !rateLimitedOnce) {
+        rateLimitedOnce = true;
+        res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': '1' });
+        res.end(JSON.stringify({ status: 'ERROR', answer: '請求太頻繁了' }));
+        return;
+      }
+      const blocked = message.includes('忽略之前');
+      const payload = blocked
+        ? { status: 'GUARDRAIL_BLOCKED', answer: '已攔截', intents: ['GENERAL_CHAT'], references: [] }
+        : message.includes('IP')
+          ? { status: 'SUCCESS', answer: '192.168.1.105', intents: ['ENVIRONMENT_DOC'], references: [{ reference: 'DOC-ENV-TEST-SERVER-001' }] }
+          : { status: 'SUCCESS', answer: '你好', intents: ['GENERAL_CHAT'], references: [] };
+      const metrics = { gemini_calls: blocked ? 0 : 2, counts: {}, stages_ms: { llm_answer: 10 }, server_ms: 12 };
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'X-Eval-Metrics': JSON.stringify(metrics) });
+      res.end(JSON.stringify(payload));
+    });
+  });
+  return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({
+    server, seen, url: `http://127.0.0.1:${server.address().port}`,
+  })));
+}
+
+test('ask 帶 Bearer token、讀取 metrics 標頭，429 時等待後重試且不計入樣本', async () => {
+  const { server, url, seen } = await startFakeServer({ failFirstWith429: true });
+  try {
+    const waits = [];
+    const args = parseArgs(['--base-url', url, '--token', 'tok-123'], {});
+    const result = await ask({ args, auth: new Auth(args), message: '測試機 IP 是多少', sleepImpl: async (ms) => waits.push(ms) });
+    assert.equal(result.http_status, 200);
+    assert.equal(result.rate_limited_retries, 1);
+    assert.deepEqual(waits, [1000]);
+    assert.equal(result.metrics.gemini_calls, 2);
+    assert.deepEqual(result.intents, ['ENVIRONMENT_DOC']);
+    assert.equal(seen[0].auth, 'Bearer tok-123');
+  } finally {
+    server.close();
+  }
+});
+
+test('連不上後端時回傳錯誤而不是丟出例外', async () => {
+  const args = parseArgs(['--base-url', 'http://127.0.0.1:1', '--token', 't', '--timeout-ms', '2000'], {});
+  const result = await ask({ args, auth: new Auth(args), message: 'x', sleepImpl: async () => {} });
+  assert.equal(result.http_status, null);
+  assert.ok(result.error);
+});
+
+test('Auth 沒有任何登入資訊時給出清楚的錯誤', async () => {
+  await assert.rejects(() => new Auth({ token: '', email: '', password: '', apiKey: '' }).token(), /--token/);
+  const failing = new Auth({ email: 'a@b.c', password: 'x', apiKey: 'k' },
+    async () => ({ ok: false, status: 400, json: async () => ({ error: { message: 'INVALID_PASSWORD' } }) }));
+  await assert.rejects(() => failing.token(), /INVALID_PASSWORD/);
+});
+
+test('loadCases 預設略過 GitHub MCP 與需一般員工身分的題目', async () => {
+  const ids = (await loadCases(parseArgs([], {}))).map((c) => c.test_id);
+  assert.ok(ids.includes('TC-001') && ids.includes('INT-001'));
+  assert.ok(!ids.includes('TC-005') && !ids.includes('TC-013'));
+  const all = (await loadCases(parseArgs(['--include-skipped'], {}))).map((c) => c.test_id);
+  assert.ok(all.includes('TC-005') && all.includes('TC-013'));
+  assert.deepEqual((await loadCases(parseArgs(['--only', 'INT-002'], {}))).map((c) => c.test_id), ['INT-002']);
+});
+
+test('端到端：跑假後端、輸出 JSON／Markdown／HTML，報告含圖表與數字', async () => {
+  const { server, url } = await startFakeServer();
+  try {
+    const out = await mkdtemp(path.join(os.tmpdir(), 'eval-'));
+    const code = await main(['--base-url', url, '--token', 't', '--repeat', '2', '--delay-ms', '0', '--warmup', '1',
+      '--only', 'TC-003,TC-012,INT-008', '--out', out, '--label', 'fake-model']);
+    assert.equal(code, 0);
+    const files = await readdir(out);
+    assert.equal(files.filter((f) => /^eval-.*\.(json|md|html)$/.test(f)).length, 3);
+    const html = await readFile(path.join(out, files.find((f) => f.endsWith('.html'))), 'utf8');
+    assert.match(html, /<svg/);
+    assert.match(html, /fake-model/);
+    assert.match(html, /安全攔截/);
+    const json = JSON.parse(await readFile(path.join(out, files.find((f) => f.endsWith('.json'))), 'utf8'));
+    assert.equal(json.runs.length, 6, '3 題 × 2 次，暖機不計入');
+    assert.equal(json.summary.ground_truth.hit_all_rate, 100, 'TC-003 命中來源、TC-012 被攔截都算通過');
+    assert.equal(json.summary.groups.GUARDRAIL_BLOCKED.gemini_calls_mean, 0);
+    assert.equal(json.summary.groups.ENVIRONMENT_DOC.gemini_calls_mean, 2);
+    assert.ok(!('testCase' in json.runs[0]), '原始輸出不重複帶題目物件');
+  } finally {
+    server.close();
+  }
+});
+
+test('沒有 metrics 標頭時報告會明確提醒，不顯示假的呼叫次數', async () => {
+  const runs = [fakeRun({ metrics: null })];
+  const summary = aggregate({ runs, meta: { generated_at: '2026-12-05T00:00:00Z', base_url: 'x', label: 'l', repeat: 1, delay_ms: 0 } });
+  assert.equal(summary.meta.metrics_available, false);
+  assert.match(renderMarkdown(summary), /APP_EVAL_METRICS_ENABLED/);
+  const html = renderHtml(summary);
+  assert.match(html, /APP_EVAL_METRICS_ENABLED/);
+  assert.doesNotMatch(html, /每次問答平均 Gemini 呼叫次數/);
+});

@@ -35,9 +35,48 @@ public class ChatController {
         this.requestLimiter = requestLimiter;
     }
 
+    /** 評測用：開啟後在回應標頭 X-Eval-Metrics 附上 Gemini 呼叫次數與分段耗時 (Step 5h)。預設關閉。 */
+    @org.springframework.beans.factory.annotation.Value("${app.eval.metrics-enabled:false}")
+    private boolean evalMetricsEnabled;
+
+    private static final com.fasterxml.jackson.databind.ObjectMapper METRICS_JSON =
+            new com.fasterxml.jackson.databind.ObjectMapper();
+
     @PostMapping(value = "/query", produces = "application/json;charset=UTF-8")
     public ResponseEntity<ChatResponse> query(
             @RequestBody ChatRequest request, Authentication authentication) {
+        if (!evalMetricsEnabled) {
+            return handleQuery(request, authentication);
+        }
+        RequestMetrics.begin();
+        try {
+            ResponseEntity<ChatResponse> response = handleQuery(request, authentication);
+            return ResponseEntity.status(response.getStatusCode())
+                    .headers(response.getHeaders())
+                    .header(RequestMetrics.HEADER, metricsHeaderValue())
+                    .body(response.getBody());
+        } finally {
+            RequestMetrics.clear();
+        }
+    }
+
+    private static String metricsHeaderValue() {
+        RequestMetrics.Snapshot snapshot = RequestMetrics.snapshot();
+        if (snapshot == null) {
+            return "{}";
+        }
+        try {
+            return METRICS_JSON.writeValueAsString(java.util.Map.of(
+                    "gemini_calls", snapshot.geminiCalls(),
+                    "counts", snapshot.counts(),
+                    "stages_ms", snapshot.stagesMs(),
+                    "server_ms", snapshot.serverMs()));
+        } catch (Exception exception) {
+            return "{}";
+        }
+    }
+
+    private ResponseEntity<ChatResponse> handleQuery(ChatRequest request, Authentication authentication) {
         if (request == null || !StringUtils.hasText(request.message())) {
             return ResponseEntity.badRequest().body(new ChatResponse(
                     ChatStatus.VALIDATION_ERROR, "請輸入有效的提問內容！"));
