@@ -366,6 +366,10 @@ class ChatControllerTests {
     @Test
     void rejectsTooLongMessagesAndRateLimitedUsersBeforeCallingTheModel() throws Exception {
         ChatAssistantService assistantService = mockChatAssistantService();
+        doReturn(new ChatAssistantService.ChatResult(IntentCategory.GENERAL_CHAT, "哈囉"))
+                .when(assistantService).respondForUser(
+                        org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString(),
+                        org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
         com.example.demo.security.RequestLimiter limiter = new com.example.demo.security.RequestLimiter(1, 10, 100);
         ChatController controller = new ChatController(assistantService);
         controller.setRequestLimiter(limiter);

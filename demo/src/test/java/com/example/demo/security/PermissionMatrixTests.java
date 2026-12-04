@@ -110,15 +110,20 @@ class PermissionMatrixTests {
         AbstractAuthenticationToken token = converter.convert(jwtWith(
                 "roles", List.of("MANAGER"), "scope", "ROLE_ADMIN", "role", "ADMIN"));
 
-        assertThat(token.getAuthorities()).extracting(GrantedAuthority::getAuthority)
-                .containsExactly("ROLE_MANAGER");
+        assertThat(roleAuthorities(token)).containsExactly("ROLE_MANAGER");
     }
 
     @Test
     void aTokenWithoutARolesClaimGetsNoRoles() {
         AbstractAuthenticationToken token = converter.convert(jwtWith("scope", "admin"));
 
-        assertThat(token.getAuthorities()).isEmpty();
+        assertThat(roleAuthorities(token)).isEmpty();
+    }
+
+    /** Spring Security 7 會替 Bearer 登入額外加上 FACTOR_BEARER，這裡只看角色。 */
+    private static List<String> roleAuthorities(AbstractAuthenticationToken token) {
+        return token.getAuthorities().stream().map(GrantedAuthority::getAuthority)
+                .filter(authority -> authority.startsWith("ROLE_")).toList();
     }
 
     private static Jwt jwtWith(Object... claims) {

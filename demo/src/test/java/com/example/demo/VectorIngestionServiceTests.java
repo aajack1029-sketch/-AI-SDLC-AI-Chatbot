@@ -179,8 +179,9 @@ class VectorIngestionServiceTests {
     @Test
     void retriesOnceAndKeepsTheReportWhenTheSecondSqlAttemptWorks() {
         ReportTaskRecorder recorder = mock(ReportTaskRecorder.class);
-        doThrow(new IllegalStateException("gemini down")).doNothing()
-                .when(recorder).record(anyString(), any(LocalDate.class), anyString(), anyString(), anyString());
+        when(recorder.record(anyString(), any(LocalDate.class), anyString(), anyString(), anyString()))
+                .thenThrow(new IllegalStateException("gemini down"))
+                .thenReturn(1);
         VectorIngestionService service = serviceWithExtractedReport(recorder);
 
         ExtractedDailyReport result =
