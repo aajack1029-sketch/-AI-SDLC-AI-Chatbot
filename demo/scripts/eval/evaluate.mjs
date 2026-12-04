@@ -17,7 +17,7 @@ const demoRoot = path.resolve(here, '..', '..');
 
 export function parseArgs(argv, env = process.env) {
   const args = {
-    baseUrl: env.EVAL_BASE_URL || 'http://localhost:8080',
+    baseUrl: env.EVAL_BASE_URL || 'http://127.0.0.1:8080',
     token: env.EVAL_TOKEN || '',
     email: env.EVAL_EMAIL || '',
     password: env.EVAL_PASSWORD || '',
@@ -74,7 +74,7 @@ export const HELP = `評測腳本：量測回應時間 P50/P95、Gemini 呼叫�
   也可用環境變數 EVAL_TOKEN、EVAL_EMAIL、EVAL_PASSWORD、FIREBASE_API_KEY
 
 選項：
-  --base-url <url>     後端位址 (預設 http://localhost:8080)
+  --base-url <url>     後端位址 (預設 http://127.0.0.1:8080；Node 解析 localhost 可能先走 IPv6 而連不上)
   --repeat <n>         每題重複次數 (預設 3)
   --delay-ms <ms>      請求間隔 (預設 3500，約每分鐘 17 次，避開每人每分鐘 20 次的限制)
   --warmup <n>         正式開始前先送幾個不計入的暖機請求 (預設 1)
@@ -201,7 +201,8 @@ export async function runAll({ args, auth, cases, fetchImpl = fetch, sleepImpl =
       done++;
       log(`[${done}/${total}] ${testCase.test_id} #${attempt} ${result.http_status ?? 'ERR'} `
         + `${result.client_ms == null ? '' : (result.client_ms / 1000).toFixed(2) + 's'} `
-        + `${result.metrics ? `gemini×${result.metrics.gemini_calls}` : ''}`);
+        + `${result.metrics ? `gemini×${result.metrics.gemini_calls}` : ''}`
+        + `${result.error ? ` ← ${String(result.error).slice(0, 160)}` : ''}`);
       if (done < total && args.delayMs) await sleepImpl(args.delayMs);
     }
   }
@@ -231,6 +232,12 @@ export async function main(argv = process.argv.slice(2)) {
   await writeFile(`${base}.md`, renderMarkdown(summary), 'utf8');
   await writeFile(`${base}.html`, renderHtml(summary), 'utf8');
   console.log(`\n輸出：\n  ${base}.html  (含圖表，用瀏覽器開啟)\n  ${base}.md\n  ${base}.json`);
+  if (summary.meta.ok_requests === 0) {
+    const first = summary.errors[0];
+    console.error(`\n全部請求都失敗了（沒有可統計的資料）。第一個錯誤：HTTP ${first?.http_status ?? '無回應'} ${first?.error ?? ''}\n`
+      + '請檢查：後端是否在執行且位址正確 (--base-url)、登入帳號是否為員工或主管、token 是否過期。');
+    return 1;
+  }
   console.log(`P50 ${(summary.overall.latency_ms.p50 / 1000).toFixed(2)}s / P95 ${(summary.overall.latency_ms.p95 / 1000).toFixed(2)}s，`
     + `成功 ${summary.meta.ok_requests}/${summary.meta.total_requests}`);
   return summary.meta.failed_requests > 0 ? 1 : 0;
