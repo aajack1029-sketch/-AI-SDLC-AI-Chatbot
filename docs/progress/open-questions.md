@@ -28,3 +28,9 @@
 - 請求頻率計數目前存在單一後端記憶體；正式上線若多副本，需改成共用計數器（例如資料庫或 Redis）。
 - `application.properties` 被 gitignore：新 clone 的人需照 README 建立；考慮提供 `application.properties.example`。
 - 前端 `npm audit` 有可修的弱點，尚未處理。
+
+## Step 5h-2 評測後新增的待辦
+- 回答被 Gemini 截斷（約 11%，9/83）：需記錄 finishReason 找原因。
+- 回應時間偏高（P50 12.1 秒、P95 29.3 秒）：一次問答平均串行 3–4 個 Gemini 呼叫；待評估略過重排、分類並行化等方案。
+- 「整理當天所有同仁日報」只取回 3 份（重排上限）；停滯偵測沒有採用問題中的日期區間。
+- INT-004 曾出現一次 HTTP 500，原因待查。
