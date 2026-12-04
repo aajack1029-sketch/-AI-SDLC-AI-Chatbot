@@ -56,6 +56,9 @@ public class ChatAssistantService {
     private static final Pattern SOURCE_ID_PATTERN =
             Pattern.compile("\\b(?:REP|DOC)-[A-Z0-9]+(?:-[A-Z0-9]+)*\\b", Pattern.CASE_INSENSITIVE);
     private static final String NO_AUTHOR_MAPPING = "__NO_AUTHOR_MAPPING__";
+    private static final String HANDOVER_OFFER = "是否需要為您自動建立一張 GitHub 交接 Issue？";
+    private final java.util.Set<String> handoverOffered = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
     private static final String HANDOVER_TOOL_GUIDANCE = """
             【交接 Issue 草稿工具規範】
             1. 只有檢索 Context 明確記載同仁請假且有工作需交接時，才在回答後詢問使用者：
@@ -412,11 +415,11 @@ public class ChatAssistantService {
                 Issue 與討論內容。若權威文件沒有相關資訊，明確說明無法由權威文件確認，不可從其他來源推定現行設定。
                 """;
         String answer = generateAnswer(conversationId, userQuery, userRole, instructions, context.text());
-        return new ChatResult(intents,
-                answer,
-                answer != null && answer.trim().equals("在您的權限範圍內未找到相關紀錄。")
-                        ? List.of()
-                        : citedSources(answer, context.sources()));
+        List<ChatSource> citedSources = answer != null && answer.trim().equals("在您的權限範圍內未找到相關紀錄。")
+                ? List.of()
+                : citedSources(answer, context.sources());
+        answer = offerHandoverIssue(conversationId, answer, !citedSources.isEmpty());
+        return new ChatResult(intents, answer, citedSources);
     }
 
     private ChatResult respondToOnboarding(
@@ -863,7 +866,23 @@ public class ChatAssistantService {
                 .content();
     }
 
+    /**
+     * 回答有引用資料且提到請假時，由伺服器補上「是否建立交接 Issue」的詢問 (Step 5g)，
+     * 不再依賴 Gemini 是否記得多問一句；詢問只是文字，真正建立仍要使用者在確認卡片按確認。
+     */
+    private String offerHandoverIssue(String conversationId, String answer, boolean hasSources) {
+        if (handoverIssueHandler == null || !hasSources || answer == null
+                || !answer.contains("請假") || answer.contains(HANDOVER_OFFER)) {
+            return answer;
+        }
+        handoverOffered.add(conversationId);
+        return answer + "\n\n" + HANDOVER_OFFER + "若需要，請確認並提供接手人的 GitHub 使用者名稱。";
+    }
+
     private boolean isAwaitingHandoverConfirmation(String conversationId) {
+        if (handoverOffered.remove(conversationId)) {
+            return true;
+        }
         List<Message> messages = chatMemory.get(conversationId);
         for (int index = messages.size() - 1; index >= 0; index--) {
             if (messages.get(index) instanceof AssistantMessage assistantMessage) {
