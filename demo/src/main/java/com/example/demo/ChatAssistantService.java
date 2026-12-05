@@ -42,6 +42,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
+import java.time.format.DateTimeFormatter;
+import java.time.LocalDate;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
@@ -594,10 +597,21 @@ public class ChatAssistantService {
                     .orElse(NO_AUTHOR_MAPPING);
             accessFilter = expressions.and(accessFilter, expressions.eq("author", ownAuthor));
         }
+        boolean broad = BroadCoverageRules.isBroadQuery(query);
+        double threshold = 0.55;
+        if (broad) {
+            Optional<LocalDate> day = QueryDates.singleDate(query, LocalDate.now());
+            if (day.isPresent()) {
+                // 「某一天所有人的日報」：直接用日期篩選，不再靠語意相似度 (日報內容跟問句不像也要拿到)
+                accessFilter = expressions.and(accessFilter,
+                        expressions.eq("date", day.get().format(DateTimeFormatter.ISO_LOCAL_DATE)));
+                threshold = 0.0;
+            }
+        }
         return SearchRequest.builder()
                 .query(query)
-                .topK(BroadCoverageRules.isBroadQuery(query) ? BroadCoverageRules.BROAD_TOP_K : 8)
-                .similarityThreshold(0.55)
+                .topK(broad ? BroadCoverageRules.BROAD_TOP_K : 8)
+                .similarityThreshold(threshold)
                 .filterExpression(accessFilter.build())
                 .build();
     }

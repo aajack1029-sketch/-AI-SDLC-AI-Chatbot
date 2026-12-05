@@ -623,6 +623,11 @@ class ChatAssistantServiceTests {
 
         assertThat(result.references()).hasSize(5);
         assertThat(searchRequest.getAllValues()).allSatisfy(request -> assertThat(request.getTopK()).isEqualTo(12));
+        // 問題有明確的單一日期：用日期篩選，不再套相似度門檻
+        assertThat(searchRequest.getAllValues()).allSatisfy(request -> {
+            assertThat(request.getSimilarityThreshold()).isZero();
+            assertThat(request.getFilterExpression().toString()).contains("date").contains("-10-05");
+        });
         verifyNoInteractions(rerankerChatClient);
     }
 
