@@ -41,6 +41,14 @@ public final class RequestMetrics {
         }
     }
 
+    /** 累加數值型項目 (例如 token 數)；值為 null 時忽略。 */
+    public static void add(String name, Integer amount) {
+        RequestMetrics metrics = CURRENT.get();
+        if (metrics != null && amount != null) {
+            metrics.counts.merge(name, amount, Integer::sum);
+        }
+    }
+
     /** 執行並累計這個階段的耗時 (同一階段多次呼叫會加總)。 */
     public static <T> T time(String stage, Supplier<T> action) {
         RequestMetrics metrics = CURRENT.get();

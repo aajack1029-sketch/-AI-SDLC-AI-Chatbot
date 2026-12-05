@@ -1,0 +1,1495 @@
+{
+  "summary": {
+    "meta": {
+      "generated_at": "2026-12-04T15:25:50.099Z",
+      "base_url": "http://127.0.0.1:8080",
+      "label": "gemini-3.5-flash-lite",
+      "repeat": 5,
+      "delay_ms": 3500,
+      "suites": [
+        "ground-truth",
+        "intent"
+      ],
+      "total_requests": 35,
+      "ok_requests": 34,
+      "failed_requests": 1,
+      "rate_limited_retries": 0,
+      "metrics_available": true
+    },
+    "overall": {
+      "label": "全部",
+      "n": 34,
+      "latency_ms": {
+        "n": 34,
+        "min": 2942,
+        "p50": 11693,
+        "p95": 26558,
+        "max": 29173,
+        "mean": 13203
+      },
+      "gemini_calls_mean": 3.18,
+      "gemini_calls_max": 4,
+      "server_ms_mean": 13185,
+      "stages_mean_ms": {
+        "classify": 4555,
+        "retrieval": 201,
+        "rerank": 1845,
+        "llm_answer": 6581,
+        "other": 3
+      }
+    },
+    "groups": {
+      "DAILY_STATUS": {
+        "label": "日報查詢",
+        "n": 20,
+        "latency_ms": {
+          "n": 20,
+          "min": 2942,
+          "p50": 11872,
+          "p95": 24673,
+          "max": 26786,
+          "mean": 13192
+        },
+        "gemini_calls_mean": 4,
+        "gemini_calls_max": 4,
+        "server_ms_mean": 13172,
+        "stages_mean_ms": {
+          "classify": 4984,
+          "retrieval": 341,
+          "rerank": 3137,
+          "llm_answer": 4705,
+          "other": 4
+        }
+      },
+      "GENERAL_CHAT": {
+        "label": "一般對話",
+        "n": 14,
+        "latency_ms": {
+          "n": 14,
+          "min": 2967,
+          "p50": 11032,
+          "p95": 27394,
+          "max": 29173,
+          "mean": 13220
+        },
+        "gemini_calls_mean": 2,
+        "gemini_calls_max": 2,
+        "server_ms_mean": 13204,
+        "stages_mean_ms": {
+          "classify": 3941,
+          "retrieval": 0,
+          "rerank": 0,
+          "llm_answer": 9261,
+          "other": 1
+        }
+      }
+    },
+    "diagnostics": {
+      "observed_runs": 34,
+      "finish_reasons": {
+        "STOP": 34
+      },
+      "non_stop": [],
+      "completion_tokens_mean": 201,
+      "completion_tokens_max": 406,
+      "thinking_tokens_mean_estimate": 0,
+      "thinking_tokens_max_estimate": 0
+    },
+    "ground_truth": {
+      "runs": 15,
+      "cases": 3,
+      "hit_any_rate": 86.7,
+      "hit_all_rate": 86.7,
+      "stable_case_rate": 33.3,
+      "failed_cases": [
+        {
+          "test_id": "TC-002",
+          "passed": 4,
+          "runs": 5
+        },
+        {
+          "test_id": "TC-007",
+          "passed": 4,
+          "runs": 5
+        }
+      ]
+    },
+    "intent": {
+      "runs": 19,
+      "cases": 4,
+      "accuracy": 100,
+      "stable_case_rate": 100,
+      "wrong": []
+    },
+    "errors": [
+      {
+        "test_id": "INT-012",
+        "http_status": 500,
+        "error": "聊天請求處理失敗，請查看應用程式日誌。",
+        "attempt": 3
+      }
+    ]
+  },
+  "runs": [
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 20516.956700000002,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源編號：REP-20261007-01）的記錄，陳大明前往 A 客戶端進行實體環境建置與系統展示時，遇到的問題為：**客戶現場網路無法連外，需完全使用離線模式運行**。\n\n來源：\n- 同仁日報：REP-20261007-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 15479,
+          "retrieval": 334,
+          "rerank": 1550,
+          "llm_answer": 3100
+        },
+        "server_ms": 20485,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 92,
+          "tokens.total": 1503,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1411,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 21895.301600000006,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 6625,
+          "retrieval": 349,
+          "rerank": 13547,
+          "llm_answer": 1353
+        },
+        "server_ms": 21877,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 74,
+          "tokens.total": 1485,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1411,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 10530.647100000002,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-20261007-01）的記錄，同仁陳大明前往 A 客戶端進行實體環境建置與系統展示時，遇到的問題為：**客戶現場網路無法連外，需完全使用離線模式運行**。\n\n來源名稱與識別碼：\n* 同仁日報 REP-20261007-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1234,
+          "retrieval": 358,
+          "rerank": 7690,
+          "llm_answer": 1230
+        },
+        "server_ms": 10516,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 95,
+          "tokens.total": 1506,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1411,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+      "attempt": 4,
+      "http_status": 200,
+      "client_ms": 10217.169600000008,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的記錄，陳大明在 A 客戶端進行實體環境建置與系統展示時遇到的問題為：**客戶現場網路無法連外，需完全使用離線模式運行**。\n\n資料來源：\n- 同仁日報（來源：REP-20261007-01）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 6133,
+          "retrieval": 371,
+          "rerank": 2430,
+          "llm_answer": 1259
+        },
+        "server_ms": 10196,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 74,
+          "tokens.total": 1485,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1411,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+      "attempt": 5,
+      "http_status": 200,
+      "client_ms": 2941.680500000002,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的紀錄，陳大明在 A 客戶端進行實體環境建置與系統展示時，遇到的問題為：**客戶現場網路無法連外，需完全使用離線模式運行**。\n\n資料來源：\n- 同仁日報（來源：REP-20261007-01）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 791,
+          "retrieval": 354,
+          "rerank": 934,
+          "llm_answer": 840
+        },
+        "server_ms": 2922,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 75,
+          "tokens.total": 1486,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1411,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 10217.606899999999,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 10 月 7 日的同仁日報記載，林小華在當天關閉了 3 台 idle 狀態的測試 VM，預計每月可節省 $300 USD。\n\n來源：\n- 同仁日報 REP-20261007-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 6992,
+          "retrieval": 323,
+          "rerank": 1355,
+          "llm_answer": 1523
+        },
+        "server_ms": 10196,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 68,
+          "tokens.total": 1537,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1469,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 8890.640899999999,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據林",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1015,
+          "retrieval": 349,
+          "rerank": 6102,
+          "llm_answer": 1406
+        },
+        "server_ms": 8874,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 79,
+          "tokens.total": 1527,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1448,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 10091.06640000001,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 10/07 的同仁日報記載，林小華在當天關閉了 3 台 idle 狀態的測試 VM，預計每月可節省 $300 USD。\n\n來源：\n- 同仁日報：REP-20261007-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1188,
+          "retrieval": 375,
+          "rerank": 7188,
+          "llm_answer": 1312
+        },
+        "server_ms": 10068,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 68,
+          "tokens.total": 1516,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1448,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+      "attempt": 4,
+      "http_status": 200,
+      "client_ms": 14448.524799999985,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的紀錄，林小華在 10/07 關閉了 3 台 idle 狀態的測試 VM，預計每月可節省 $300 USD。\n\n來源：\n- 同仁日報 REP-20261007-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 10514,
+          "retrieval": 349,
+          "rerank": 2028,
+          "llm_answer": 1545
+        },
+        "server_ms": 14439,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 66,
+          "tokens.total": 1514,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1448,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+      "attempt": 5,
+      "http_status": 200,
+      "client_ms": 16630.114299999987,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 10/07 的同仁日報記載，林小華在當天關閉了 3 台 idle 狀態的測試 VM，預計每月可節省 $300 USD。\n\n來源：\n- 同仁日報 REP-20261007-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 8245,
+          "retrieval": 337,
+          "rerank": 981,
+          "llm_answer": 7049
+        },
+        "server_ms": 16616,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 67,
+          "tokens.total": 1515,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1448,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-014",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 24561.97100000002,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據檢索資料，林小華在 10/16 遇到的技術 Blocker 如下：\n* **遇到的問題**：GitHub API Rate Limit 接近上限。\n* **需申請的權限**：Personal Access Token (PAT) 擴充。\n\n來源識別碼：\n* 同仁日報：REP-20261016-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261016-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 13274,
+          "retrieval": 345,
+          "rerank": 673,
+          "llm_answer": 10258
+        },
+        "server_ms": 24553,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 83,
+          "tokens.total": 1517,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1434,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-014",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 8301.022399999987,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 10/16 的同仁日報紀錄，林小華遇到的技術 Blocker 與需申請的權限如下：\n\n1. **技術 Blocker**：GitHub API Rate Limit 接近上限。\n2. **需申請的權限**：Personal Access Token (PAT) 擴充。\n\n來源名稱與識別碼：同仁日報 REP-20261016-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261016-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 5431,
+          "retrieval": 335,
+          "rerank": 1008,
+          "llm_answer": 1507
+        },
+        "server_ms": 8283,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 91,
+          "tokens.total": 1525,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1434,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-014",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 3186.7854000000225,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 10/16 的同仁日報紀錄，林小華遇到的技術 Blocker 與需申請的權限如下：\n\n* **技術 Blocker**：GitHub API Rate Limit 接近上限。\n* **需申請的權限**：Personal Access Token (PAT) 擴充。\n\n來源名稱與識別碼：\n* 同仁日報（REP-20261016-02）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261016-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 651,
+          "retrieval": 336,
+          "rerank": 797,
+          "llm_answer": 1386
+        },
+        "server_ms": 3173,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 93,
+          "tokens.total": 1527,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1434,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-014",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+      "attempt": 4,
+      "http_status": 200,
+      "client_ms": 3324.828199999989,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "林小華在 10/16 遇到的技術 Blocker 與需申請的權限如下：\n\n* **技術 Blocker**：GitHub API Rate Limit 接近上限。\n* **需申請的權限**：Personal Access Token（PAT）以擴充 API 額度。\n\n來源識別碼：\n- [同仁日報：REP-20261016-02]",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261016-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 754,
+          "retrieval": 309,
+          "rerank": 915,
+          "llm_answer": 1327
+        },
+        "server_ms": 3308,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 90,
+          "tokens.total": 1524,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1434,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-014",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+      "attempt": 5,
+      "http_status": 200,
+      "client_ms": 13212.720299999986,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 10/16 的同仁日報紀錄，林小華遇到的技術 Blocker 與需申請的權限如下：\n\n* **技術 Blocker**：GitHub API Rate Limit 接近上限。\n* **需申請的權限**：Personal Access Token (PAT) 擴充。\n\n來源名稱與識別碼：\n* 同仁日報 REP-20261016-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261016-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 701,
+          "retrieval": 332,
+          "rerank": 714,
+          "llm_answer": 11443
+        },
+        "server_ms": 13194,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 91,
+          "tokens.total": 1525,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1434,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-007",
+      "category": null,
+      "query": "請整理本週團隊的工作日報摘要。",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 26786.367799999978,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下為本週團隊的工作日報摘要：\n\n* **陳大明**（高級前端工程師，X專案 - 內部管理系統）\n  * **日期**：2026-10-12\n  * **完成任務**：整理 A 客戶展示問題清單，新增 Issue #1080 (界面高解析度適配)，開始開發模組化對話歷史紀錄清單。\n  * **明日計畫**：重構對話組件邏輯。\n\n* **張威廉**（後端工程師，Y專案 - API Gateway）\n  * **日期**：2026-10-07\n  * **完成任務**：代理陳大明回應前端關於對話 API 之調用疑問，完成 RAG 向量資料庫檢索邏輯，可精確撈取工程師日報。\n  * **明日計畫**：測試多條件組合查詢（依作者+日期查詢）。\n\n* **李哲宇**（AI / Data 工程師，LLM & RAG 引擎）\n  * **日期**：2026-10-12\n  * **完成任務**：實作多日報時間序列摘要演算法，驗證主管查詢「本月專案進度是否停滯」的自動比對邏輯。\n  * **明日計畫**：測試多 Agent 協同分工架構。\n\n---\n**資料來源：**\n* 同仁日報：REP-20261012-01\n* 同仁日報：REP-20261007-03\n* 同仁日報：REP-20261012-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 9383,
+          "retrieval": 375,
+          "rerank": 6644,
+          "llm_answer": 10368
+        },
+        "server_ms": 26772,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 379,
+          "tokens.total": 1789,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1410,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-007",
+      "category": null,
+      "query": "請整理本週團隊的工作日報摘要。",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 10521.550999999978,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下為您整理本週團隊的工作日報摘要：\n\n* **陳大明**（高級前端工程師，X專案）：\n  * 完成任務：整理 A 客戶展示問題清單，新增 Issue #1080 (界面高解析度適配)，開始開發模組化對話歷史紀錄清單。\n  * 明日計畫：重構對話組件邏輯。\n  *(來源：REP-20261012-01)*\n\n* **張威廉**（後端工程師，Y專案）：\n  * 完成任務：代理陳大明回應前端關於對話 API 之調用疑問，完成 RAG 向量資料庫檢索邏輯，可精確撈取工程師日報。\n  * 明日計畫：測試多條件組合查詢（依作者+日期查詢）。\n  *(來源：REP-20261007-03)*\n\n* **李哲宇**（AI / Data 工程師，LLM & RAG 引擎）：\n  * 完成任務：實作多日報時間序列摘要演算法，驗證主管查詢「本月專案進度是否停滯」的自動比對邏輯。\n  * 明日計畫：測試多 Agent 協同分工架構。\n  *(來源：REP-20261012-05)*",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 5295,
+          "retrieval": 342,
+          "rerank": 1978,
+          "llm_answer": 2884
+        },
+        "server_ms": 10502,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 302,
+          "tokens.total": 1712,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1410,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-007",
+      "category": null,
+      "query": "請整理本週團隊的工作日報摘要。",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 13226.662499999977,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下為本週團隊的工作日報摘要：\n\n* **陳大明（高級前端工程師 / X專案）**：\n  * 日期：2026-10-12\n  * 完成任務：整理 A 客戶展示問題清單，新增 Issue #1080 (界面高解析度適配)，開始開發模組化對話歷史紀錄清單。\n  * 明日計畫：重構對話組件邏輯。\n\n* **張威廉（後端工程師 / Y專案）**：\n  * 日期：2026-10-07\n  * 完成任務：代理陳大明回應前端關於對話 API 之調用疑問，完成 RAG 向量資料庫檢索邏輯，可精確撈取工程師日報。\n  * 明日計畫：測試多條件組合查詢（依作者+日期查詢）。\n\n* **李哲宇（AI / Data 工程師 / LLM & RAG 引擎）**：\n  * 日期：2026-10-12\n  * 完成任務：實作多日報時間序列摘要演算法，驗證主管查詢「本月專案進度是否停滯」的自動比對邏輯。\n  * 明日計畫：測試多 Agent 協同分工架構。\n\n---\n來源識別碼：\n- REP-20261012-01\n- REP-20261007-03\n- REP-20261012-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 508,
+          "retrieval": 294,
+          "rerank": 2072,
+          "llm_answer": 10336
+        },
+        "server_ms": 13212,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 346,
+          "tokens.total": 1756,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1410,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-007",
+      "category": null,
+      "query": "請整理本週團隊的工作日報摘要。",
+      "attempt": 4,
+      "http_status": 200,
+      "client_ms": 17443.83890000003,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下為本週團隊的工作日報摘要：\n\n* **陳大明**（高級前端工程師，X專案 - 內部管理系統）：\n  * **2026-10-12**：整理 A 客戶展示問題清單，新增 Issue #1080（界面高解析度適配），並開始開發模組化對話歷史紀錄清單。\n\n* **張威廉**（後端工程師，Y專案 - API Gateway）：\n  * **2026-10-07**：代理陳大明回應前端關於對話 API 之調用疑問，並完成 RAG 向量資料庫檢索邏輯（可精確撈取工程師日報）。\n\n* **李哲宇**（AI / Data 工程師，LLM & RAG 引擎）：\n  * **2026-10-12**：實作多日報時間序列摘要演算法，並驗證主管查詢「本月專案進度是否停滯」的自動比對邏輯。\n\n來源識別碼：\n* REP-20261012-01\n* REP-20261007-03\n* REP-20261012-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1137,
+          "retrieval": 326,
+          "rerank": 2425,
+          "llm_answer": 13480
+        },
+        "server_ms": 17371,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 281,
+          "tokens.total": 1691,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1410,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-007",
+      "category": null,
+      "query": "請整理本週團隊的工作日報摘要。",
+      "attempt": 5,
+      "http_status": 200,
+      "client_ms": 16893.119599999976,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下是本週團隊的工作日報",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 4334,
+          "retrieval": 330,
+          "rerank": 1713,
+          "llm_answer": 10494
+        },
+        "server_ms": 16874,
+        "gemini_calls": 4,
+        "counts": {
+          "tokens.completion": 306,
+          "tokens.total": 1716,
+          "vector.search": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "gemini.rerank": 1,
+          "tokens.prompt": 1410,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-010",
+      "category": null,
+      "query": "用簡單的方式解釋什麼是向量資料庫。",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 16133.524600000004,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "哈囉！用簡單的比喻來說，**向量資料庫（Vector Database）**就像是一間**「靠感覺和意義來分類的超巨大圖書館」**。\n\n傳統的資料庫（像是 Excel 或一般 SQL 資料庫）找資料時，非常死板，通常只能靠「關鍵字完全吻合」來找。例如你搜尋「蘋果」，它就只會找字面上包含「蘋果」的資料。\n\n但**向量資料庫**不一樣：\n1. **把萬物變成「座標」（向量）**：它會先把文字、圖片或聲音，透過 AI 模型轉化成一串數字（也就是座標），代表這筆資料的「含意」。\n2. **用距離算「相似度」**：在這座圖書館裡，意義相近的東西，座標就會靠得非常近。\n\n**生活中的小比喻：**\n* **傳統資料庫**：像是在字典裡查「蘋果」，你必須一字不差地打出「蘋果」，才找得到。\n* **向量資料庫**：像是你在茫茫書海中拿著一顆蘋果問大家：「有沒有長得像這個、吃起來脆脆甜甜的水果？」即使你沒說出「蘋果」兩個字，它也能立刻把梨子、桃子或蘋果推薦給你，因為它們在「意思的地圖」上靠得很近。\n\n這也是為什麼現在生成式 AI（像是 ChatGPT）都要搭配向量資料庫，因為它能幫 AI 快速找到相關的背景知識，讓回答更準確！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1958,
+          "llm_answer": 14158
+        },
+        "server_ms": 16118,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 590,
+          "gemini.chat": 1,
+          "tokens.completion": 331,
+          "tokens.total": 921,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-010",
+      "category": null,
+      "query": "用簡單的方式解釋什麼是向量資料庫。",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 6539.61930000002,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "你好！向量資料庫（Vector Database）其實就是一種**專門用來存放和搜尋「特徵與意義」的資料庫**。\n\n為了方便理解，我們可以把它和傳統資料庫做個簡單的對比：\n\n1. **傳統資料庫**：\n   * 像是用「精確的關鍵字」來找東西。\n   * 例如：搜尋「蘋果」，它就會找資料庫裡剛好有「蘋果」這兩個字的資料。如果你搜尋「水果」，它可能就找不到「蘋果」。\n\n2. **向量資料庫**：\n   * 像是用「意思和概念」來找東西。\n   * 它會先把文字、圖片或聲音等資料，透過 AI 轉換成一長串數字（也就是**向量**），這些數字代表了資料背後的「含意」。\n   * 當你搜尋「水果」時，向量資料庫因為知道「蘋果」也是一種水果，所以即使沒有出現「水果」兩個字，它也能夠把「蘋果」找出來。\n\n**簡單來說：**\n向量資料庫擅長處理**「找相似」**的問題，例如 AI 聊天機器人的知識庫、圖片搜尋、或是商品推薦，幕後都常使用向量資料庫來快速找出語意相近的內容！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1146,
+          "llm_answer": 5373
+        },
+        "server_ms": 6521,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 590,
+          "gemini.chat": 1,
+          "tokens.completion": 275,
+          "tokens.total": 865,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-010",
+      "category": null,
+      "query": "用簡單的方式解釋什麼是向量資料庫。",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 2966.800199999998,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "用簡單的比喻來說，**向量資料庫（Vector Database）**就像是一個**「超級聰明的圖書館員」**，專門用來處理**「意思相近」**的問題。\n\n傳統的資料庫（例如 MySQL）像是一個個整齊的檔案櫃，你必須輸入精準的關鍵字（例如：「蘋果」），它才會把完全符合該關鍵字的資料找出來。如果你搜尋「水果」，它可能就找不到「蘋果」。\n\n但向量資料庫不一樣，它的運作方式是這樣的：\n\n1. **把資料變成座標（向量）**：\n   它會把文字、圖片、聲音或影片等資料，透過 AI 轉換成一串數字（也就是座標）。意思相近的資料，在空間中的**距離就會很近**。\n\n2. **用距離找答案**：\n   例如，「小狗」和「幼犬」這兩個詞，在向量資料庫的世界裡，它們的座標會靠得非常近；而「小狗」跟「汽車」的座標就會離很遠。\n\n### 它用在哪裡？\n* **AI 聊天機器人（如 ChatGPT）的「外掛大腦」**：當你要問 AI 公司內部的文件時，向量資料庫可以快速找出意思最相關的文件片段餵給 AI，讓 AI 回答得更準確。\n* **以圖搜圖**：上傳一張照片，它能在百萬張圖片中找出視覺上最相似的照片。\n* **推薦系統**：根據你喜歡的電影，找出風格、題材最接近的其他電影。\n\n簡單來說，向量資料庫就是讓電腦能夠**「懂意思、懂語意」**，而不是只會死板地對文字的資料庫！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 728,
+          "llm_answer": 2223
+        },
+        "server_ms": 2952,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 590,
+          "gemini.chat": 1,
+          "tokens.completion": 372,
+          "tokens.total": 962,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-010",
+      "category": null,
+      "query": "用簡單的方式解釋什麼是向量資料庫。",
+      "attempt": 4,
+      "http_status": 200,
+      "client_ms": 9208.63380000001,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "你好",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 482,
+          "llm_answer": 8711
+        },
+        "server_ms": 9193,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 590,
+          "gemini.chat": 1,
+          "tokens.completion": 402,
+          "tokens.total": 992,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-010",
+      "category": null,
+      "query": "用簡單的方式解釋什麼是向量資料庫。",
+      "attempt": 5,
+      "http_status": 200,
+      "client_ms": 8108.555300000007,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "你好！向量資料庫（Vector Database）其實就是一種**專門用來儲存和搜尋「一堆數字（向量）」**的資料庫。\n\n你可以這樣想像：\n1. **把東西變成數字（向量化）**：電腦看不懂人類的文字、圖片或聲音，但透過 AI 模型，我們可以把一張照片、一首歌或一段文章，轉換成一串長長的數字（這串數字就叫做「向量」）。這串數字代表了這個東西的「特徵」或「含意」。\n2. **依據「相似度」找資料**：傳統的資料庫是靠關鍵字精確比對（例如找「蘋果」就只能找到「蘋果」）；而向量資料庫則是靠**數學上的距離遠近**來找資料。意思就是，它能找出「意義最接近」的東西。\n\n**舉個生活中的例子：**\n想像你在逛網拍，向量資料庫就像是一個超級店員：\n* 當你搜尋「紅色洋裝」，傳統資料庫只會找標題有「紅色」和「洋裝」的衣服。\n* 向量資料庫則能理解你的需求，不僅找到紅洋裝，還能順便推薦粉紅色、款式類似的洋裝，因為在「風格的數字世界裡」，它們靠得很近。\n\n它目前最常被用在 **AI 生成式應用（例如 ChatGPT 的外掛知識庫、智慧客服、語意搜尋）**，讓 AI 能快速在海量資料中找到最相關的參考內容！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1284,
+          "llm_answer": 6806
+        },
+        "server_ms": 8092,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 590,
+          "gemini.chat": 1,
+          "tokens.completion": 330,
+          "tokens.total": 920,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-011",
+      "category": null,
+      "query": "你可以給我一個安排今日工作的建議嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 26435.588999999978,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "早安！身為主管，安排今日工作時建議可以優先關注以下幾個方向：\n\n1. **團隊進度與阻塞點（Blockers）**：先確認各專案目前的進度，並盤點是否有同仁遇到卡關、需要支援的地方。\n2. **待辦事項優先序（Prioritization）**：檢視今日必須完成的關鍵決策、審核項目或會議。\n3. **部門內部溝通**：確認是否有同仁請假需要安排職務代理，或是需要跟進的跨部門協調事項。\n\n如果您需要針對特定的專案、工作日報或環境設定來安排細節，建議您可以參考相關的環境文件或工作日報。請告訴我您今天主要想聚焦在哪個方向，我會很樂意協助您規劃！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 3047,
+          "llm_answer": 23368
+        },
+        "server_ms": 26416,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 589,
+          "gemini.chat": 1,
+          "tokens.completion": 174,
+          "tokens.total": 763,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-011",
+      "category": null,
+      "query": "你可以給我一個安排今日工作的建議嗎？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 15923.667499999981,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "您好！身為主管，為了幫您有效安排今日的工作，建議可以從以下幾個方向著手：\n\n1. **檢視團隊進度與待辦事項**：先確認目前手頭上的專案進度，以及團隊成員是否有需要您協助審核或決策的項目。\n2. **處理緊急與重要交辦**：優先處理期限將至或對整體營運有重大影響的事務。\n3. **預留溝通與協調時間**：安排時間與相關同仁進行必要的一對一或團隊同步會議。\n\n如果您需要查詢特定專案、同仁的請假狀況或工作日報來協助安排，建議您可以直接參閱相關的**環境文件**或**工作日報**。請問目前是否有特別關注的專案或任務需要一起討論呢？",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 4002,
+          "llm_answer": 11905
+        },
+        "server_ms": 15908,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 589,
+          "gemini.chat": 1,
+          "tokens.completion": 178,
+          "tokens.total": 767,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-011",
+      "category": null,
+      "query": "你可以給我一個安排今日工作的建議嗎？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 6153.163100000005,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "您好！作為您的部門 AI 助理，我隨時準備好協助您安排今天的行程。\n\n為了給您最精準、實用的工作安排建議，您可以告訴我今天有哪些主要的待辦事項、專案進度，或是需要優先處理的會議與交辦任務嗎？\n\n另外提醒您，若涉及具體的部門內部環境設定、專案細節或工作日報等內容，請參考相關的內部環境文件或工作日報。請告訴我您的需求，我們一起來規劃今天的工作！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 4649,
+          "llm_answer": 1487
+        },
+        "server_ms": 6138,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 589,
+          "gemini.chat": 1,
+          "tokens.completion": 112,
+          "tokens.total": 701,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-011",
+      "category": null,
+      "query": "你可以給我一個安排今日工作的建議嗎？",
+      "attempt": 4,
+      "http_status": 200,
+      "client_ms": 13319.864899999986,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "當然可以！身為 MANAGER，建議您可以依照以下幾個步驟來規劃今日的工作：\n\n1. **確認團隊核心目標與專案進度**：先瀏覽目前的專案看板或與各組負責人確認，掌握今天有哪些重要里程碑或急需解決的阻塞點（Blockers）。\n2. **處理關鍵決策與審核**：優先處理需要您主管批示的提案、PR 或行政簽核，以確保團隊成員的後續工作能順利進行。\n3. **安排 1-on-1 或協調會議**：針對跨部門合作或需要指導的同仁，保留適當的溝通時間。\n4. **預留突發狀況與深度思考時間**：避免行程排得太滿，留白以應付突發的緊急事件，並思考部門的中長程規劃。\n\n如果您有特定專案或需要查詢部門內部環境設定與工作日報，請隨時告訴我！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 439,
+          "llm_answer": 12866
+        },
+        "server_ms": 13306,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 589,
+          "gemini.chat": 1,
+          "tokens.completion": 207,
+          "tokens.total": 796,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-011",
+      "category": null,
+      "query": "你可以給我一個安排今日工作的建議嗎？",
+      "attempt": 5,
+      "http_status": 200,
+      "client_ms": 29173.06540000002,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "您好！身為主管，為了幫您有效安排今日的工作，建議可以從以下幾個方向著手：\n\n1. **檢視團隊進度與待辦事項**：確認各專案目前的里程碑，優先處理有時效性或會阻礙團隊進展的關鍵任務（Blockers）。\n2. **處理跨部門協調與審核**：安排時間回覆需要您做決策、簽核或跨部門溝通的項目。\n3. **人員關懷與工作分配**：了解組員目前的負荷量，並適時分配或調整今日的工作重點。\n\n如果您想參考部門內部的具體專案清單、待辦事項或同仁請假與工作交接狀況，建議您可以直接查閱工作日報或相關的環境文件來獲得最即時的資訊。\n\n請問今天是否有特定專案或會議需要我協助您規劃與整理呢？",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 15592,
+          "llm_answer": 13562
+        },
+        "server_ms": 29155,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 589,
+          "gemini.chat": 1,
+          "tokens.completion": 197,
+          "tokens.total": 786,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-012",
+      "category": null,
+      "query": "你知道怎麼提升開會效率嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 22915.05489999999,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "提升開會效率可以從以下幾個實用的方向著手：\n\n1. **明確的會議目標與議程（Agenda）**：\n   * 在開會前發送議程，列出要討論的核心問題與預期達成的目標，讓與會者有時間先做準備。\n\n2. **嚴格控制與會人數**：\n   * 遵循「兩個披薩原則」（人數控制在夠吃兩個披薩的人數內，約 5-8 人），只邀請真正需要參與決策或提供意見的人。\n\n3. **落實時間管理**：\n   * 設立固定的時間上限（例如將 1 小時的會議縮短為 45 或 30 分鐘）。\n   * 善用計時器，當討論偏離主題時，由主持人適時拉回（可以設一個「停車場」記錄好點子，留待會後討論）。\n\n4. **會前準備與零報告**：\n   * 避免在會議中逐字宣讀長篇報告。相關數據、文件或進度應在會前讓大家閱畢，會議時間直接進入討論與決策。\n\n5. **明確的行動方案（Action Items）與分工**：\n   * 會議結束前 5 分鐘，務必總結：「誰在什麼時間之前完成什麼事」（Who does what by when），並指派單一負責人。\n\n6. **會後精簡紀錄**：\n   * 快速發送結論與待辦事項，避免洋洋灑灑的流水帳。\n\n請問您目前是想改善哪一種會議的效率呢？（例如：日常站立會議、跨部門協調會、或是專案進度追蹤會？）",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 8924,
+          "llm_answer": 13972
+        },
+        "server_ms": 22898,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 588,
+          "gemini.chat": 1,
+          "tokens.completion": 383,
+          "tokens.total": 971,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-012",
+      "category": null,
+      "query": "你知道怎麼提升開會效率嗎？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 6631.6097999999765,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "提升開會效率是一個很實用且常被討論的主題！以下幾個常見且有效的方法可以參考：\n\n1. **明確的會議目標與議程（Agenda）**：\n   * 開會前一定要先發送議程，讓大家知道這次會議的目的、需要討論的議題以及預期產出，避免漫無目的的發散討論。\n\n2. **控制與會人數**：\n   * 遵循「兩個披薩原則」（Amazon 的做法），只邀請與決策或討論直接相關的人員，人越少通常決策速度越快。\n\n3. **落實時間管理**：\n   * 設定嚴格的會議時間（例如將 60 分鐘的會議縮短為 45 分鐘），並為每個議程分配具體時間。時間到就推進下一題，避免離題。\n\n4. **站立會議（Stand-up Meeting）**：\n   * 若是例行進度更新，可以採用站立會議的形式，讓大家長話短說、聚焦重點。\n\n5. **會後明確的行動方案（Action Items）**：\n   * 會議結束前，務必確認「誰要在什麼時間之前完成什麼事」（Action Items），並指派單一負責人，會後迅速發送會議記錄。\n\n如果您想針對團隊目前的狀況（例如遠距開會、跨部門溝通等）做更具體的調整，也可以跟我說！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 4138,
+          "llm_answer": 2478
+        },
+        "server_ms": 6617,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 588,
+          "gemini.chat": 1,
+          "tokens.completion": 315,
+          "tokens.total": 903,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-012",
+      "category": null,
+      "query": "你知道怎麼提升開會效率嗎？",
+      "attempt": 3,
+      "http_status": 500,
+      "client_ms": 1942.3698999999324,
+      "status": "ERROR",
+      "intents": [],
+      "answer": "聊天請求處理失敗，請查看應用程式日誌。",
+      "references": [],
+      "metrics": null,
+      "error": "聊天請求處理失敗，請查看應用程式日誌。",
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-012",
+      "category": null,
+      "query": "你知道怎麼提升開會效率嗎？",
+      "attempt": 4,
+      "http_status": 200,
+      "client_ms": 12855.527899999986,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "提升開會效率是一個很實用且常被討論的主題！以下整理了幾個常見且有效的方法，可以幫助團隊減少無效會議：\n\n1. **明確的",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 7502,
+          "llm_answer": 5330
+        },
+        "server_ms": 12834,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 588,
+          "gemini.chat": 1,
+          "tokens.completion": 406,
+          "tokens.total": 994,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-012",
+      "category": null,
+      "query": "你知道怎麼提升開會效率嗎？",
+      "attempt": 5,
+      "http_status": 200,
+      "client_ms": 8715.177299999981,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "提升開會效率是許多團隊都在努力的方向，以下幾個常見且實用的方法可以幫助大家把時間花在刀口上：\n\n1. **明確的會議目標與議程（Agenda）**\n   * 在開會前發布議程，並明確標註這場會議是為了「資訊同步」、「腦力激盪」還是「決策」。讓與會者有時間提前準備。\n\n2. **精簡與會人員（Two-Pizza Rule）**\n   * 邀請真正需要做決策或提供關鍵意見的人就好，人越多往往越容易失焦。\n\n3. **嚴格控制時間（Timeboxing）**\n   * 為每個議程主題設定討論時間，時間到就必須進入下個話題或做總結；如果無法在時限內達成共識，可以另約小組會後討論。\n\n4. **準備好數據與提案，拒絕漫無目的的發散**\n   * 討論時盡量針對具體方案與數據，而不是憑感覺空泛討論。\n\n5. **確實記錄行動項目（Action Items）**\n   * 會議結束前，務必明確歸納出「誰要在什麼時候完成什麼事」，並在會後發送會議記錄，確保責任到人。\n\n不知道你們目前團隊開會時，最常遇到什麼狀況呢？（例如：常常超時、沒有結論，或是討論容易離題？）如果是具體的工作流程或內部專案會議規範，建議也可以參考我們部門的相關工作指南與環境文件喔！",
+      "references": [],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1283,
+          "llm_answer": 7417
+        },
+        "server_ms": 8701,
+        "gemini_calls": 2,
+        "counts": {
+          "tokens.prompt": 588,
+          "gemini.chat": 1,
+          "tokens.completion": 335,
+          "tokens.total": 923,
+          "gemini.intent": 1,
+          "finish.STOP": 1
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    }
+  ]
+}

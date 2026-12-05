@@ -2,6 +2,9 @@ package com.example.demo;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.chat.messages.AssistantMessage;
+import org.springframework.ai.chat.model.Generation;
+import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.document.Document;
@@ -39,6 +42,14 @@ import static org.mockito.Mockito.when;
 
 class ChatAssistantServiceTests {
 
+    /** 模擬模型回應；傳入多段文字就是 Gemini 把回答拆成多個 Generation 的情況。 */
+    private static ChatResponse textResponse(String... parts) {
+        return new ChatResponse(java.util.Arrays.stream(parts)
+                .map(text -> new Generation(AssistantMessage.builder().content(text).build()))
+                .toList());
+    }
+
+
     @Test
     void bindsGeneralChatMemoryToTheSuppliedConversationId() {
         VectorStore knowledgeDocs = mock(VectorStore.class);
@@ -52,7 +63,7 @@ class ChatAssistantServiceTests {
         SdLcActionTools actionTools = mock(SdLcActionTools.class);
         when(chatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn("這是根據前文的回答。");
+        when(responseSpec.chatResponse()).thenReturn(textResponse("這是根據前文的回答。"));
         doAnswer(invocation -> {
             Consumer<ChatClient.AdvisorSpec> advisor = invocation.getArgument(0);
             advisor.accept(advisorSpec);
@@ -94,7 +105,7 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
         when(chatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn("已建立交接 Issue。");
+        when(responseSpec.chatResponse()).thenReturn(textResponse("已建立交接 Issue。"));
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(chatClient);
         IntentClassifier intentClassifier = mock(IntentClassifier.class);
@@ -271,8 +282,8 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
         when(answerChatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn(
-                "陳大明隔天請假，並已交接工作。來源：REP-20261006-01");
+        when(responseSpec.chatResponse()).thenReturn(textResponse(
+                "陳大明隔天請假，並已交接工作。來源：REP-20261006-01"));
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(answerChatClient);
         IntentClassifier intentClassifier = mock(IntentClassifier.class);
@@ -305,7 +316,7 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
         when(answerChatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn("陳大明隔天請假。來源：REP-20261006-01");
+        when(responseSpec.chatResponse()).thenReturn(textResponse("陳大明隔天請假。來源：REP-20261006-01"));
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(answerChatClient);
         IntentClassifier intentClassifier = mock(IntentClassifier.class);
@@ -506,8 +517,8 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec answerResponse = mock(ChatClient.CallResponseSpec.class);
         when(answerChatClient.prompt()).thenReturn(answerPrompt);
         when(answerPrompt.call()).thenReturn(answerResponse);
-        when(answerResponse.content()).thenReturn(
-                "陳大明的工作規劃與請假原因見相關日報。來源：REP-20261006-01、REP-20261007-01");
+        when(answerResponse.chatResponse()).thenReturn(textResponse(
+                "陳大明的工作規劃與請假原因見相關日報。來源：REP-20261006-01、REP-20261007-01"));
 
         ChatClient.Builder chatClientBuilder = createChatClientBuilder(rerankerChatClient);
         when(chatClientBuilder.build()).thenReturn(answerChatClient);
@@ -552,7 +563,7 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
         when(chatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn("在您的權限範圍內未找到相關紀錄。");
+        when(responseSpec.chatResponse()).thenReturn(textResponse("在您的權限範圍內未找到相關紀錄。"));
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(chatClient);
         IntentClassifier intentClassifier = mock(IntentClassifier.class);
@@ -588,7 +599,7 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
         when(chatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn("測試回答");
+        when(responseSpec.chatResponse()).thenReturn(textResponse("測試回答"));
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(chatClient);
         ChatAssistantService service = new ChatAssistantService(
@@ -647,7 +658,7 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
         when(chatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn("測試回答");
+        when(responseSpec.chatResponse()).thenReturn(textResponse("測試回答"));
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(chatClient);
         IntentClassifier intentClassifier = mock(IntentClassifier.class);
@@ -737,8 +748,8 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
         when(chatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn(
-                "Issue #12：測試問題，詳見 https://github.com/example/repo/issues/12");
+        when(responseSpec.chatResponse()).thenReturn(textResponse(
+                "Issue #12：測試問題，詳見 https://github.com/example/repo/issues/12"));
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(chatClient);
         IntentClassifier intentClassifier = mock(IntentClassifier.class);
@@ -774,8 +785,8 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec responseSpec = mock(ChatClient.CallResponseSpec.class);
         when(chatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn(
-                "設定文件 DOC-ENV-TEST-SERVER-001 與日報 REP-20261006-01 均支持此答案。");
+        when(responseSpec.chatResponse()).thenReturn(textResponse(
+                "設定文件 DOC-ENV-TEST-SERVER-001 與日報 REP-20261006-01 均支持此答案。"));
         SdLcActionTools actionTools = mock(SdLcActionTools.class);
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(chatClient);
@@ -905,7 +916,7 @@ class ChatAssistantServiceTests {
         ChatClient.AdvisorSpec advisorSpec = mock(ChatClient.AdvisorSpec.class);
         when(chatClient.prompt()).thenReturn(promptSpec);
         when(promptSpec.call()).thenReturn(responseSpec);
-        when(responseSpec.content()).thenReturn("日報分三個部分。來源：DOC-SOP-REPORT-001");
+        when(responseSpec.chatResponse()).thenReturn(textResponse("日報分三個部分。來源：DOC-SOP-REPORT-001"));
         doAnswer(invocation -> {
             Consumer<ChatClient.AdvisorSpec> advisor = invocation.getArgument(0);
             advisor.accept(advisorSpec);
