@@ -564,7 +564,8 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec answerResponse = mock(ChatClient.CallResponseSpec.class);
         when(answerChatClient.prompt()).thenReturn(answerPrompt);
         when(answerPrompt.call()).thenReturn(answerResponse);
-        when(answerResponse.chatResponse()).thenReturn(textResponse("依日報回答。"));
+        when(answerResponse.chatResponse()).thenReturn(textResponse(
+                "依日報回答。來源：REP-20261000-01、REP-20261001-01、REP-20261002-01、REP-20261003-01"));
         ChatClient.Builder chatClientBuilder = createChatClientBuilder(rerankerChatClient);
         when(chatClientBuilder.build()).thenReturn(answerChatClient);
         IntentClassifier intentClassifier = mock(IntentClassifier.class);
