@@ -542,6 +542,48 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void scoreRerankModeKeepsTheTopThreeCandidatesWithoutCallingGemini() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        List<Document> candidates = java.util.stream.IntStream.range(0, 5)
+                .mapToObj(index -> new Document("report-" + index, "候選日報 " + index,
+                        Map.of("report_id", "REP-2026100" + index + "-01")))
+                .toList();
+        when(dailyReports.similaritySearch(any(SearchRequest.class)))
+                .thenAnswer(invocation -> {
+                    SearchRequest request = invocation.getArgument(0);
+                    return request.getFilterExpression().toString().contains("DEVELOPER")
+                            ? candidates
+                            : List.of();
+                });
+        ChatClient rerankerChatClient = mock(ChatClient.class);
+        ChatClient answerChatClient = mock(ChatClient.class);
+        ChatClient.ChatClientRequestSpec answerPrompt =
+                mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+        ChatClient.CallResponseSpec answerResponse = mock(ChatClient.CallResponseSpec.class);
+        when(answerChatClient.prompt()).thenReturn(answerPrompt);
+        when(answerPrompt.call()).thenReturn(answerResponse);
+        when(answerResponse.chatResponse()).thenReturn(textResponse("依日報回答。"));
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder(rerankerChatClient);
+        when(chatClientBuilder.build()).thenReturn(answerChatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        when(intentClassifier.classify(any())).thenReturn(List.of(IntentCategory.DAILY_STATUS));
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(),
+                intentClassifier, new InputSanitizer(),
+                knowledgeDocs, dailyReports, githubEvents, mock(SdLcActionTools.class));
+        service.setRerankMode("score");
+
+        ChatAssistantService.ChatResult result = service.respond("查詢相關日報", "DEVELOPER");
+
+        assertThat(result.references())
+                .extracting(ChatAssistantService.ChatSource::reference)
+                .containsExactly("REP-20261000-01", "REP-20261001-01", "REP-20261002-01");
+        verifyNoInteractions(rerankerChatClient);
+    }
+
+    @Test
     void omitsRetrievedSourcesWhenManagerQuestionHasNoSupportingRecords() {
         VectorStore knowledgeDocs = mock(VectorStore.class);
         VectorStore dailyReports = mock(VectorStore.class);

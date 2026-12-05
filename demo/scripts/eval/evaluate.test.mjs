@@ -9,7 +9,7 @@ import test from 'node:test';
 import { aggregate, evaluateGroundTruth, evaluateIntent, groupKey, summarizeDiagnostics } from './lib/analyze.mjs';
 import { renderHtml, renderMarkdown } from './lib/report.mjs';
 import { percentile, summarize } from './lib/stats.mjs';
-import { Auth, ask, loadCases, main, parseArgs, runAll } from './evaluate.mjs';
+import { Auth, ask, loadCases, main, paceDelayMs, parseArgs, runAll } from './evaluate.mjs';
 
 test('percentile 用線性內插，和 numpy 預設一致', () => {
   assert.equal(percentile([1, 2, 3, 4, 5], 50), 3);
@@ -158,7 +158,7 @@ test('端到端：跑假後端、輸出 JSON／Markdown／HTML，報告含圖表
   const { server, url } = await startFakeServer();
   try {
     const out = await mkdtemp(path.join(os.tmpdir(), 'eval-'));
-    const code = await main(['--base-url', url, '--token', 't', '--repeat', '2', '--delay-ms', '0', '--warmup', '1',
+    const code = await main(['--base-url', url, '--token', 't', '--repeat', '2', '--delay-ms', '0', '--max-gemini-rpm', '0', '--warmup', '1',
       '--only', 'TC-003,TC-012,INT-008', '--out', out, '--label', 'fake-model']);
     assert.equal(code, 0);
     const files = await readdir(out);
@@ -206,4 +206,17 @@ test('診斷：統計結束原因、token、思考 token 估算，並列出非�
   const summary = aggregate({ runs, meta: { generated_at: '2026-12-05T00:00:00Z', base_url: 'x', label: 'l', repeat: 1, delay_ms: 0 } });
   assert.match(renderMarkdown(summary), /MAX_TOKENS=1/);
   assert.match(renderHtml(summary), /TC-007#2/);
+});
+
+test('paceDelayMs 依 Gemini 呼叫數補足等待時間，避免超過每分鐘上限', () => {
+  // 4 次呼叫、上限 12/分 → 每個請求至少隔 20 秒；請求已花 12 秒，還要再等 8 秒
+  assert.equal(paceDelayMs({ delayMs: 3500, maxGeminiRpm: 12, geminiCalls: 4, elapsedMs: 12000 }), 8000);
+  // 請求本身已經夠慢，就只等固定間隔
+  assert.equal(paceDelayMs({ delayMs: 3500, maxGeminiRpm: 12, geminiCalls: 2, elapsedMs: 20000 }), 3500);
+  // 沒有指標 (例如請求失敗) 時保守當作 4 次
+  assert.equal(paceDelayMs({ delayMs: 0, maxGeminiRpm: 12, geminiCalls: undefined, elapsedMs: 0 }), 20000);
+  // 0 = 不限速
+  assert.equal(paceDelayMs({ delayMs: 3500, maxGeminiRpm: 0, geminiCalls: 4, elapsedMs: 0 }), 3500);
+  assert.equal(parseArgs([]).maxGeminiRpm, 12);
+  assert.equal(parseArgs(['--max-gemini-rpm', '0']).maxGeminiRpm, 0);
 });
