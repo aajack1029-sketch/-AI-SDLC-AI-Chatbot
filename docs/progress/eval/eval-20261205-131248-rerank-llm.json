@@ -1,0 +1,851 @@
+{
+  "summary": {
+    "meta": {
+      "generated_at": "2026-12-05T13:12:48.785Z",
+      "base_url": "http://127.0.0.1:8080",
+      "label": "rerank-llm",
+      "repeat": 3,
+      "delay_ms": 3500,
+      "suites": [
+        "ground-truth",
+        "intent"
+      ],
+      "total_requests": 15,
+      "ok_requests": 15,
+      "failed_requests": 0,
+      "rate_limited_retries": 0,
+      "metrics_available": true
+    },
+    "overall": {
+      "label": "全部",
+      "n": 15,
+      "latency_ms": {
+        "n": 15,
+        "min": 3359,
+        "p50": 6632,
+        "p95": 8290,
+        "max": 8533,
+        "mean": 6201
+      },
+      "gemini_calls_mean": 4,
+      "gemini_calls_max": 4,
+      "server_ms_mean": 6182,
+      "stages_mean_ms": {
+        "classify": 1730,
+        "retrieval": 418,
+        "rerank": 1512,
+        "llm_answer": 2518,
+        "other": 4
+      }
+    },
+    "groups": {
+      "DAILY_STATUS": {
+        "label": "日報查詢",
+        "n": 15,
+        "latency_ms": {
+          "n": 15,
+          "min": 3359,
+          "p50": 6632,
+          "p95": 8290,
+          "max": 8533,
+          "mean": 6201
+        },
+        "gemini_calls_mean": 4,
+        "gemini_calls_max": 4,
+        "server_ms_mean": 6182,
+        "stages_mean_ms": {
+          "classify": 1730,
+          "retrieval": 418,
+          "rerank": 1512,
+          "llm_answer": 2518,
+          "other": 4
+        }
+      }
+    },
+    "diagnostics": {
+      "observed_runs": 15,
+      "finish_reasons": {
+        "STOP": 15
+      },
+      "non_stop": [],
+      "completion_tokens_mean": 189,
+      "completion_tokens_max": 406,
+      "thinking_tokens_mean_estimate": 0,
+      "thinking_tokens_max_estimate": 0
+    },
+    "ground_truth": {
+      "runs": 12,
+      "cases": 4,
+      "hit_any_rate": 100,
+      "hit_all_rate": 75,
+      "stable_case_rate": 75,
+      "failed_cases": [
+        {
+          "test_id": "TC-010",
+          "passed": 0,
+          "runs": 3
+        }
+      ]
+    },
+    "intent": {
+      "runs": 3,
+      "cases": 1,
+      "accuracy": 100,
+      "stable_case_rate": 100,
+      "wrong": []
+    },
+    "errors": []
+  },
+  "runs": [
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 8532.8685,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-20261007-01）的記錄，陳大明在前往客戶端進行實體環境建置時，遇到的問題是：**客戶現場網路無法連外，需完全使用離線模式運行**。\n\n來源識別碼：REP-20261007-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 8505,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 81,
+          "chars.first": 108,
+          "tokens.total": 1492,
+          "generations": 1,
+          "tokens.prompt": 1411,
+          "chars.all": 108,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 975,
+          "retrieval": 485,
+          "rerank": 2023,
+          "llm_answer": 5019
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 5420.4685999999965,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的紀錄，陳大明在 A 客戶端進行實體環境建置與系統展示時，遇到的問題是：**客戶現場網路無法連外，需完全使用離線模式運行**。\n\n來源：同仁日報 REP-20261007-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 5411,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 68,
+          "chars.first": 94,
+          "tokens.total": 1479,
+          "generations": 1,
+          "tokens.prompt": 1411,
+          "chars.all": 94,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 2036,
+          "retrieval": 425,
+          "rerank": 1414,
+          "llm_answer": 1532
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 6631.758999999998,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的記錄，陳大明前往 A 客戶端進行實體環境建置與系統展示時，遇到的問題為：**客戶現場網路無法連外，需完全使用離線模式運行**。\n\n來源：同仁日報 REP-20261007-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 6612,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 68,
+          "chars.first": 95,
+          "tokens.total": 1479,
+          "generations": 1,
+          "tokens.prompt": 1411,
+          "chars.all": 95,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 3507,
+          "retrieval": 433,
+          "rerank": 696,
+          "llm_answer": 1972
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 5232.661000000007,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的紀錄，林小華在 10/07 關閉了 3 台 idle 狀態的測試 VM，預計每月可節省 $300 USD。\n\n來源：\n- 同仁日報 REP-20261007-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 5207,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 66,
+          "chars.first": 88,
+          "tokens.total": 1514,
+          "generations": 1,
+          "tokens.prompt": 1448,
+          "chars.all": 88,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 2444,
+          "retrieval": 412,
+          "rerank": 1221,
+          "llm_answer": 1124
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 4562.792499999996,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 10/07 的同仁日報記載，林小華在當天關閉了 **3 台** idle 狀態的測試 VM，預計每月可節省 **$300 USD**。\n\n來源：\n* 同仁日報 REP-20261007-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 4551,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 70,
+          "chars.first": 98,
+          "tokens.total": 1518,
+          "generations": 1,
+          "tokens.prompt": 1448,
+          "chars.all": 98,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 1072,
+          "retrieval": 429,
+          "rerank": 1719,
+          "llm_answer": 1327
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 3914.3650999999954,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 10/07 的同仁日報記載，林小華在當天關閉了 **3 台** idle 狀態的測試 VM，預計每月可節省 **$300 USD**。\n\n來源：同仁日報 REP-20261007-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 3898,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 68,
+          "chars.first": 95,
+          "tokens.total": 1516,
+          "generations": 1,
+          "tokens.prompt": 1448,
+          "chars.all": 95,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 1133,
+          "retrieval": 421,
+          "rerank": 805,
+          "llm_answer": 1536
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-010",
+      "category": "主管盤點與評估 (RAG/綜合)",
+      "query": "請整理出 10/05 當天所有同仁的工作日報摘要。",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 7007.965099999987,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下是 2026 年 10 月 5 日所有同仁的工作日報摘要：\n\n1. **黃雅婷（資安工程師）**\n   - **專案**：DevSecOps 治理\n   - **完成任務**：掃描 X 專案 Dependency 漏洞（發現 2 個 Low 風險 CVE）、更新 Prompt Injection 測試案例庫共 20 組。\n   - **遭遇問題**：無\n   - **明日計畫**：設計 RBAC 角色對映邏輯。\n\n2. **陳大明（高級前端工程師）**\n   - **專案**：X專案 (內部管理系統)\n   - **完成任務**：完成 React 使用者對話介面 UI 繪製與 Markdown 渲染功能、修復 Bug #1024（前端對話視窗在中斷網路時未顯示提示訊息）。\n   - **遭遇問題**：無\n   - **明日計畫**：進行與 Java 後端 API 的端點對接測試。\n\n3. **張威廉（後端工程師）**\n   - **專案**：Y專案 (API Gateway)\n   - **完成任務**：撰寫 Java Spring Boot 基礎架構與 JWT Token 驗證邏輯、實作初步輸入過濾驗證功能。\n   - **遭遇問題**：無\n   - **明日計畫**：開發意圖分類（Intent Classifier）模組。\n\n---\n來源識別碼：\n- REP-20261005-04\n- REP-20261005-01\n- REP-20261005-03",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-04",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-03",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 6996,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 371,
+          "chars.first": 640,
+          "tokens.total": 1783,
+          "generations": 1,
+          "tokens.prompt": 1412,
+          "chars.all": 640,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 1594,
+          "retrieval": 435,
+          "rerank": 2116,
+          "llm_answer": 2847
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-010",
+      "category": "主管盤點與評估 (RAG/綜合)",
+      "query": "請整理出 10/05 當天所有同仁的工作日報摘要。",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 5481.817100000015,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下為您整理 2026-10-05 當天所有同仁的工作日報摘要：\n\n1. **黃雅婷（資安工程師）**\n   - **專案**：DevSecOps 治理\n   - **完成任務**：掃描 X 專案 Dependency 漏洞（發現 2 個 Low 風險 CVE）、更新 Prompt Injection 測試案例庫共 20 組。\n   - **明日計畫**：設計 RBAC 角色對映邏輯。\n   *(來源識別碼：REP-20261005-04)*\n\n2. **李哲宇（AI / Data 工程師）**\n   - **專案**：LLM & RAG 引擎\n   - **完成任務**：建立 RAG 自動化 Embedding 寫入指令腳本、測試單次批量寫入 100 筆資料之處理時間（<3 秒）。\n   - **明日計畫**：協助團隊將假工作日報灌入向量資料庫。\n   *(來源識別碼：REP-20261005-05)*\n\n3. **陳大明（高級前端工程師）**\n   - **專案**：X專案 (內部管理系統)\n   - **完成任務**：完成 React 使用者對話介面 UI 繪製與 Markdown 渲染功能、修復 Bug #1024（前端對話視窗在中斷網路時未顯示提示訊息）。\n   - **明日計畫**：進行與 Java 後端 API 的端點對接測試。\n   *(來源識別碼：REP-20261005-01)*",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-04",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-05",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 5461,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 366,
+          "chars.first": 609,
+          "tokens.total": 1786,
+          "generations": 1,
+          "tokens.prompt": 1420,
+          "chars.all": 609,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 2487,
+          "retrieval": 416,
+          "rerank": 1113,
+          "llm_answer": 1441
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-010",
+      "category": "主管盤點與評估 (RAG/綜合)",
+      "query": "請整理出 10/05 當天所有同仁的工作日報摘要。",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 7093.3076,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下為 10/05 當天所有同仁的工作日報摘要：\n\n1. **黃雅婷（資安工程師）**\n   - **專案**：DevSecOps 治理\n   - **完成任務**：掃描 X 專案 Dependency 漏洞（發現 2 個 Low 風險 CVE）、更新 Prompt Injection 測試案例庫共 20 組。\n   - **明日計畫**：設計 RBAC 角色對映邏輯。\n\n2. **陳大明（高級前端工程師）**\n   - **專案**：X專案 (內部管理系統)\n   - **完成任務**：完成 React 使用者對話介面 UI 繪製與 Markdown 渲染功能、修復 Bug #1024（前端對話視窗在中斷網路時未顯示提示訊息）。\n   - **明日計畫**：進行與 Java 後端 API 的端點對接測試。\n\n3. **張威廉（後端工程師）**\n   - **專案**：Y專案 (API Gateway)\n   - **完成任務**：撰寫 Java Spring Boot 基礎架構與 JWT Token 驗證邏輯、實作初步輸入過濾驗證功能。\n   - **明日計畫**：開發意圖分類（Intent Classifier）模組。\n\n---\n**資料來源：**\n- REP-20261005-04\n- REP-20261005-01\n- REP-20261005-03",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-04",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261005-03",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 7072,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 340,
+          "chars.first": 588,
+          "tokens.total": 1752,
+          "generations": 1,
+          "tokens.prompt": 1412,
+          "chars.all": 588,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 1948,
+          "retrieval": 431,
+          "rerank": 795,
+          "llm_answer": 3894
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-014",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 3358.939100000018,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的記錄，林小華在 10/16 遇到的技術 Blocker 與需要申請的權限如下：\n\n* **技術 Blocker**：GitHub API Rate Limit 接近上限。\n* **需要申請的權限**：Personal Access Token (PAT) 擴充。\n\n來源名稱與識別碼：\n* 同仁日報 REP-20261016-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261016-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 3340,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 93,
+          "chars.first": 172,
+          "tokens.total": 1527,
+          "generations": 1,
+          "tokens.prompt": 1434,
+          "chars.all": 172,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 610,
+          "retrieval": 384,
+          "rerank": 1269,
+          "llm_answer": 1072
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-014",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 7512.692699999985,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的記錄，林小華在 10/16 遇到的技術 Blocker 與需申請的權限如下：\n\n* **技術 Blocker**：GitHub API Rate Limit 接近上限。\n* **需要申請的權限**：Personal Access Token (PAT) 以擴充 API 額度。\n\n來源識別碼：REP-20261016-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261016-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 7495,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 89,
+          "chars.first": 168,
+          "tokens.total": 1523,
+          "generations": 1,
+          "tokens.prompt": 1434,
+          "chars.all": 168,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 2164,
+          "retrieval": 439,
+          "rerank": 1404,
+          "llm_answer": 3485
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-014",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 8185.358600000007,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的記錄，林小華在 10/16 遇到的技術 Blocker 與需申請的權限如下：\n\n* **技術 Blocker**：GitHub API Rate Limit 接近上限。\n* **需申請的權限**：Personal Access Token (PAT) 擴充（向資安組申請專用 PAT）。\n\n來源：\n* 同仁日報 REP-20261016-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261016-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 8165,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 98,
+          "chars.first": 178,
+          "tokens.total": 1532,
+          "generations": 1,
+          "tokens.prompt": 1434,
+          "chars.all": 178,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 2332,
+          "retrieval": 422,
+          "rerank": 2644,
+          "llm_answer": 2764
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-007",
+      "category": null,
+      "query": "請整理本週團隊的工作日報摘要。",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 7538.281600000017,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下為本週團隊的工作日報摘要：\n\n* **陳大明（高級前端工程師 / X專案）**：\n  * **2026-10-12**：整理 A 客戶展示問題清單，新增 Issue #1080（界面高解析度適配），並開始開發模組化對話歷史紀錄清單。\n\n* **張威廉（後端工程師 / Y專案）**：\n  * **2026-10-07**：代理陳大明回應前端關於對話 API 之調用疑問，並完成 RAG 向量資料庫檢索邏輯，可精確撈取工程師日報。\n\n* **李哲宇（AI / Data 工程師 / LLM & RAG 引擎）**：\n  * **2026-10-12**：實作多日報時間序列摘要演算法，並驗證主管查詢「本月專案進度是否停滯」的自動比對邏輯。\n\n---\n**資料來源：**\n* 同仁日報：REP-20261012-01\n* 同仁日報：REP-20261007-03\n* 同仁日報：REP-20261012-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 7523,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 294,
+          "chars.first": 404,
+          "tokens.total": 1704,
+          "generations": 1,
+          "tokens.prompt": 1410,
+          "chars.all": 404,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 1649,
+          "retrieval": 346,
+          "rerank": 1545,
+          "llm_answer": 3980
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-007",
+      "category": null,
+      "query": "請整理本週團隊的工作日報摘要。",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 7652.196200000006,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "以下是本週團隊的工作日報摘要：\n\n*   **陳大明（高級前端工程師 / X專案）**：\n    *   日期：2026-10-12\n    *   完成任務：整理 A 客戶展示問題清單，新增 Issue #1080 (界面高解析度適配)，開始開發模組化對話歷史紀錄清單。\n    *   明日計畫：重構對話組件邏輯。\n    *   來源：REP-20261012-01\n\n*   **張威廉（後端工程師 / Y專案）**：\n    *   日期：2026-10-07\n    *   完成任務：代理陳大明回應前端關於對話 API 之調用疑問，完成 RAG 向量資料庫檢索邏輯，可精確撈取工程師日報。\n    *   明日計畫：測試多條件組合查詢（依作者+日期查詢）。\n    *   來源：REP-20261007-03\n\n*   **李哲宇（AI / Data 工程師 / LLM & RAG 引擎）**：\n    *   日期：2026-10-12\n    *   完成任務：實作多日報時間序列摘要演算法，驗證主管查詢「本月專案進度是否停滯」的自動比對邏輯。\n    *   明日計畫：測試多 Agent 協同分工架構。\n    *   來源：REP-20261012-05\n\n資料來源：\n- REP-20261012-01\n- REP-20261007-03\n- REP-20261012-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 7631,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 406,
+          "chars.first": 602,
+          "tokens.total": 1816,
+          "generations": 1,
+          "tokens.prompt": 1410,
+          "chars.all": 602,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 1225,
+          "retrieval": 347,
+          "rerank": 2729,
+          "llm_answer": 3326
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-007",
+      "category": null,
+      "query": "請整理本週團隊的工作日報摘要。",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 4882.89029999997,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "本週團隊的工作日報摘要如下：\n\n* **陳大明（高級前端工程師，X專案 - 內部管理系統）**\n  * 日期：2026-10-12\n  * 完成任務：整理 A 客戶展示問題清單，新增 Issue #1080（界面高解析度適配），開始開發模組化對話歷史紀錄清單。\n  * 明日計畫：重構對話組件邏輯。\n  * 來源識別碼：REP-20261012-01\n\n* **張威廉（後端工程師，Y專案 - API Gateway）**\n  * 日期：2026-10-07\n  * 完成任務：代理陳大明回應前端關於對話 API 之調用疑問，完成 RAG 向量資料庫檢索邏輯，可精確撈取工程師日報。\n  * 明日計畫：測試多條件組合查詢（依作者+日期查詢）。\n  * 來源識別碼：REP-20261007-03\n\n* **李哲宇（AI / Data 工程師，LLM & RAG 引擎）**\n  * 日期：2026-10-12\n  * 完成任務：實作多日報時間序列摘要演算法，驗證主管查詢「本月專案進度是否停滯」的自動比對邏輯。\n  * 明日計畫：測試多 Agent 協同分工架構。\n  * 來源識別碼：REP-20261012-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261007-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-20261012-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "server_ms": 4858,
+        "gemini_calls": 4,
+        "counts": {
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 361,
+          "chars.first": 508,
+          "tokens.total": 1771,
+          "generations": 1,
+          "tokens.prompt": 1410,
+          "chars.all": 508,
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1
+        },
+        "stages_ms": {
+          "classify": 768,
+          "retrieval": 452,
+          "rerank": 1184,
+          "llm_answer": 2452
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    }
+  ]
+}

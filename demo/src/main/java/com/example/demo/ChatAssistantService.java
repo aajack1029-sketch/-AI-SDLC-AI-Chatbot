@@ -513,6 +513,10 @@ public class ChatAssistantService {
         if (usableCandidates.size() <= 3) {
             return usableCandidates;
         }
+        if (BroadCoverageRules.isBroadQuery(userQuery)) {
+            // 「所有同仁」類問題需要很多份日報，全部保留，也不必花一次 Gemini 重排序
+            return usableCandidates;
+        }
         if (rerankByScore) {
             return usableCandidates.subList(0, 3);
         }
@@ -592,7 +596,7 @@ public class ChatAssistantService {
         }
         return SearchRequest.builder()
                 .query(query)
-                .topK(8)
+                .topK(BroadCoverageRules.isBroadQuery(query) ? BroadCoverageRules.BROAD_TOP_K : 8)
                 .similarityThreshold(0.55)
                 .filterExpression(accessFilter.build())
                 .build();
