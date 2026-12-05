@@ -585,6 +585,53 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void broadQuestionKeepsEveryCandidateAndSkipsTheReranker() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        List<Document> candidates = java.util.stream.IntStream.range(0, 6)
+                .mapToObj(index -> new Document("report-" + index, "候選日報 " + index,
+                        Map.of("report_id", "REP-2026100" + index + "-01")))
+                .toList();
+        org.mockito.ArgumentCaptor<SearchRequest> searchRequest = forClass(SearchRequest.class);
+        when(dailyReports.similaritySearch(searchRequest.capture()))
+                .thenAnswer(invocation -> {
+                    SearchRequest request = invocation.getArgument(0);
+                    return request.getFilterExpression().toString().contains("DEVELOPER")
+                            ? candidates
+                            : List.of();
+                });
+        ChatClient rerankerChatClient = mock(ChatClient.class);
+        ChatClient answerChatClient = mock(ChatClient.class);
+        ChatClient.ChatClientRequestSpec answerPrompt =
+                mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+        ChatClient.CallResponseSpec answerResponse = mock(ChatClient.CallResponseSpec.class);
+        when(answerChatClient.prompt()).thenReturn(answerPrompt);
+        when(answerPrompt.call()).thenReturn(answerResponse);
+        when(answerResponse.chatResponse()).thenReturn(textResponse(
+                "來源：REP-20261000-01、REP-20261001-01、REP-20261002-01、REP-20261003-01、REP-20261004-01"));
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder(rerankerChatClient);
+        when(chatClientBuilder.build()).thenReturn(answerChatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        when(intentClassifier.classify(any())).thenReturn(List.of(IntentCategory.DAILY_STATUS));
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(),
+                intentClassifier, new InputSanitizer(),
+                knowledgeDocs, dailyReports, githubEvents, mock(SdLcActionTools.class));
+
+        ChatAssistantService.ChatResult result = service.respond("請整理 10/05 當天所有同仁的日報摘要", "DEVELOPER");
+
+        assertThat(result.references()).hasSize(5);
+        assertThat(searchRequest.getAllValues()).allSatisfy(request -> assertThat(request.getTopK()).isEqualTo(12));
+        // 問題有明確的單一日期：用日期篩選，不再套相似度門檻
+        assertThat(searchRequest.getAllValues()).allSatisfy(request -> {
+            assertThat(request.getSimilarityThreshold()).isZero();
+            assertThat(request.getFilterExpression().toString()).contains("date").contains("-10-05");
+        });
+        verifyNoInteractions(rerankerChatClient);
+    }
+
+    @Test
     void omitsRetrievedSourcesWhenManagerQuestionHasNoSupportingRecords() {
         VectorStore knowledgeDocs = mock(VectorStore.class);
         VectorStore dailyReports = mock(VectorStore.class);
