@@ -146,6 +146,19 @@ class StagnationServiceTests {
     }
 
     @Test
+    void anExplicitPeriodOverridesTheDefaultTwentyOneDayWindow() {
+        StagnationService.Report report = service.detect("MANAGER", null, null,
+                LocalDate.parse("2026-11-12"), LocalDate.parse("2026-11-09"));
+
+        assertThat(report.asOf()).isEqualTo(LocalDate.parse("2026-11-12"));
+        assertThat(report.from()).isEqualTo(LocalDate.parse("2026-11-09"));
+        assertThat(report.windowDays()).isEqualTo(4);
+        // 只給基準日時仍然往前推 21 天
+        assertThat(service.detect("MANAGER", null, null, LocalDate.parse("2026-11-12"), null).windowDays())
+                .isEqualTo(StagnationService.WINDOW_DAYS);
+    }
+
+    @Test
     void managerSeesEveryoneWithBlockedItemsFirst() {
         StagnationService.Report report = service.detect("MANAGER", null, null, null);
 

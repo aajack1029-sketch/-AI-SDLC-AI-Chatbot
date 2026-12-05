@@ -1,6 +1,7 @@
 package com.example.demo.analytics;
 
 import com.example.demo.ChatStatus;
+import com.example.demo.QueryDates;
 import com.example.demo.analytics.StagnationService.Item;
 import com.example.demo.analytics.StagnationService.Reason;
 import com.example.demo.report.AuthorResolver;
@@ -11,6 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
@@ -40,14 +42,27 @@ public class AnalyticsChatHandler {
     }
 
     Reply handle(String userQuery, String role, String requesterAuthor) {
+        return handle(userQuery, role, requesterAuthor, LocalDate.now());
+    }
+
+    Reply handle(String userQuery, String role, String requesterAuthor, LocalDate today) {
         String requested = detectAuthor(userQuery, repository.findAuthors()).orElse(null);
+        // 問題裡寫了日期 (單日或區間) 就以那段期間為準，不寫才用最新一份日報往前推
+        List<LocalDate> dates = QueryDates.dates(userQuery, today);
         StagnationService.Report report;
         try {
-            report = stagnationService.detect(role, requesterAuthor, requested, null);
+            report = dates.isEmpty()
+                    ? stagnationService.detect(role, requesterAuthor, requested, null)
+                    : stagnationService.detect(role, requesterAuthor, requested, dates.get(dates.size() - 1),
+                            dates.size() > 1 ? dates.get(0) : null);
         } catch (AccessDeniedException exception) {
             return new Reply("在您的權限範圍內無法提供這份分析：" + exception.getMessage(), ChatStatus.RBAC_DENIED);
         }
-        return new Reply(format(report), ChatStatus.SUCCESS);
+        String answer = format(report);
+        if (!dates.isEmpty() && report.asOf() != null) {
+            answer = "已依您問題中的日期，以 %s 為分析基準日。\n".formatted(report.asOf()) + answer;
+        }
+        return new Reply(answer, ChatStatus.SUCCESS);
     }
 
     public static Optional<String> detectAuthor(String userQuery, List<String> authors) {
@@ -66,7 +81,7 @@ public class AnalyticsChatHandler {
         String criteria = ("判斷條件：近 %d 天內，同一任務（未完成）符合下列任 %d 項即視為停滯："
                 + "①進度增加不到 %d 個百分點（至少回報 2 次）；②最新一次回報標記卡關；"
                 + "③回報 ≥ %d 次且跨度 ≥ %d 天。另外，最近連續兩次回報都卡關也一律列入。")
-                .formatted(StagnationService.WINDOW_DAYS, needed, StagnationService.MIN_PROGRESS_GAIN,
+                .formatted(report.windowDays(), needed, StagnationService.MIN_PROGRESS_GAIN,
                         StagnationService.MIN_APPEARANCES, StagnationService.MIN_SPAN_DAYS);
         if (report.items().isEmpty()) {
             return "【停滯任務偵測】%s ～ %s（檢查 %d 位同仁）\n沒有發現停滯的任務。\n%s".formatted(
