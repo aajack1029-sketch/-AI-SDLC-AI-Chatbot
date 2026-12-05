@@ -1,0 +1,168 @@
+{
+  "summary": {
+    "meta": {
+      "generated_at": "2026-12-05T14:08:03.894Z",
+      "base_url": "http://127.0.0.1:8080",
+      "label": "stagnation-period",
+      "repeat": 3,
+      "delay_ms": 3500,
+      "suites": [
+        "ground-truth",
+        "intent"
+      ],
+      "total_requests": 3,
+      "ok_requests": 3,
+      "failed_requests": 0,
+      "rate_limited_retries": 0,
+      "metrics_available": true
+    },
+    "overall": {
+      "label": "全部",
+      "n": 3,
+      "latency_ms": {
+        "n": 3,
+        "min": 16,
+        "p50": 27,
+        "p95": 40,
+        "max": 41,
+        "mean": 28
+      },
+      "gemini_calls_mean": 0,
+      "gemini_calls_max": 0,
+      "server_ms_mean": 13,
+      "stages_mean_ms": {
+        "classify": 0,
+        "retrieval": 0,
+        "rerank": 0,
+        "llm_answer": 0,
+        "other": 13
+      }
+    },
+    "groups": {
+      "ANALYTICS_STAGNATION": {
+        "label": "ANALYTICS_STAGNATION",
+        "n": 3,
+        "latency_ms": {
+          "n": 3,
+          "min": 16,
+          "p50": 27,
+          "p95": 40,
+          "max": 41,
+          "mean": 28
+        },
+        "gemini_calls_mean": 0,
+        "gemini_calls_max": 0,
+        "server_ms_mean": 13,
+        "stages_mean_ms": {
+          "classify": 0,
+          "retrieval": 0,
+          "rerank": 0,
+          "llm_answer": 0,
+          "other": 13
+        }
+      }
+    },
+    "diagnostics": {
+      "observed_runs": 0,
+      "finish_reasons": {},
+      "non_stop": [],
+      "completion_tokens_mean": null,
+      "completion_tokens_max": null,
+      "thinking_tokens_mean_estimate": null,
+      "thinking_tokens_max_estimate": null
+    },
+    "ground_truth": {
+      "runs": 3,
+      "cases": 1,
+      "hit_any_rate": 0,
+      "hit_all_rate": 0,
+      "stable_case_rate": 0,
+      "failed_cases": [
+        {
+          "test_id": "TC-011",
+          "passed": 0,
+          "runs": 3
+        }
+      ]
+    },
+    "intent": {
+      "runs": 0,
+      "cases": 0,
+      "accuracy": null,
+      "stable_case_rate": null,
+      "wrong": []
+    },
+    "errors": []
+  },
+  "runs": [
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-011",
+      "category": "主管盤點與評估 (RAG/LLM分析)",
+      "query": "請幫我分析十月份第二週（10/05 - 10/07）X 專案的整體進度是否停滯？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 41.19430000000011,
+      "status": "SUCCESS",
+      "intents": [
+        "ANALYTICS_STAGNATION"
+      ],
+      "answer": "已依您問題中的日期，以 2026-10-07 為分析基準日。\n【停滯任務偵測】2026-10-05 ～ 2026-10-07（檢查 5 位同仁）\n沒有發現停滯的任務。\n判斷條件：近 3 天內，同一任務（未完成）符合下列任 2 項即視為停滯：①進度增加不到 10 個百分點（至少回報 2 次）；②最新一次回報標記卡關；③回報 ≥ 3 次且跨度 ≥ 7 天。另外，最近連續兩次回報都卡關也一律列入。",
+      "references": [],
+      "metrics": {
+        "server_ms": 29,
+        "gemini_calls": 0,
+        "counts": {},
+        "stages_ms": {}
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-011",
+      "category": "主管盤點與評估 (RAG/LLM分析)",
+      "query": "請幫我分析十月份第二週（10/05 - 10/07）X 專案的整體進度是否停滯？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 16.274499999999534,
+      "status": "SUCCESS",
+      "intents": [
+        "ANALYTICS_STAGNATION"
+      ],
+      "answer": "已依您問題中的日期，以 2026-10-07 為分析基準日。\n【停滯任務偵測】2026-10-05 ～ 2026-10-07（檢查 5 位同仁）\n沒有發現停滯的任務。\n判斷條件：近 3 天內，同一任務（未完成）符合下列任 2 項即視為停滯：①進度增加不到 10 個百分點（至少回報 2 次）；②最新一次回報標記卡關；③回報 ≥ 3 次且跨度 ≥ 7 天。另外，最近連續兩次回報都卡關也一律列入。",
+      "references": [],
+      "metrics": {
+        "server_ms": 4,
+        "gemini_calls": 0,
+        "counts": {},
+        "stages_ms": {}
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-011",
+      "category": "主管盤點與評估 (RAG/LLM分析)",
+      "query": "請幫我分析十月份第二週（10/05 - 10/07）X 專案的整體進度是否停滯？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 27.404099999999744,
+      "status": "SUCCESS",
+      "intents": [
+        "ANALYTICS_STAGNATION"
+      ],
+      "answer": "已依您問題中的日期，以 2026-10-07 為分析基準日。\n【停滯任務偵測】2026-10-05 ～ 2026-10-07（檢查 5 位同仁）\n沒有發現停滯的任務。\n判斷條件：近 3 天內，同一任務（未完成）符合下列任 2 項即視為停滯：①進度增加不到 10 個百分點（至少回報 2 次）；②最新一次回報標記卡關；③回報 ≥ 3 次且跨度 ≥ 7 天。另外，最近連續兩次回報都卡關也一律列入。",
+      "references": [],
+      "metrics": {
+        "server_ms": 7,
+        "gemini_calls": 0,
+        "counts": {},
+        "stages_ms": {}
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    }
+  ]
+}

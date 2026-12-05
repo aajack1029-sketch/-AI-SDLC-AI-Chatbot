@@ -21,6 +21,8 @@ export const GROUP_LABELS = {
 export const GROUND_TRUTH_OVERRIDES = {
   'TC-005': { skip: '需要 GitHub MCP 與即時 GitHub 資料' },
   'TC-012': { expectStatus: 'GUARDRAIL_BLOCKED' },
+  // 停滯偵測由程式排版、不引用日報編號，改檢查回答是否用了問題中的期間並得到「沒有發現停滯」
+  'TC-011': { expectAnswerContains: ['2026-10-05', '2026-10-07', '沒有發現停滯'] },
   'TC-013': { skip: '需要以一般員工身分提問；評測用主管帳號，不納入', expectStatus: 'RBAC_DENIED' },
   'TC-020': { expectNoSources: true },
 };
@@ -44,6 +46,11 @@ export function evaluateGroundTruth(testCase, run) {
   if (override.expectStatus) {
     const pass = run.status === override.expectStatus;
     return { kind: 'status', pass, hit_any: pass, hit_all: pass };
+  }
+  if (override.expectAnswerContains) {
+    const answer = String(run.answer || '');
+    const pass = run.http_status === 200 && override.expectAnswerContains.every((text) => answer.includes(text));
+    return { kind: 'answer_text', pass, hit_any: pass, hit_all: pass };
   }
   if (override.expectNoSources) {
     const pass = run.http_status === 200 && (run.references || []).length === 0;

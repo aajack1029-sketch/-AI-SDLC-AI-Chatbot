@@ -71,6 +71,15 @@ public class StagnationService {
      * @param requestedAuthor 想查的作者；員工只能查自己，主管留空代表全部同仁
      */
     public Report detect(String requesterRole, String requesterAuthor, String requestedAuthor, LocalDate asOf) {
+        return detect(requesterRole, requesterAuthor, requestedAuthor, asOf, null);
+    }
+
+    /**
+     * @param asOf 分析的基準日 (期間的最後一天)；null 代表所選作者最新一份日報的日期
+     * @param from 使用者指定的期間起日；null 代表基準日往前 {@value #WINDOW_DAYS} 天
+     */
+    public Report detect(String requesterRole, String requesterAuthor, String requestedAuthor,
+                         LocalDate asOf, LocalDate from) {
         List<String> roles = HandoverService.accessibleRoles(requesterRole);
         List<String> authors = selectAuthors(requesterRole, requesterAuthor, requestedAuthor);
 
@@ -86,7 +95,8 @@ public class StagnationService {
         if (end == null) {
             return new Report(null, null, WINDOW_DAYS, authors.size(), List.of(), minConditions);
         }
-        LocalDate start = end.minusDays(WINDOW_DAYS - 1L);
+        LocalDate start = from != null && !from.isAfter(end) ? from : end.minusDays(WINDOW_DAYS - 1L);
+        int windowDays = (int) ChronoUnit.DAYS.between(start, end) + 1;
 
         List<Item> items = new ArrayList<>();
         for (String author : authors) {
@@ -96,7 +106,7 @@ public class StagnationService {
                 .comparing((Item item) -> !item.reasons().contains(Reason.BLOCKED))
                 .thenComparing(Comparator.comparingInt(Item::stagnantDays).reversed())
                 .thenComparing(Item::author));
-        return new Report(end, start, WINDOW_DAYS, authors.size(), List.copyOf(items), minConditions);
+        return new Report(end, start, windowDays, authors.size(), List.copyOf(items), minConditions);
     }
 
     private List<String> selectAuthors(String role, String requesterAuthor, String requestedAuthor) {

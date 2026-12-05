@@ -43,6 +43,12 @@ test('標準答案：全部命中、部分命中、安全攔截與防幻覺題',
   assert.equal(evaluateGroundTruth({ test_id: 'TC-012' }, run([])).pass, false);
   assert.equal(evaluateGroundTruth({ test_id: 'TC-020', expected_source: ['無'] }, run([])).pass, true);
   assert.equal(evaluateGroundTruth({ test_id: 'TC-020', expected_source: ['無'] }, run(['REP-1'])).pass, false);
+  // TC-011：停滯偵測不引用日報編號，改看回答有沒有用到問題中的期間
+  const stagnation = (answer) => ({ http_status: 200, status: 'SUCCESS', references: [], answer });
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-011', expected_source: ['REP-20261005-01'] },
+    stagnation('以 2026-10-07 為基準日\n2026-10-05 ～ 2026-10-07\n沒有發現停滯的任務。')).pass, true);
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-011', expected_source: ['REP-20261005-01'] },
+    stagnation('2026-11-08 ～ 2026-11-28 共 2 項需要關注')).pass, false);
 });
 
 test('意圖比對不分順序，數量不同算錯', () => {

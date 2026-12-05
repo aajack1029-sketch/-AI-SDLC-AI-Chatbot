@@ -30,4 +30,15 @@ class QueryDatesTests {
         assertThat(QueryDates.singleDate("13/45 的日報", TODAY)).isEmpty();
         assertThat(QueryDates.singleDate(null, TODAY)).isEmpty();
     }
+
+    @Test
+    void aRangeGivesBothEndsInOrderEvenWithoutSpaces() {
+        assertThat(QueryDates.dates("分析第二週（10/05 - 10/07）的進度", TODAY))
+                .containsExactly(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 7));
+        assertThat(QueryDates.dates("10/07~10/05 的進度", TODAY))
+                .containsExactly(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 7));
+        assertThat(QueryDates.dates("10/05-10/07", TODAY))
+                .containsExactly(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 7));
+        assertThat(QueryDates.dates("沒有日期", TODAY)).isEmpty();
+    }
 }

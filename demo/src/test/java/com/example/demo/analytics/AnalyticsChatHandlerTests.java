@@ -46,6 +46,35 @@ class AnalyticsChatHandlerTests {
     }
 
     @Test
+    void aPeriodInTheQuestionIsPassedToTheAnalysisInsteadOfTheLatestReportDate() {
+        when(repository.findAuthors()).thenReturn(List.of("陳大明", "林小華"));
+        when(service.detect("MANAGER", null, null, LocalDate.parse("2026-10-07"), LocalDate.parse("2026-10-05")))
+                .thenReturn(new StagnationService.Report(
+                        LocalDate.parse("2026-10-07"), LocalDate.parse("2026-10-05"), 3, 2, List.of()));
+
+        AnalyticsChatHandler.Reply reply = handler.handle(
+                "請幫我分析十月份第二週（10/05 - 10/07）X 專案的整體進度是否停滯？", "MANAGER", null,
+                LocalDate.parse("2026-12-05"));
+
+        assertThat(reply.status()).isEqualTo(ChatStatus.SUCCESS);
+        assertThat(reply.answer()).startsWith("已依您問題中的日期，以 2026-10-07 為分析基準日。")
+                .contains("2026-10-05 ～ 2026-10-07", "沒有發現停滯的任務", "判斷條件：近 3 天");
+    }
+
+    @Test
+    void aSingleDateInTheQuestionBecomesTheAsOfDate() {
+        when(repository.findAuthors()).thenReturn(List.of("陳大明"));
+        when(service.detect("MANAGER", null, null, LocalDate.parse("2026-10-07"), null))
+                .thenReturn(new StagnationService.Report(
+                        LocalDate.parse("2026-10-07"), LocalDate.parse("2026-09-17"), 21, 1, List.of()));
+
+        AnalyticsChatHandler.Reply reply = handler.handle(
+                "10/07 時有哪些任務停滯了", "MANAGER", null, LocalDate.parse("2026-12-05"));
+
+        assertThat(reply.answer()).startsWith("已依您問題中的日期，以 2026-10-07 為分析基準日。");
+    }
+
+    @Test
     void formatShowsTheConfiguredConditionCountAndCurrentlyBlockedWording() {
         StagnationService.Item item = new StagnationService.Item("林小華", "設計報表匯出功能", 3,
                 LocalDate.parse("2026-11-09"), LocalDate.parse("2026-11-20"), 20, 70, true, "等待設計稿",
