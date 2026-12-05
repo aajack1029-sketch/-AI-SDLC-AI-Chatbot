@@ -63,6 +63,7 @@ public class ChatAssistantService {
 
     private final ChatClient chatClient;
     private final ChatClient rerankerChatClient;
+    private boolean rerankByScore;
     private final SdLcActionTools sdLcActionTools;
     private final ChatMemory chatMemory;
     private final IntentClassifier intentClassifier;
@@ -492,6 +493,15 @@ public class ChatAssistantService {
         return RequestMetrics.time("retrieval", () -> store.similaritySearch(request));
     }
 
+    /**
+     * 重排序方式：llm (預設，多一次 Gemini 呼叫) 或 score (沿用向量相似度的順序，不呼叫 Gemini)。
+     * 免費額度很緊 (每天 500 次、每分鐘 15 次)，score 可讓每題 RAG 少一次呼叫；是否值得要用評測腳本實測。
+     */
+    @org.springframework.beans.factory.annotation.Value("${app.rerank.mode:llm}")
+    public void setRerankMode(String rerankMode) {
+        this.rerankByScore = "score".equalsIgnoreCase(rerankMode == null ? "" : rerankMode.trim());
+    }
+
     private List<Document> rerankDocuments(String userQuery, List<Document> candidates) {
         if (candidates == null) {
             return List.of();
@@ -502,6 +512,9 @@ public class ChatAssistantService {
                 .toList();
         if (usableCandidates.size() <= 3) {
             return usableCandidates;
+        }
+        if (rerankByScore) {
+            return usableCandidates.subList(0, 3);
         }
 
         StringBuilder candidateList = new StringBuilder();

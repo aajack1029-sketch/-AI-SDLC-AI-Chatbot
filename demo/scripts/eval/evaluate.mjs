@@ -24,6 +24,7 @@ export function parseArgs(argv, env = process.env) {
     apiKey: env.FIREBASE_API_KEY || '',
     repeat: 3,
     delayMs: 3500,
+    maxGeminiRpm: 12,
     warmup: 1,
     label: 'not specified',
     suites: ['ground-truth', 'intent'],
@@ -47,6 +48,7 @@ export function parseArgs(argv, env = process.env) {
       case '--api-key': args.apiKey = valueOf(i++, a); break;
       case '--repeat': args.repeat = Number(valueOf(i++, a)); break;
       case '--delay-ms': args.delayMs = Number(valueOf(i++, a)); break;
+      case '--max-gemini-rpm': args.maxGeminiRpm = Number(valueOf(i++, a)); break;
       case '--warmup': args.warmup = Number(valueOf(i++, a)); break;
       case '--label': args.label = valueOf(i++, a); break;
       case '--suites': args.suites = valueOf(i++, a).split(',').map((s) => s.trim()).filter(Boolean); break;
@@ -60,6 +62,7 @@ export function parseArgs(argv, env = process.env) {
   }
   if (!Number.isInteger(args.repeat) || args.repeat < 1) throw new Error('--repeat 必須是 1 以上的整數');
   if (!Number.isFinite(args.delayMs) || args.delayMs < 0) throw new Error('--delay-ms 必須是 0 以上的數字');
+  if (!Number.isFinite(args.maxGeminiRpm) || args.maxGeminiRpm < 0) throw new Error('--max-gemini-rpm 必須是 0 以上的數字');
   for (const suite of args.suites) {
     if (!['ground-truth', 'intent'].includes(suite)) throw new Error(`未知的測試集：${suite}`);
   }
@@ -77,6 +80,7 @@ export const HELP = `評測腳本：量測回應時間 P50/P95、Gemini 呼叫�
   --base-url <url>     後端位址 (預設 http://127.0.0.1:8080；Node 解析 localhost 可能先走 IPv6 而連不上)
   --repeat <n>         每題重複次數 (預設 3)
   --delay-ms <ms>      請求間隔 (預設 3500，約每分鐘 17 次，避開每人每分鐘 20 次的限制)
+  --max-gemini-rpm <n> 每分鐘最多呼叫 Gemini 幾次 (預設 12；免費額度上限是 15，超過會被限流並讓延遲暴增。0 = 不限速)
   --warmup <n>         正式開始前先送幾個不計入的暖機請求 (預設 1)
   --suites <list>      ground-truth,intent (預設兩者都跑)
   --only <ids>         只跑指定題號，例如 TC-001,INT-004
@@ -185,6 +189,14 @@ export async function ask({ args, auth, fetchImpl = fetch, message, sleepImpl = 
   }
 }
 
+/** 依剛完成請求的 Gemini 呼叫數，算出還要再等多久才不會超過每分鐘上限。 */
+export function paceDelayMs({ delayMs, maxGeminiRpm, geminiCalls, elapsedMs }) {
+  if (!maxGeminiRpm) return delayMs;
+  const calls = Number.isFinite(geminiCalls) && geminiCalls > 0 ? geminiCalls : 4;
+  const needed = (calls * 60000) / maxGeminiRpm - (elapsedMs || 0);
+  return Math.max(delayMs, Math.ceil(needed));
+}
+
 export async function runAll({ args, auth, cases, fetchImpl = fetch, sleepImpl = sleep, log = console.log }) {
   for (let i = 0; i < args.warmup; i++) {
     await ask({ args, auth, fetchImpl, message: '你好', sleepImpl });
@@ -203,7 +215,9 @@ export async function runAll({ args, auth, cases, fetchImpl = fetch, sleepImpl =
         + `${result.client_ms == null ? '' : (result.client_ms / 1000).toFixed(2) + 's'} `
         + `${result.metrics ? `gemini×${result.metrics.gemini_calls}` : ''}`
         + `${result.error ? ` ← ${String(result.error).slice(0, 160)}` : ''}`);
-      if (done < total && args.delayMs) await sleepImpl(args.delayMs);
+      const wait = paceDelayMs({ delayMs: args.delayMs, maxGeminiRpm: args.maxGeminiRpm,
+        geminiCalls: result.metrics?.gemini_calls, elapsedMs: result.client_ms });
+      if (done < total && wait) await sleepImpl(wait);
     }
   }
   return runs;
