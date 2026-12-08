@@ -127,7 +127,10 @@ $env:GITHUB_TOKEN="你的真實PAT"
 $env:GITHUB_REPO="aajack1029-sketch/-AI-SDLC-AI-Chatbot"
 .\mvnw.cmd spring-boot:run
 ```
-
+在測試的時候可以用下面這個來啟動後端。
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+```
 後端預設監聽 `http://localhost:8080`。初次啟動會依設定匯入知識文件與日報；啟動時需能連線至 Gemini API 與 Qdrant。
 
 GitHub MCP 整合為選用功能。若要啟用，請另外設定 `GITHUB_PERSONAL_ACCESS_TOKEN`、`GITHUB_REPOSITORY_OWNER`、`GITHUB_REPOSITORY_NAME`；自動同步則需設定 `GITHUB_SYNC_ENABLED=true`。請勿將 API key 或 token 寫入程式碼或提交至 Git。
