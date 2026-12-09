@@ -10,6 +10,8 @@ import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.mockito.ArgumentCaptor;
 import com.example.demo.alerts.AlertChatHandler;
 import com.example.demo.analytics.AnalyticsChatHandler;
@@ -18,14 +20,20 @@ import com.example.demo.itsupport.ItTicketHandler;
 import com.example.demo.onboarding.OnboardingFlowHandler;
 import com.example.demo.onboarding.OnboardingKnowledgeService;
 import com.example.demo.report.AuthorResolver;
+import com.example.demo.report.DailyReportSqlRepository;
 import com.example.demo.report.HandoverChatHandler;
+import com.example.demo.report.StructuredReport;
+import com.example.demo.report.StructuredTask;
+import com.example.demo.report.TaskPriority;
 import com.example.demo.security.InputSanitizer;
 import com.example.demo.tools.SdLcActionTools;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.time.LocalDate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentCaptor.forClass;
@@ -214,6 +222,26 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void doesNotUseEnvironmentDocumentsThatDoNotMatchAnExplicitProjectId() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        when(knowledgeDocs.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(new Document(
+                "doc-id", "X 專案測試機 IP 為 192.168.1.105。",
+                Map.of("document_id", "DOC-ENV-TEST-SERVER-001", "title", "X 專案測試機環境配置"))));
+        ChatAssistantService service = createService(
+                IntentCategory.ENVIRONMENT_DOC, knowledgeDocs, dailyReports, githubEvents);
+
+        ChatAssistantService.ChatResult result =
+                service.respond("PRJ-99 測試機的 IP 地址與部署 SOP 是什麼？", "DEVELOPER");
+
+        assertThat(result.answer()).contains("權威知識文件中未找到");
+        assertThat(result.references()).isEmpty();
+        verify(knowledgeDocs).similaritySearch(any(SearchRequest.class));
+        verifyNoInteractions(dailyReports, githubEvents);
+    }
+
+    @Test
     void searchesOnlyDailyReportsForStatusQuestions() {
         VectorStore knowledgeDocs = mock(VectorStore.class);
         VectorStore dailyReports = mock(VectorStore.class);
@@ -226,6 +254,85 @@ class ChatAssistantServiceTests {
         assertThat(result.intent()).isEqualTo(IntentCategory.DAILY_STATUS);
         verify(dailyReports).similaritySearch(any(SearchRequest.class));
         verifyNoInteractions(knowledgeDocs);
+    }
+
+    @Test
+    void routesTeamDailyReportSummaryToDailyStatusWithoutTheClassifier() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(),
+                intentClassifier, new InputSanitizer(),
+                knowledgeDocs, dailyReports, githubEvents, mock(SdLcActionTools.class));
+
+        ChatAssistantService.ChatResult result =
+                service.respond("請整理本週團隊的工作日報摘要。", "MANAGER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.DAILY_STATUS);
+        verify(dailyReports).similaritySearch(any(SearchRequest.class));
+        verifyNoInteractions(intentClassifier, knowledgeDocs, githubEvents, chatClient);
+    }
+
+    @Test
+    void managerTeamProgressUsesLatestSqlReportForEachAuthor() {
+        org.springframework.jdbc.datasource.embedded.EmbeddedDatabase database =
+                new org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder()
+                        .setType(org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType.H2)
+                        .addScript("classpath:schema.sql")
+                        .build();
+        try {
+            DailyReportSqlRepository reports = new DailyReportSqlRepository(database);
+            reports.save(teamReport("REP-OLD", "陳大明", "2026-12-01",
+                    new StructuredTask("舊任務", 20, TaskPriority.MEDIUM, false, null)));
+            reports.save(teamReport("REP-CHEN", "陳大明", "2026-12-08",
+                    new StructuredTask("完成登入驗證", 100, TaskPriority.HIGH, false, null),
+                    new StructuredTask("整合 API", 50, TaskPriority.MEDIUM, false, null)));
+            reports.save(teamReport("REP-LIN", "林小華", "2026-12-09",
+                    new StructuredTask("設計資料模型", 60, TaskPriority.MEDIUM, false, null)));
+            reports.save(teamReport("REP-ZHANG", "張威廉", "2026-12-09",
+                    new StructuredTask("完成 JWT 測試", 100, TaskPriority.HIGH, false, null)));
+            reports.save(teamReport("REP-LI", "李哲宇", "2026-12-09",
+                    new StructuredTask("整理資料管線", 40, TaskPriority.LOW, false, null)));
+            reports.save(teamReport("REP-HUANG", "黃雅婷", "2026-12-09",
+                    new StructuredTask("撰寫 API 測試", 30, TaskPriority.MEDIUM, false, null)));
+
+            VectorStore knowledgeDocs = mock(VectorStore.class);
+            VectorStore dailyReports = mock(VectorStore.class);
+            VectorStore githubEvents = mock(VectorStore.class);
+            ChatClient chatClient = mock(ChatClient.class);
+            ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+            when(chatClientBuilder.build()).thenReturn(chatClient);
+            IntentClassifier intentClassifier = mock(IntentClassifier.class);
+            ChatAssistantService service = new ChatAssistantService(
+                    chatClientBuilder, MessageWindowChatMemory.builder().build(),
+                    intentClassifier, new InputSanitizer(),
+                    knowledgeDocs, dailyReports, githubEvents, mock(SdLcActionTools.class));
+            service.setDailyReportRepository(reports);
+
+            ChatAssistantService.ChatResult result =
+                    service.respond("各位同仁的工作進度", "MANAGER");
+
+            assertThat(result.intents()).containsExactly(IntentCategory.DAILY_STATUS);
+            assertThat(result.status()).isEqualTo(ChatStatus.SUCCESS);
+            assertThat(result.answer())
+                    .contains("林小華", "陳大明", "張威廉", "李哲宇", "黃雅婷")
+                    .contains("完成 1/2 項，50.0%；平均進度 75.0%")
+                    .contains("整合 API：50%")
+                    .doesNotContain("舊任務");
+            assertThat(result.references()).hasSize(5);
+
+            ChatAssistantService.ChatResult adminResult =
+                    service.respond("各位同仁的工作進度", "ADMIN");
+            assertThat(adminResult.answer()).contains("林小華", "陳大明", "張威廉", "李哲宇", "黃雅婷");
+            verifyNoInteractions(intentClassifier, knowledgeDocs, dailyReports, githubEvents, chatClient);
+        } finally {
+            database.shutdown();
+        }
     }
 
     @Test
@@ -408,6 +515,24 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void unknownQuotedColleagueDoesNotReturnUnrelatedDailyReportSources() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+        DailyReportSqlRepository reports = mock(DailyReportSqlRepository.class);
+        when(reports.findAuthors()).thenReturn(List.of("陳大明", "林小華"));
+        service.setDailyReportRepository(reports);
+
+        ChatAssistantService.ChatResult result = service.respond(
+                "請查詢工程師「林志玲」在 2026/10/22 的日報。", "DEVELOPER");
+
+        assertThat(result.status()).isEqualTo(ChatStatus.SUCCESS);
+        assertThat(result.answer()).contains("查無「林志玲」");
+        assertThat(result.references()).isEmpty();
+        verifyNoInteractions(dailyReports);
+    }
+
+    @Test
     void developerAskingAboutThemselvesIsNotBlockedByTheColleagueCheck() {
         VectorStore dailyReports = mock(VectorStore.class);
         ChatAssistantService service = createService(
@@ -538,6 +663,59 @@ class ChatAssistantServiceTests {
         verify(rerankerPrompt).user(rerankPrompt.capture());
         assertThat(rerankPrompt.getValue())
                 .contains("查詢相關日報", "候選日報 0", "候選日報 4");
+        verifyNoInteractions(knowledgeDocs, githubEvents);
+    }
+
+    @Test
+    void fallsBackToVectorSearchOrderWhenRerankerReturnsDuplicateIndices() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        List<Document> candidates = java.util.stream.IntStream.range(0, 4)
+                .mapToObj(index -> new Document(
+                        "report-" + index,
+                        "候選日報 " + index,
+                        Map.of("report_id", "REP-2026100" + index + "-01")))
+                .toList();
+        when(dailyReports.similaritySearch(any(SearchRequest.class)))
+                .thenAnswer(invocation -> {
+                    SearchRequest request = invocation.getArgument(0);
+                    return request.getFilterExpression().toString().contains("DEVELOPER")
+                            ? candidates
+                            : List.of();
+                });
+
+        ChatClient rerankerChatClient = mock(ChatClient.class);
+        ChatClient.ChatClientRequestSpec rerankerPrompt =
+                mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+        ChatClient.CallResponseSpec rerankerResponse = mock(ChatClient.CallResponseSpec.class);
+        when(rerankerChatClient.prompt()).thenReturn(rerankerPrompt);
+        when(rerankerPrompt.call()).thenReturn(rerankerResponse);
+        when(rerankerResponse.content()).thenReturn("1, 1, 2");
+
+        ChatClient answerChatClient = mock(ChatClient.class);
+        ChatClient.ChatClientRequestSpec answerPrompt =
+                mock(ChatClient.ChatClientRequestSpec.class, RETURNS_SELF);
+        ChatClient.CallResponseSpec answerResponse = mock(ChatClient.CallResponseSpec.class);
+        when(answerChatClient.prompt()).thenReturn(answerPrompt);
+        when(answerPrompt.call()).thenReturn(answerResponse);
+        when(answerResponse.chatResponse()).thenReturn(textResponse(
+                "依日報回答。來源：REP-20261000-01、REP-20261001-01、REP-20261002-01"));
+
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder(rerankerChatClient);
+        when(chatClientBuilder.build()).thenReturn(answerChatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        when(intentClassifier.classify(any())).thenReturn(List.of(IntentCategory.DAILY_STATUS));
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(),
+                intentClassifier, new InputSanitizer(),
+                knowledgeDocs, dailyReports, githubEvents, mock(SdLcActionTools.class));
+
+        ChatAssistantService.ChatResult result = service.respond("查詢相關日報", "DEVELOPER");
+
+        assertThat(result.references())
+                .extracting(ChatAssistantService.ChatSource::reference)
+                .containsExactly("REP-20261000-01", "REP-20261001-01", "REP-20261002-01");
         verifyNoInteractions(knowledgeDocs, githubEvents);
     }
 
@@ -917,8 +1095,11 @@ class ChatAssistantServiceTests {
                 chatClientBuilder, chatMemory, intentClassifier, new InputSanitizer(),
                 knowledgeDocs, dailyReports, githubEvents, mock(SdLcActionTools.class));
         HandoverChatHandler handler = mock(HandoverChatHandler.class);
+        var progressPoint = new com.example.demo.report.DelegatedHandoverSummary.ProgressPoint(
+                "PRJ-01", java.time.LocalDate.now(), 42.0, "API 整合");
         when(handler.handle("幫我整理林小華的交接", "MANAGER")).thenReturn(
-                new HandoverChatHandler.Reply("【林小華 的交接摘要】", ChatStatus.SUCCESS));
+                new HandoverChatHandler.Reply(
+                        "【林小華 的交接摘要】", ChatStatus.SUCCESS, List.of(progressPoint)));
         service.setHandoverChatHandler(handler);
         String conversationId = UUID.randomUUID().toString();
 
@@ -928,6 +1109,7 @@ class ChatAssistantServiceTests {
         assertThat(result.intents()).containsExactly(IntentCategory.HANDOVER_SUMMARY);
         assertThat(result.answer()).isEqualTo("【林小華 的交接摘要】");
         assertThat(result.status()).isEqualTo(ChatStatus.SUCCESS);
+        assertThat(result.progressTrend()).containsExactly(progressPoint);
         assertThat(chatMemory.get(conversationId)).hasSize(2);
         verifyNoInteractions(knowledgeDocs, dailyReports, githubEvents);
     }
@@ -943,11 +1125,12 @@ class ChatAssistantServiceTests {
                 new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
                 mock(VectorStore.class), mock(SdLcActionTools.class));
         HandoverChatHandler handler = mock(HandoverChatHandler.class);
-        when(handler.handle("幫我整理我的交接", "DEVELOPER")).thenReturn(
+        when(handler.handle("幫我整理請假同事的交接", "DEVELOPER")).thenReturn(
                 new HandoverChatHandler.Reply("【林小華 的交接摘要】", ChatStatus.SUCCESS));
         service.setHandoverChatHandler(handler);
 
-        ChatAssistantService.ChatResult result = service.respond("幫我整理我的交接", "DEVELOPER");
+        ChatAssistantService.ChatResult result =
+                service.respond("幫我整理請假同事的交接", "DEVELOPER");
 
         assertThat(result.intents()).containsExactly(IntentCategory.HANDOVER_SUMMARY);
         verifyNoInteractions(intentClassifier);
@@ -974,6 +1157,46 @@ class ChatAssistantServiceTests {
         ChatAssistantService.ChatResult result = service.respond("幫我整理陳大明的交接", "DEVELOPER");
 
         assertThat(result.status()).isEqualTo(ChatStatus.RBAC_DENIED);
+    }
+
+    @Test
+    void routesOtherEmployeeProgressThroughTheDelegatedSqlAndSanitizedQdrantHandler() {
+        String query = "陳大明目前進度如何";
+        Authentication authentication = mock(Authentication.class);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        try {
+            AuthorResolver authorResolver = mock(AuthorResolver.class);
+            when(authorResolver.resolve(authentication)).thenReturn(Optional.of("代理人"));
+            DailyReportSqlRepository reports = mock(DailyReportSqlRepository.class);
+            when(reports.findAuthors()).thenReturn(List.of("代理人", "陳大明"));
+
+            ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+            when(chatClientBuilder.build()).thenReturn(mock(ChatClient.class, RETURNS_DEEP_STUBS));
+            IntentClassifier intentClassifier = mock(IntentClassifier.class);
+            when(intentClassifier.classify(query)).thenReturn(List.of(IntentCategory.GITHUB_SDLC));
+            VectorStore knowledgeDocs = mock(VectorStore.class);
+            VectorStore dailyReports = mock(VectorStore.class);
+            VectorStore githubEvents = mock(VectorStore.class);
+            ChatAssistantService service = new ChatAssistantService(
+                    chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
+                    new InputSanitizer(), knowledgeDocs, dailyReports,
+                    githubEvents, mock(SdLcActionTools.class));
+            service.setAuthorResolver(authorResolver);
+            service.setDailyReportRepository(reports);
+            HandoverChatHandler handler = mock(HandoverChatHandler.class);
+            when(handler.handle(query, "DEVELOPER"))
+                    .thenReturn(new HandoverChatHandler.Reply("安全投影", ChatStatus.SUCCESS));
+            service.setHandoverChatHandler(handler);
+
+            ChatAssistantService.ChatResult result = service.respond(query, "DEVELOPER");
+
+            assertThat(result.answer()).isEqualTo("安全投影");
+            assertThat(result.status()).isEqualTo(ChatStatus.SUCCESS);
+            verify(handler).handle(query, "DEVELOPER");
+            verifyNoInteractions(knowledgeDocs, dailyReports, githubEvents);
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
     }
 
     @Test
@@ -1053,7 +1276,8 @@ class ChatAssistantServiceTests {
                 new OnboardingKnowledgeService.Retrieval("", List.of()));
         service.setOnboardingKnowledgeService(onboarding);
 
-        ChatAssistantService.ChatResult result = service.respond("特休有幾天？", "DEVELOPER");
+        ChatAssistantService.ChatResult result =
+                service.respond("請假代理流程要怎麼設定？", "DEVELOPER");
 
         assertThat(result.intents()).containsExactly(IntentCategory.ONBOARDING_GUIDE);
         assertThat(result.answer()).contains("Mentor");
@@ -1074,6 +1298,8 @@ class ChatAssistantServiceTests {
         OnboardingFlowHandler handler = mock(OnboardingFlowHandler.class);
         when(handler.handle("完成第 3 步")).thenReturn(
                 new OnboardingFlowHandler.Reply("✅ 已記錄第 3 步完成", ChatStatus.SUCCESS));
+        when(handler.handle("模組負責人是誰")).thenReturn(
+                new OnboardingFlowHandler.Reply("【技術模組負責人】", ChatStatus.SUCCESS));
         service.setOnboardingFlowHandler(handler);
         String conversationId = UUID.randomUUID().toString();
 
@@ -1082,6 +1308,11 @@ class ChatAssistantServiceTests {
         assertThat(result.intents()).containsExactly(IntentCategory.ONBOARDING_FLOW);
         assertThat(result.answer()).isEqualTo("✅ 已記錄第 3 步完成");
         assertThat(chatMemory.get(conversationId)).hasSize(2);
+
+        ChatAssistantService.ChatResult directory =
+                service.respond("模組負責人是誰", "DEVELOPER");
+        assertThat(directory.intents()).containsExactly(IntentCategory.ONBOARDING_FLOW);
+        assertThat(directory.answer()).isEqualTo("【技術模組負責人】");
         verifyNoInteractions(intentClassifier, chatClient);
     }
 
@@ -1286,20 +1517,23 @@ class ChatAssistantServiceTests {
         ChatClient.Builder chatClientBuilder = createChatClientBuilder();
         when(chatClientBuilder.build()).thenReturn(chatClient);
         IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        AnalyticsChatHandler analyticsHandler = mock(AnalyticsChatHandler.class);
         ChatAssistantService service = new ChatAssistantService(
                 chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
                 new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
                 mock(VectorStore.class), mock(SdLcActionTools.class));
         AlertChatHandler handler = mock(AlertChatHandler.class);
-        when(handler.handle("目前有哪些提醒？", "DEVELOPER")).thenReturn(
+        when(handler.handle("目前有哪些停滯預警？", "DEVELOPER")).thenReturn(
                 new AlertChatHandler.Reply("【停滯提醒】目前有 1 則", ChatStatus.SUCCESS));
         service.setAlertChatHandler(handler);
+        service.setAnalyticsChatHandler(analyticsHandler);
 
-        ChatAssistantService.ChatResult result = service.respond("c1", "目前有哪些提醒？", "DEVELOPER");
+        ChatAssistantService.ChatResult result =
+                service.respond("c1", "目前有哪些停滯預警？", "DEVELOPER");
 
         assertThat(result.intents()).containsExactly(IntentCategory.ALERT_LIST);
         assertThat(result.answer()).contains("停滯提醒");
-        verifyNoInteractions(intentClassifier, chatClient);
+        verifyNoInteractions(analyticsHandler, intentClassifier, chatClient);
     }
 
     private static ChatAssistantService createService(
@@ -1320,6 +1554,12 @@ class ChatAssistantServiceTests {
 
     private static ChatClient.Builder createChatClientBuilder() {
         return createChatClientBuilder(mock(ChatClient.class, RETURNS_DEEP_STUBS));
+    }
+
+    private static StructuredReport teamReport(
+            String id, String author, String date, StructuredTask... tasks) {
+        return new StructuredReport(
+                id, LocalDate.parse(date), author, "工程師", "SDLC", "DEVELOPER", List.of(tasks));
     }
 
     private static ChatClient.Builder createChatClientBuilder(ChatClient rerankerChatClient) {

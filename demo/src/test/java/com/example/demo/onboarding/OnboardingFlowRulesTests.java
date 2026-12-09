@@ -40,6 +40,9 @@ class OnboardingFlowRulesTests {
         assertThat(parse("新人導引進度").kind()).isEqualTo(OnboardingFlowRules.Kind.STATUS);
         assertThat(parse("我的導引做到哪了").kind()).isEqualTo(OnboardingFlowRules.Kind.STATUS);
         assertThat(parse("開始新人導引").kind()).isEqualTo(OnboardingFlowRules.Kind.STATUS);
+        assertThat(parse("模組負責人是誰").kind()).isEqualTo(OnboardingFlowRules.Kind.MENTOR_DIRECTORY);
+        assertThat(parse("後端模組窗口有哪些").kind()).isEqualTo(OnboardingFlowRules.Kind.MENTOR_DIRECTORY);
+        assertThat(parse("誰負責後端與資安").kind()).isEqualTo(OnboardingFlowRules.Kind.MENTOR_DIRECTORY);
         assertThat(parse("我的 Mentor 是誰").kind()).isEqualTo(OnboardingFlowRules.Kind.MENTOR_ASSIGNED);
         assertThat(parse("Mentor 的聯絡方式").kind()).isEqualTo(OnboardingFlowRules.Kind.MENTOR_ASSIGNED);
         assertThat(parse("前端打包的問題該問誰？").kind()).isEqualTo(OnboardingFlowRules.Kind.MENTOR_RECOMMEND);

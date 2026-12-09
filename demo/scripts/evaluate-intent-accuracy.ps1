@@ -1,12 +1,19 @@
 param(
     [string]$BaseUrl = "http://localhost:8080",
+    [string]$Token = $env:EVAL_TOKEN,
     [string[]]$TestIds,
     [string]$ModelLabel = "not specified",
+    [ValidateRange(1, 600)]
+    [int]$TimeoutSeconds = 300,
     [ValidateRange(0, 300)]
     [int]$DelaySeconds = 20
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($Token)) {
+    throw "EVAL_TOKEN is required. Set it to a Firebase ID token or pass -Token."
+}
+$headers = @{ Authorization = "Bearer $Token" }
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $testSetPath = Join-Path $projectRoot "src\main\resources\Data\intent_testset.json"
 $utf8 = [System.Text.UTF8Encoding]::new($false)
@@ -41,37 +48,47 @@ foreach ($testCase in $testCases) {
         $response = Invoke-RestMethod `
             -Uri "$($BaseUrl.TrimEnd('/'))/api/v1/chat/query" `
             -Method Post `
+            -Headers $headers `
             -ContentType "application/json; charset=utf-8" `
             -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) `
-            -TimeoutSec 120
+            -TimeoutSec $TimeoutSeconds
         $actualIntent = [string]$response.intent
         $actualIntents = @($response.intents | ForEach-Object { [string]$_ } | Where-Object { $_ })
+        $actualStatus = [string]$response.status
         if ($actualIntents.Count -eq 0 -and $actualIntent) {
             $actualIntents = @($actualIntent)
         }
         $expectedIntents = @($testCase.expected_intent)
-        $isCorrect = $actualIntents.Count -eq $expectedIntents.Count `
+        $expectedStatus = [string]$testCase.expected_status
+        $intentCorrect = $actualIntents.Count -eq $expectedIntents.Count `
             -and @($expectedIntents | Where-Object { $_ -notin $actualIntents }).Count -eq 0
+        $statusCorrect = [string]::IsNullOrWhiteSpace($expectedStatus) -or $actualStatus -eq $expectedStatus
+        $isCorrect = $intentCorrect -and $statusCorrect
         $results.Add([pscustomobject]@{
             test_id = $testCase.test_id
             query = $testCase.query
             expected_intent = $testCase.expected_intent
+            expected_status = $testCase.expected_status
             actual_intent = $actualIntent
             actual_intents = $actualIntents
+            actual_status = $actualStatus
             correct = $isCorrect
             error = $null
         })
         $expectedLabel = $expectedIntents -join ", "
         $actualLabel = $actualIntents -join ", "
-        Write-Host "$($testCase.test_id): expected [$expectedLabel], got [$actualLabel]"
+        $statusLabel = if ($expectedStatus) { "; status expected [$expectedStatus], got [$actualStatus]" } else { "" }
+        Write-Host "$($testCase.test_id): expected [$expectedLabel], got [$actualLabel]$statusLabel"
     }
     catch {
         $results.Add([pscustomobject]@{
             test_id = $testCase.test_id
             query = $testCase.query
             expected_intent = $testCase.expected_intent
+            expected_status = $testCase.expected_status
             actual_intent = $null
             actual_intents = @()
+            actual_status = $null
             correct = $false
             error = $_.Exception.Message
         })

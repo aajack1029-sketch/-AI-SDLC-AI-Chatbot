@@ -4,12 +4,15 @@ import com.example.demo.ChatStatus;
 import com.example.demo.report.HandoverSummary.HandoverTask;
 import com.example.demo.report.HandoverSummary.TaskStatus;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -167,6 +170,65 @@ class HandoverChatHandlerTests {
         handler.handle("幫我整理陳大明的交接", "MANAGER", "黃雅婷");
 
         verify(service).summarize(eq("MANAGER"), eq("黃雅婷"), eq("陳大明"), isNull(), isNull(), any());
+    }
+
+    @Test
+    void passesVerifiedDelegateIdentityToTheAuditedServiceForDelegatedReads() {
+        String query = "幫我整理陳大明在 PRJ-02 的交接";
+        Authentication authentication = mock(Authentication.class);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        try {
+            AuthorResolver authorResolver = mock(AuthorResolver.class);
+            when(authorResolver.resolveEmail(authentication)).thenReturn(Optional.of("delegate@example.com"));
+            when(authorResolver.resolveUid(authentication)).thenReturn(Optional.of("firebase-uid"));
+            HandoverService service = mock(HandoverService.class);
+            when(service.summarizeForRequester(
+                    eq("DEVELOPER"), eq("firebase-uid"), eq("delegate@example.com"),
+                    eq("代理人"), eq("陳大明"), isNull(), isNull(),
+                    eq(HandoverService.SortBy.PRIORITY), eq(query), eq("PRJ-02")))
+                    .thenReturn(new DelegatedHandoverSummary(List.of()));
+            HandoverChatHandler handler = new HandoverChatHandler(
+                    service, repositoryWithAuthors(), authorResolver, text -> "不應被呼叫");
+
+            HandoverChatHandler.Reply reply = handler.handle(query, "DEVELOPER", "代理人", "firebase-uid");
+
+            assertThat(reply.status()).isEqualTo(ChatStatus.SUCCESS);
+            assertThat(reply.answer()).isEqualTo("在您的代理授權範圍內未找到相關紀錄。");
+            verify(service).summarizeForRequester(
+                    eq("DEVELOPER"), eq("firebase-uid"), eq("delegate@example.com"),
+                    eq("代理人"), eq("陳大明"), isNull(), isNull(),
+                    eq(HandoverService.SortBy.PRIORITY), eq(query), eq("PRJ-02"));
+        } finally {
+            SecurityContextHolder.clearContext();
+        }
+    }
+
+    @Test
+    void detectsAnExplicitProjectIdentifierInTheQuestion() {
+        assertThat(HandoverChatHandler.detectProjectId("查詢 dev1 的 PRJ-02 交接進度"))
+                .contains("PRJ-02");
+        assertThat(HandoverChatHandler.detectProjectId("林小華在 PRJ-SDLC-CORE 的交接進度"))
+                .contains("PRJ-SDLC-CORE");
+    }
+
+    @Test
+    void parsesTheDelegatedQueryWithTheFullProjectIdAndNoImplicitSingleDayFilter() {
+        String query = "林小華在 PRJ-SDLC-CORE 的交接進度";
+        HandoverService service = mock(HandoverService.class);
+        when(service.summarizeForRequester(
+                eq("DEVELOPER"), eq("dev2-firebase-uid"), isNull(),
+                eq("陳大明"), eq("林小華"), isNull(), isNull(),
+                eq(HandoverService.SortBy.PRIORITY), eq(query), eq("PRJ-SDLC-CORE")))
+                .thenReturn(new DelegatedHandoverSummary(List.of()));
+        HandoverChatHandler handler = new HandoverChatHandler(
+                service, repositoryWithAuthors(), mock(AuthorResolver.class), text -> "不應被呼叫");
+
+        handler.handle(query, "DEVELOPER", "陳大明", "dev2-firebase-uid");
+
+        verify(service).summarizeForRequester(
+                eq("DEVELOPER"), eq("dev2-firebase-uid"), isNull(),
+                eq("陳大明"), eq("林小華"), isNull(), isNull(),
+                eq(HandoverService.SortBy.PRIORITY), eq(query), eq("PRJ-SDLC-CORE"));
     }
 
     @Test

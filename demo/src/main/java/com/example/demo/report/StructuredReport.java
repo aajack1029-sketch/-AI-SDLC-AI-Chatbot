@@ -12,7 +12,19 @@ public record StructuredReport(
         String roleTitle,
         String project,
         String roleAccess,
-        List<StructuredTask> tasks) {
+        List<StructuredTask> tasks,
+        String authorUid) {
+
+    public StructuredReport(
+            String reportId,
+            LocalDate date,
+            String author,
+            String roleTitle,
+            String project,
+            String roleAccess,
+            List<StructuredTask> tasks) {
+        this(reportId, date, author, roleTitle, project, roleAccess, tasks, null);
+    }
 
     public StructuredReport {
         if (reportId == null || reportId.isBlank()) {

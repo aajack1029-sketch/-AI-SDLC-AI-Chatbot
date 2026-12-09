@@ -34,7 +34,7 @@ class GeminiDeveloperEmbeddingModelTests {
                 .andRespond(withSuccess(responseBody, MediaType.APPLICATION_JSON));
 
         GeminiDeveloperEmbeddingModel model = new GeminiDeveloperEmbeddingModel(
-                restClientBuilder, new ObjectMapper(), "test-api-key", "gemini-embedding-001");
+                restClientBuilder, new ObjectMapper(), "test-api-key", "gemini-embedding-001", 3072);
 
         float[] embedding = model.embed(
                         List.of(new Document("test input")),
@@ -44,6 +44,25 @@ class GeminiDeveloperEmbeddingModelTests {
 
         assertThat(embedding).hasSize(3072);
         assertThat(embedding[0]).isEqualTo(0.25f);
+        server.verify();
+    }
+
+    @Test
+    void usesConfiguredVectorDimensionForEmbeddingValidation() throws Exception {
+        RestClient.Builder restClientBuilder = RestClient.builder();
+        MockRestServiceServer server = MockRestServiceServer.bindTo(restClientBuilder).build();
+        String responseBody = new ObjectMapper().writeValueAsString(Map.of(
+                "embedding", Map.of("values", List.of(0.25, 0.5))));
+        server.expect(requestTo(
+                        "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"))
+                .andExpect(method(POST))
+                .andRespond(withSuccess(responseBody, MediaType.APPLICATION_JSON));
+
+        GeminiDeveloperEmbeddingModel model = new GeminiDeveloperEmbeddingModel(
+                restClientBuilder, new ObjectMapper(), "test-api-key", "gemini-embedding-001", 2);
+
+        assertThat(model.embed(new Document("test input"))).hasSize(2);
+        assertThat(model.dimensions()).isEqualTo(2);
         server.verify();
     }
 }

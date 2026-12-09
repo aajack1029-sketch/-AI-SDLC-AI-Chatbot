@@ -8,6 +8,7 @@ import javax.sql.DataSource;
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -16,6 +17,9 @@ import java.util.Optional;
  */
 @Repository
 public class DailyReportSqlRepository {
+
+    public record DelegatedProgressRow(
+            String projectId, LocalDate reportDate, String taskName, double progressPercent) {}
 
     private final JdbcClient jdbc;
 
@@ -32,12 +36,14 @@ public class DailyReportSqlRepository {
                 .param("id", report.reportId()).update();
 
         jdbc.sql("""
-                INSERT INTO daily_reports (report_id, report_date, author, role_title, project, role_access)
-                VALUES (:id, :date, :author, :roleTitle, :project, :roleAccess)
+                INSERT INTO daily_reports
+                    (report_id, report_date, author, author_uid, role_title, project, role_access)
+                VALUES (:id, :date, :author, :authorUid, :roleTitle, :project, :roleAccess)
                 """)
                 .param("id", report.reportId())
                 .param("date", Date.valueOf(report.date()))
                 .param("author", report.author())
+                .param("authorUid", report.authorUid())
                 .param("roleTitle", report.roleTitle())
                 .param("project", report.project())
                 .param("roleAccess", report.roleAccess())
@@ -97,6 +103,164 @@ public class DailyReportSqlRepository {
                 .list();
     }
 
+    /**
+     * Finds task rows covered by each authorized project/date window.
+     * Windows are kept paired with their project so separate grants cannot widen one another.
+     */
+    public List<TaskRow> findDelegatedTaskRows(
+            String author,
+            LocalDate from,
+            LocalDate to,
+            List<String> accessibleRoles,
+            List<HandoverDelegationRepository.DelegationScope> scopes) {
+        return findDelegatedTaskRows(author, from, to, accessibleRoles, scopes, null);
+    }
+
+    public List<TaskRow> findDelegatedTaskRows(
+            String author,
+            LocalDate from,
+            LocalDate to,
+            List<String> accessibleRoles,
+            List<HandoverDelegationRepository.DelegationScope> scopes,
+            List<String> reportIds) {
+        Objects.requireNonNull(from, "from must not be null");
+        Objects.requireNonNull(to, "to must not be null");
+        if (from.isAfter(to) || scopes == null || scopes.isEmpty()
+                || (reportIds != null && reportIds.isEmpty())) {
+            return List.of();
+        }
+
+        List<HandoverDelegationRepository.DelegationScope> applicableScopes =
+                applicableDelegationScopes(scopes, from, to);
+        if (applicableScopes.isEmpty()) {
+            return List.of();
+        }
+        List<String> authorizedProjectIds = applicableScopes.stream()
+                .map(HandoverDelegationRepository.DelegationScope::projectId)
+                .distinct()
+                .toList();
+
+        StringBuilder scopeFilter = new StringBuilder();
+        for (int index = 0; index < applicableScopes.size(); index++) {
+            if (index > 0) {
+                scopeFilter.append(" OR ");
+            }
+            scopeFilter.append("(r.project = :project").append(index)
+                    .append(" AND r.report_date BETWEEN :scopeStart").append(index)
+                    .append(" AND :scopeEnd").append(index).append(')');
+        }
+        String reportFilter = reportIds == null ? "" : " AND r.report_id IN (:reportIds)";
+        String sql = """
+                SELECT r.report_id, r.report_date, r.project, t.task_name, t.progress_percent,
+                       r.author, r.role_access, t.priority, t.is_blocked, t.blocker_note
+                FROM daily_reports r
+                JOIN report_tasks t ON t.report_id = r.report_id
+                WHERE r.author = :author
+                  AND r.role_access IN (:roles)
+                  AND r.project IN (:authorizedProjectIds)
+                  AND (%s)%s
+                ORDER BY r.report_date, r.report_id, t.id
+                """.formatted(scopeFilter, reportFilter);
+        JdbcClient.StatementSpec statement = jdbc.sql(sql)
+                .param("author", author)
+                .param("roles", accessibleRoles)
+                .param("authorizedProjectIds", authorizedProjectIds);
+        if (reportIds != null) {
+            statement = statement.param("reportIds", reportIds);
+        }
+        for (int index = 0; index < applicableScopes.size(); index++) {
+            HandoverDelegationRepository.DelegationScope scope = applicableScopes.get(index);
+            LocalDate scopeStart = scope.startDate().isAfter(from) ? scope.startDate() : from;
+            LocalDate scopeEnd = scope.endDate().isBefore(to) ? scope.endDate() : to;
+            statement = statement
+                    .param("project" + index, scope.projectId())
+                    .param("scopeStart" + index, Date.valueOf(scopeStart))
+                    .param("scopeEnd" + index, Date.valueOf(scopeEnd));
+        }
+        return statement.query((rs, rowNum) -> new TaskRow(
+                rs.getString("report_id"),
+                rs.getDate("report_date").toLocalDate(),
+                rs.getString("project"),
+                rs.getString("author"),
+                rs.getString("role_access"),
+                rs.getString("task_name"),
+                rs.getInt("progress_percent"),
+                TaskPriority.valueOf(rs.getString("priority")),
+                rs.getBoolean("is_blocked"),
+                rs.getString("blocker_note"))).list();
+    }
+
+    /** Project/date-limited progress points for an authorized delegate's chart. */
+    public List<DelegatedProgressRow> findDelegatedProgressRows(
+            String author,
+            LocalDate from,
+            LocalDate to,
+            List<String> accessibleRoles,
+            List<HandoverDelegationRepository.DelegationScope> scopes) {
+        Objects.requireNonNull(from, "from must not be null");
+        Objects.requireNonNull(to, "to must not be null");
+        if (from.isAfter(to) || scopes == null || scopes.isEmpty()) {
+            return List.of();
+        }
+
+        List<HandoverDelegationRepository.DelegationScope> applicableScopes =
+                applicableDelegationScopes(scopes, from, to);
+        if (applicableScopes.isEmpty()) {
+            return List.of();
+        }
+        List<String> authorizedProjectIds = applicableScopes.stream()
+                .map(HandoverDelegationRepository.DelegationScope::projectId)
+                .distinct()
+                .toList();
+        StringBuilder scopeFilter = new StringBuilder();
+        for (int index = 0; index < applicableScopes.size(); index++) {
+            if (index > 0) {
+                scopeFilter.append(" OR ");
+            }
+            scopeFilter.append("(r.project = :project").append(index)
+                    .append(" AND r.report_date BETWEEN :scopeStart").append(index)
+                    .append(" AND :scopeEnd").append(index).append(')');
+        }
+        String sql = """
+                SELECT r.project, r.report_date, t.task_name,
+                       AVG(t.progress_percent * 1.0) AS progress_percent
+                FROM daily_reports r
+                JOIN report_tasks t ON t.report_id = r.report_id
+                WHERE r.author = :author
+                  AND r.role_access IN (:roles)
+                  AND r.project IN (:authorizedProjectIds)
+                  AND (%s)
+                GROUP BY r.project, r.report_date, t.task_name
+                ORDER BY r.project, r.report_date, t.task_name
+                """.formatted(scopeFilter);
+        JdbcClient.StatementSpec statement = jdbc.sql(sql)
+                .param("author", author)
+                .param("roles", accessibleRoles)
+                .param("authorizedProjectIds", authorizedProjectIds);
+        for (int index = 0; index < applicableScopes.size(); index++) {
+            HandoverDelegationRepository.DelegationScope scope = applicableScopes.get(index);
+            LocalDate scopeStart = scope.startDate().isAfter(from) ? scope.startDate() : from;
+            LocalDate scopeEnd = scope.endDate().isBefore(to) ? scope.endDate() : to;
+            statement = statement
+                    .param("project" + index, scope.projectId())
+                    .param("scopeStart" + index, Date.valueOf(scopeStart))
+                    .param("scopeEnd" + index, Date.valueOf(scopeEnd));
+        }
+        return statement.query((rs, rowNum) -> new DelegatedProgressRow(
+                rs.getString("project"),
+                rs.getDate("report_date").toLocalDate(),
+                rs.getString("task_name"),
+                Math.round(rs.getDouble("progress_percent") * 10.0) / 10.0)).list();
+    }
+
+    private static List<HandoverDelegationRepository.DelegationScope> applicableDelegationScopes(
+            List<HandoverDelegationRepository.DelegationScope> scopes, LocalDate from, LocalDate to) {
+        return scopes.stream()
+                .filter(scope -> scope.startDate() != null && scope.endDate() != null)
+                .filter(scope -> !scope.startDate().isAfter(to) && !scope.endDate().isBefore(from))
+                .toList();
+    }
+
     /** 指定日期區間內，每位作者的任務數、平均進度與卡關任務數。 */
     public List<AuthorProgress> summarizeByAuthor(LocalDate from, LocalDate to) {
         return jdbc.sql("""
@@ -122,15 +286,20 @@ public class DailyReportSqlRepository {
 
     /** 交接摘要用：單一任務與它所屬日報的日期、編號。 */
     public record TaskRow(
-            String reportId, LocalDate reportDate, String taskName, int progressPercent,
-            TaskPriority priority, boolean blocked, String blockerNote) {
+            String reportId, LocalDate reportDate, String projectId, String author, String roleAccess,
+            String taskName, int progressPercent, TaskPriority priority, boolean blocked, String blockerNote) {
+        public TaskRow(
+                String reportId, LocalDate reportDate, String taskName, int progressPercent,
+                TaskPriority priority, boolean blocked, String blockerNote) {
+            this(reportId, reportDate, null, null, null, taskName, progressPercent, priority, blocked, blockerNote);
+        }
     }
 
     /** 作者在日期區間內、且呼叫者有權限看的任務 (依日報日期由舊到新)。 */
     public List<TaskRow> findTaskRows(String author, LocalDate from, LocalDate to, List<String> accessibleRoles) {
         return jdbc.sql("""
-                SELECT r.report_id, r.report_date, t.task_name, t.progress_percent,
-                       t.priority, t.is_blocked, t.blocker_note
+                SELECT r.report_id, r.report_date, r.project, r.author, r.role_access,
+                       t.task_name, t.progress_percent, t.priority, t.is_blocked, t.blocker_note
                 FROM daily_reports r
                 JOIN report_tasks t ON t.report_id = r.report_id
                 WHERE r.author = :author
@@ -145,12 +314,85 @@ public class DailyReportSqlRepository {
                 .query((rs, rowNum) -> new TaskRow(
                         rs.getString("report_id"),
                         rs.getDate("report_date").toLocalDate(),
+                        rs.getString("project"),
+                        rs.getString("author"),
+                        rs.getString("role_access"),
                         rs.getString("task_name"),
                         rs.getInt("progress_percent"),
                         TaskPriority.valueOf(rs.getString("priority")),
                         rs.getBoolean("is_blocked"),
                         rs.getString("blocker_note")))
                 .list();
+    }
+
+    /** All SQL task rows, used to rebuild the sanitized handover vector index. */
+    public List<TaskRow> findAllTaskRows() {
+        return jdbc.sql("""
+                SELECT r.report_id, r.report_date, r.project, r.author, r.role_access,
+                       t.task_name, t.progress_percent, t.priority, t.is_blocked, t.blocker_note
+                FROM daily_reports r
+                JOIN report_tasks t ON t.report_id = r.report_id
+                ORDER BY r.report_id, t.id
+                """)
+                .query(DailyReportSqlRepository::mapTaskRow)
+                .list();
+    }
+
+    /** Task rows for one report, used to refresh its sanitized vector projection. */
+    public List<TaskRow> findTaskRowsByReportId(String reportId) {
+        return jdbc.sql("""
+                SELECT r.report_id, r.report_date, r.project, r.author, r.role_access,
+                       t.task_name, t.progress_percent, t.priority, t.is_blocked, t.blocker_note
+                FROM daily_reports r
+                JOIN report_tasks t ON t.report_id = r.report_id
+                WHERE r.report_id = :reportId
+                ORDER BY t.id
+                """)
+                .param("reportId", reportId)
+                .query(DailyReportSqlRepository::mapTaskRow)
+                .list();
+    }
+
+    /** Latest authorized report per author, with its tasks, for team progress summaries. */
+    public List<TaskRow> findLatestTaskRows(List<String> accessibleRoles) {
+        if (accessibleRoles == null || accessibleRoles.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.sql("""
+                WITH ranked_reports AS (
+                    SELECT report_id,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY author
+                               ORDER BY report_date DESC, report_id DESC
+                           ) AS report_rank
+                    FROM daily_reports
+                    WHERE role_access IN (:roles)
+                )
+                SELECT r.report_id, r.report_date, r.project, r.author, r.role_access,
+                       t.task_name, t.progress_percent, t.priority, t.is_blocked, t.blocker_note
+                FROM ranked_reports latest
+                JOIN daily_reports r ON r.report_id = latest.report_id
+                JOIN report_tasks t ON t.report_id = r.report_id
+                WHERE latest.report_rank = 1
+                ORDER BY r.author, t.id
+                """)
+                .param("roles", accessibleRoles)
+                .query(DailyReportSqlRepository::mapTaskRow)
+                .list();
+    }
+
+    private static TaskRow mapTaskRow(java.sql.ResultSet rs, int rowNum) throws java.sql.SQLException {
+        return new TaskRow(
+                rs.getString("report_id"),
+                rs.getDate("report_date").toLocalDate(),
+                rs.getString("project"),
+                rs.getString("author"),
+                rs.getString("role_access"),
+                rs.getString("task_name"),
+                rs.getInt("progress_percent"),
+                TaskPriority.valueOf(rs.getString("priority")),
+                rs.getBoolean("is_blocked"),
+                rs.getString("blocker_note"));
     }
 
     /** 作者 (在呼叫者有權限看的日報中) 最新的日報日期。 */

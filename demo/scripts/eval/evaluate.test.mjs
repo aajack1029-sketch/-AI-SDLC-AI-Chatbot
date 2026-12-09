@@ -9,7 +9,7 @@ import test from 'node:test';
 import { aggregate, evaluateGroundTruth, evaluateIntent, groupKey, summarizeDiagnostics } from './lib/analyze.mjs';
 import { renderHtml, renderMarkdown } from './lib/report.mjs';
 import { percentile, summarize } from './lib/stats.mjs';
-import { Auth, ask, loadCases, main, paceDelayMs, parseArgs, runAll } from './evaluate.mjs';
+import { Auth, ask, createRunSchedule, loadCases, main, paceDelayMs, parseArgs, runAll } from './evaluate.mjs';
 
 test('percentile 用線性內插，和 numpy 預設一致', () => {
   assert.equal(percentile([1, 2, 3, 4, 5], 50), 3);
@@ -26,11 +26,37 @@ test('parseArgs 套用預設值並檢查參數', () => {
   assert.equal(args.repeat, 2);
   assert.deepEqual(args.only, ['TC-001', 'INT-001']);
   assert.equal(args.delayMs, 3500);
+  assert.equal(parseArgs(['--start-from', 'INT-016#2'], {}).startFrom, 'INT-016#2');
+  assert.throws(() => parseArgs(['--start-from', 'INT-016#4'], {}), /介於 1 和 --repeat/);
+  assert.throws(() => parseArgs(['--start-from', 'INT-016'], {}), /格式必須是/);
   assert.throws(() => parseArgs(['--repeat', '0'], {}), /--repeat/);
   assert.throws(() => parseArgs(['--nope'], {}), /未知的參數/);
   assert.throws(() => parseArgs(['--suites', 'bogus'], {}), /未知的測試集/);
   assert.throws(() => parseArgs(['--token'], {}), /需要一個值/);
   assert.equal(parseArgs([], { EVAL_TOKEN: 't' }).token, 't');
+});
+
+test('createRunSchedule 從指定題目的指定次數接續到最後', () => {
+  const cases = [
+    { test_id: 'TC-001' },
+    { test_id: 'INT-016' },
+    { test_id: 'INT-017' },
+  ];
+  const schedule = createRunSchedule(
+    parseArgs(['--repeat', '3', '--start-from', 'INT-016#2'], {}),
+    cases,
+  );
+  assert.deepEqual(schedule.map(({ testCase, attempt }) => [testCase.test_id, attempt]), [
+    ['INT-016', 2],
+    ['INT-016', 3],
+    ['INT-017', 1],
+    ['INT-017', 2],
+    ['INT-017', 3],
+  ]);
+  assert.throws(
+    () => createRunSchedule(parseArgs(['--start-from', 'INT-018#1'], {}), cases),
+    /找不到接續題目/,
+  );
 });
 
 test('標準答案：全部命中、部分命中、安全攔截與防幻覺題', () => {

@@ -15,6 +15,8 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import com.example.demo.alerts.AlertChatHandler;
 import com.example.demo.analytics.AnalyticsChatHandler;
 import com.example.demo.analytics.AnalyticsIntentRules;
@@ -33,6 +35,7 @@ import com.example.demo.onboarding.OnboardingIntentRules;
 import com.example.demo.onboarding.OnboardingKnowledgeService;
 import com.example.demo.report.AuthorResolver;
 import com.example.demo.report.DailyReportSqlRepository;
+import com.example.demo.report.DelegatedHandoverSummary;
 import com.example.demo.report.HandoverChatHandler;
 import com.example.demo.report.HandoverIntentRules;
 import com.example.demo.security.InputSanitizer;
@@ -40,6 +43,7 @@ import com.example.demo.tools.SdLcActionTools;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
@@ -56,8 +60,13 @@ import java.util.stream.Collectors;
 @Service
 public class ChatAssistantService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(ChatAssistantService.class);
     private static final Pattern SOURCE_ID_PATTERN =
             Pattern.compile("\\b(?:REP|DOC)-[A-Z0-9]+(?:-[A-Z0-9]+)*\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern PROJECT_ID_PATTERN =
+            Pattern.compile("\\bPRJ-[A-Z0-9][A-Z0-9_-]*\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern QUOTED_PERSON_PATTERN =
+            Pattern.compile("[「『“\"]([\\p{IsHan}]{2,4})[」』”\"]");
     private static final String NO_AUTHOR_MAPPING = "__NO_AUTHOR_MAPPING__";
     private static final String HANDOVER_OFFER = "是否需要為您自動建立一張 GitHub 交接 Issue？";
     private final java.util.Set<String> handoverOffered = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -124,7 +133,7 @@ public class ChatAssistantService {
         this.authorResolver = authorResolver;
     }
 
-    /** 注入後，員工指名查詢「其他同仁」的日報時直接以固定文字回覆 (Step 5a)，不再交給模型回答。 */
+    /** 注入後，員工查詢其他同仁時會導向受限的代理交接流程；沒有處理器時拒絕查詢。 */
     @Autowired(required = false)
     public void setDailyReportRepository(DailyReportSqlRepository dailyReportRepository) {
         this.dailyReportRepository = dailyReportRepository;
@@ -233,7 +242,9 @@ public class ChatAssistantService {
         if (card == null) {
             return result;
         }
-        return new ChatResult(result.intents(), result.answer(), result.references(), result.status(), card);
+        return new ChatResult(
+                result.intents(), result.answer(), result.references(), result.status(), card,
+                result.progressTrend());
     }
 
     private ChatResult respondInternal(
@@ -279,14 +290,20 @@ public class ChatAssistantService {
             return new ChatResult(List.of(IntentCategory.GENERAL_CHAT), reply.answer(), List.of(), reply.status());
         }
 
-        List<IntentCategory> intents = HandoverIntentRules.isHandoverSummaryRequest(userQuery)
+        List<IntentCategory> intents = DailyStatusIntentRules.isTeamDailyStatusRequest(userQuery)
+                ? List.of(IntentCategory.DAILY_STATUS)
+                : HandoverIntentRules.isHandoverSummaryRequest(userQuery)
+                    || ("DEVELOPER".equalsIgnoreCase(userRole)
+                        && dailyReportRepository != null
+                        && HandoverIntentRules.isColleagueStatusRequest(
+                                userQuery, dailyReportRepository.findAuthors()))
                 ? List.of(IntentCategory.HANDOVER_SUMMARY)
+                : alertChatHandler != null && AlertChatHandler.isAlertRequest(userQuery)
+                ? List.of(IntentCategory.ALERT_LIST)
                 : analyticsChatHandler != null && AnalyticsIntentRules.isStagnationRequest(userQuery)
                 ? List.of(IntentCategory.ANALYTICS_STAGNATION)
                 : performanceChatHandler != null && AnalyticsIntentRules.isTrendRequest(userQuery)
                 ? List.of(IntentCategory.ANALYTICS_TREND)
-                : alertChatHandler != null && AlertChatHandler.isAlertRequest(userQuery)
-                ? List.of(IntentCategory.ALERT_LIST)
                 : OnboardingFlowRules.parse(userQuery).isPresent()
                 ? List.of(IntentCategory.ONBOARDING_FLOW)
                 : OnboardingIntentRules.isOnboardingRequest(userQuery)
@@ -296,6 +313,22 @@ public class ChatAssistantService {
                 && !intents.contains(IntentCategory.GENERAL_CHAT)) {
             intents = List.of(IntentCategory.GENERAL_CHAT);
         }
+        String unknownAuthor = intents.equals(List.of(IntentCategory.DAILY_STATUS))
+                ? unknownQuotedAuthor(userQuery) : null;
+        if (unknownAuthor != null) {
+            String noResults = "在部門日報資料庫中查無「%s」此同仁的紀錄，無法提供相關日報資訊。"
+                    .formatted(unknownAuthor);
+            rememberTurn(conversationId, userQuery, noResults);
+            return new ChatResult(intents, noResults, List.of(), ChatStatus.SUCCESS);
+        }
+        if (isPrivilegedRole(userRole) && DailyStatusIntentRules.isTeamProgressRequest(userQuery)) {
+            if (dailyReportRepository == null) {
+                throw new IllegalStateException("Daily report SQL repository is required for team progress summaries.");
+            }
+            ChatResult result = summarizeLatestTeamProgress();
+            rememberTurn(conversationId, userQuery, result.answer());
+            return result;
+        }
         if (intents.contains(IntentCategory.HANDOVER_SUMMARY)) {
             if (handoverChatHandler == null) {
                 intents = List.of(IntentCategory.DAILY_STATUS);
@@ -303,7 +336,8 @@ public class ChatAssistantService {
                 HandoverChatHandler.Reply reply = handoverChatHandler.handle(userQuery, userRole);
                 rememberTurn(conversationId, userQuery, reply.answer());
                 return new ChatResult(
-                        List.of(IntentCategory.HANDOVER_SUMMARY), reply.answer(), reply.status());
+                        List.of(IntentCategory.HANDOVER_SUMMARY), reply.answer(), List.of(), reply.status(),
+                        null, reply.progressTrend());
             }
         }
         if (intents.contains(IntentCategory.ALERT_LIST) && alertChatHandler != null) {
@@ -354,6 +388,11 @@ public class ChatAssistantService {
         if (intents.contains(IntentCategory.DAILY_STATUS)
                 && "DEVELOPER".equalsIgnoreCase(userRole)
                 && asksAboutAnotherColleague(userQuery)) {
+            if (handoverChatHandler != null) {
+                HandoverChatHandler.Reply reply = handoverChatHandler.handle(userQuery, userRole);
+                rememberTurn(conversationId, userQuery, reply.answer());
+                return new ChatResult(intents, reply.answer(), List.of(), reply.status());
+            }
             String denied = "在您的權限範圍內無法查看其他同仁的日報，員工只能查詢自己的日報。"
                     + "如果需要其他同仁的進度，請直接詢問該同仁或主管。";
             rememberTurn(conversationId, userQuery, denied);
@@ -475,7 +514,8 @@ public class ChatAssistantService {
         boolean githubQuestion = intents.contains(IntentCategory.GITHUB_SDLC);
         if (githubQuestion || intents.contains(IntentCategory.ENVIRONMENT_DOC)) {
             appendDocuments(context, sources, "權威知識庫文件",
-                    search(knowledgeDocsVectorStore, searchRequest));
+                    filterKnowledgeDocumentsByProject(
+                            searchRequest.getQuery(), search(knowledgeDocsVectorStore, searchRequest)));
         }
         if (githubQuestion || intents.contains(IntentCategory.DAILY_STATUS)) {
             appendDocuments(context, sources, "同仁日報",
@@ -488,6 +528,33 @@ public class ChatAssistantService {
                     search(githubEventsVectorStore, searchRequest));
         }
         return new ContextResult(context.toString(), List.copyOf(new LinkedHashSet<>(sources)));
+    }
+
+    private List<Document> filterKnowledgeDocumentsByProject(String query, List<Document> documents) {
+        if (documents == null || documents.isEmpty()) {
+            return documents;
+        }
+        Matcher matcher = PROJECT_ID_PATTERN.matcher(query == null ? "" : query);
+        LinkedHashSet<String> requestedProjectIds = new LinkedHashSet<>();
+        while (matcher.find()) {
+            requestedProjectIds.add(matcher.group().toUpperCase(Locale.ROOT));
+        }
+        if (requestedProjectIds.isEmpty()) {
+            return documents;
+        }
+        return documents.stream()
+                .filter(Objects::nonNull)
+                .filter(document -> {
+                    Map<String, Object> metadata = document.getMetadata();
+                    Object projectValue = metadata.getOrDefault(
+                            "project_id", metadata.getOrDefault("projectId", metadata.get("project")));
+                    String project = projectValue == null ? "" : projectValue.toString().trim();
+                    String text = document.getText() == null
+                            ? "" : document.getText().toUpperCase(Locale.ROOT);
+                    return requestedProjectIds.stream().anyMatch(projectId ->
+                            projectId.equalsIgnoreCase(project) || text.contains(projectId));
+                })
+                .toList();
     }
 
     /** 向量檢索 (含把問題轉成向量的 Embedding 呼叫)；評測模式下記錄次數與耗時。 */
@@ -540,7 +607,13 @@ public class ChatAssistantService {
                 .call()
                 .content());
 
-        return parseRerankerResponse(rerankResponse, usableCandidates);
+        try {
+            return parseRerankerResponse(rerankResponse, usableCandidates);
+        } catch (IllegalStateException exception) {
+            LOG.warn("Reranker returned an invalid response; using vector search order: {}",
+                    exception.getMessage());
+            return usableCandidates.subList(0, 3);
+        }
     }
 
     static List<Document> parseRerankerResponse(String response, List<Document> candidates) {
@@ -579,7 +652,7 @@ public class ChatAssistantService {
     private SearchRequest buildDailyReportsSearchRequest(String query, String userRole) {
         List<String> accessibleRoles = switch (userRole == null ? "" : userRole.toUpperCase()) {
             case "DEVELOPER" -> List.of("DEVELOPER", "PUBLIC");
-            case "MANAGER" -> List.of("MANAGER", "DEVELOPER", "PUBLIC");
+            case "MANAGER", "ADMIN" -> List.of("MANAGER", "DEVELOPER", "PUBLIC");
             default -> throw new IllegalArgumentException("Unsupported user role for daily report search");
         };
 
@@ -614,6 +687,49 @@ public class ChatAssistantService {
                 .similarityThreshold(threshold)
                 .filterExpression(accessFilter.build())
                 .build();
+    }
+
+    private ChatResult summarizeLatestTeamProgress() {
+        List<String> accessibleRoles = List.of("MANAGER", "DEVELOPER", "PUBLIC");
+        List<DailyReportSqlRepository.TaskRow> latestRows =
+                dailyReportRepository.findLatestTaskRows(accessibleRoles);
+        Map<String, List<DailyReportSqlRepository.TaskRow>> byAuthor = new LinkedHashMap<>();
+        for (DailyReportSqlRepository.TaskRow row : latestRows) {
+            byAuthor.computeIfAbsent(row.author(), ignored -> new ArrayList<>()).add(row);
+        }
+
+        if (byAuthor.isEmpty()) {
+            return new ChatResult(List.of(IntentCategory.DAILY_STATUS),
+                    "目前沒有可檢視的最新團隊工作進度。", List.of(), ChatStatus.SUCCESS);
+        }
+
+        StringBuilder answer = new StringBuilder("各位同仁的最新工作進度：");
+        List<ChatSource> sources = new ArrayList<>();
+        byAuthor.forEach((author, tasks) -> {
+            long completed = tasks.stream().filter(task -> task.progressPercent() >= 100).count();
+            int totalProgress = tasks.stream().mapToInt(DailyReportSqlRepository.TaskRow::progressPercent).sum();
+            double averageProgress = (double) totalProgress / tasks.size();
+            String reportDate = tasks.get(0).reportDate().toString();
+            answer.append("\n\n").append(author)
+                    .append("（最新日報 ").append(reportDate).append("；完成 ")
+                    .append(completed).append('/').append(tasks.size()).append(" 項，")
+                    .append(String.format(Locale.ROOT, "%.1f", completed * 100.0 / tasks.size()))
+                    .append("%；平均進度 ")
+                    .append(String.format(Locale.ROOT, "%.1f", averageProgress)).append("%）");
+            for (DailyReportSqlRepository.TaskRow task : tasks) {
+                answer.append("\n- ").append(task.taskName()).append("：")
+                        .append(task.progressPercent()).append('%');
+                if (task.blocked()) {
+                    answer.append("（卡關）");
+                }
+            }
+            sources.add(new ChatSource("同仁最新日報", tasks.get(0).reportId(), null));
+        });
+        return new ChatResult(List.of(IntentCategory.DAILY_STATUS), answer.toString(), sources, ChatStatus.SUCCESS);
+    }
+
+    private static boolean isPrivilegedRole(String role) {
+        return "MANAGER".equalsIgnoreCase(role) || "ADMIN".equalsIgnoreCase(role);
     }
 
     /**
@@ -665,6 +781,20 @@ public class ChatAssistantService {
         }
         String own = authorResolver.resolve(SecurityContextHolder.getContext().getAuthentication()).orElse(null);
         return !mentioned.equals(own);
+    }
+
+    private String unknownQuotedAuthor(String query) {
+        if (dailyReportRepository == null || !StringUtils.hasText(query)) {
+            return null;
+        }
+        Matcher matcher = QUOTED_PERSON_PATTERN.matcher(query);
+        if (!matcher.find()) {
+            return null;
+        }
+        if (dailyReportRepository.findAuthors().stream().anyMatch(query::contains)) {
+            return null;
+        }
+        return matcher.group(1);
     }
 
     private boolean hasManagerOnlyDailyReportMatch(String query) {
@@ -884,37 +1014,45 @@ public class ChatAssistantService {
             String answer,
             List<ChatSource> references,
             ChatStatus status,
-            ActionCard action) {
+            ActionCard action,
+            List<DelegatedHandoverSummary.ProgressPoint> progressTrend) {
         public ChatResult {
             intents = List.copyOf(intents);
             references = references == null ? List.of() : List.copyOf(references);
+            progressTrend = progressTrend == null ? List.of() : List.copyOf(progressTrend);
             Objects.requireNonNull(status, "status must not be null");
         }
 
         public ChatResult(
+                List<IntentCategory> intents, String answer, List<ChatSource> references,
+                ChatStatus status, ActionCard action) {
+            this(intents, answer, references, status, action, List.of());
+        }
+
+        public ChatResult(
                 List<IntentCategory> intents, String answer, List<ChatSource> references, ChatStatus status) {
-            this(intents, answer, references, status, null);
+            this(intents, answer, references, status, null, List.of());
         }
 
         public ChatResult(List<IntentCategory> intents, String answer, List<ChatSource> references) {
-            this(intents, answer, references, ChatStatus.SUCCESS, null);
+            this(intents, answer, references, ChatStatus.SUCCESS, null, List.of());
         }
 
         public ChatResult(List<IntentCategory> intents, String answer) {
-            this(intents, answer, List.of(), ChatStatus.SUCCESS);
+            this(intents, answer, List.of(), ChatStatus.SUCCESS, null, List.of());
         }
 
         public ChatResult(
                 List<IntentCategory> intents, String answer, ChatStatus status) {
-            this(intents, answer, List.of(), status);
+            this(intents, answer, List.of(), status, null, List.of());
         }
 
         public ChatResult(IntentCategory intent, String answer) {
-            this(List.of(intent), answer, List.of(), ChatStatus.SUCCESS);
+            this(List.of(intent), answer, List.of(), ChatStatus.SUCCESS, null, List.of());
         }
 
         public ChatResult(IntentCategory intent, String answer, ChatStatus status) {
-            this(List.of(intent), answer, List.of(), status);
+            this(List.of(intent), answer, List.of(), status, null, List.of());
         }
 
         public IntentCategory intent() {

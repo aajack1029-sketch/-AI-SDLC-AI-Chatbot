@@ -105,6 +105,55 @@ class ChatControllerTests {
     }
 
     @Test
+    void managerCanRequestAllColleaguesDailyProgress() throws Exception {
+        ChatAssistantService assistantService = mockChatAssistantService();
+        String conversationId = UUID.randomUUID().toString();
+        String query = "各位同仁的工作進度";
+        String answer = "各位同仁的最新工作進度：林小華（完成 1/2 項）。";
+        doReturn(new ChatAssistantService.ChatResult(
+                        List.of(IntentCategory.DAILY_STATUS), answer, List.of(), ChatStatus.SUCCESS))
+                .when(assistantService)
+                .respondForUser("firebase-test-uid", conversationId, query, "MANAGER");
+
+        createMockMvcWithRoleClaims(assistantService, "MANAGER")
+                .perform(post("/api/v1/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"%s","conversationId":"%s"}
+                                """.formatted(query, conversationId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("SUCCESS"))
+                .andExpect(jsonPath("$.intent").value("DAILY_STATUS"))
+                .andExpect(jsonPath("$.answer").value(answer));
+
+        verify(assistantService).respondForUser(
+                "firebase-test-uid", conversationId, query, "MANAGER");
+    }
+
+    @Test
+    void adminCanOnlyUseTheTeamDailyStatusQuery() throws Exception {
+        ChatAssistantService assistantService = mockChatAssistantService();
+        String conversationId = UUID.randomUUID().toString();
+        String query = "各位同仁的工作進度";
+        doReturn(new ChatAssistantService.ChatResult(
+                        List.of(IntentCategory.DAILY_STATUS), "團隊摘要", List.of(), ChatStatus.SUCCESS))
+                .when(assistantService)
+                .respondForUser("firebase-test-uid", conversationId, query, "ADMIN");
+
+        createMockMvcWithRoleClaims(assistantService, "ADMIN")
+                .perform(post("/api/v1/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"message":"%s","conversationId":"%s"}
+                                """.formatted(query, conversationId)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.intent").value("DAILY_STATUS"));
+
+        verify(assistantService).respondForUser(
+                "firebase-test-uid", conversationId, query, "ADMIN");
+    }
+
+    @Test
     void rejectsMalformedConversationIds() throws Exception {
         ChatAssistantService assistantService = mockChatAssistantService();
 
@@ -204,6 +253,26 @@ class ChatControllerTests {
                 .andExpect(jsonPath("$.references[0].reference").value("issue #12"))
                 .andExpect(jsonPath("$.references[0].url")
                         .value("https://github.com/example/repo/issues/12"));
+    }
+
+    @Test
+    void returnsHandoverProgressTrendInTheChatResponse() throws Exception {
+        ChatAssistantService assistantService = mockChatAssistantService();
+        var point = new com.example.demo.report.DelegatedHandoverSummary.ProgressPoint(
+                "PRJ-01", java.time.LocalDate.of(2026, 12, 9), 65.0, "API 整合");
+        when(assistantService.respond("林小華的進度", "DEVELOPER"))
+                .thenReturn(new ChatAssistantService.ChatResult(
+                        List.of(IntentCategory.HANDOVER_SUMMARY), "交接進度",
+                        List.of(), ChatStatus.SUCCESS, null, List.of(point)));
+
+        createMockMvc(assistantService).perform(post("/api/v1/chat/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"林小華的進度\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.progressTrend[0].projectId").value("PRJ-01"))
+                .andExpect(jsonPath("$.progressTrend[0].date").value("2026-12-09"))
+                .andExpect(jsonPath("$.progressTrend[0].progress").value(65.0))
+                .andExpect(jsonPath("$.progressTrend[0].taskName").value("API 整合"));
     }
 
     @Test
@@ -454,6 +523,24 @@ class ChatControllerTests {
         return MockMvcBuilders.standaloneSetup(new ChatController(assistantService))
                 .defaultRequest(post("/").principal(new JwtAuthenticationToken(
                         jwt, List.of(new SimpleGrantedAuthority(role)))))
+                .setControllerAdvice(new ChatApiExceptionHandler())
+                .build();
+    }
+
+    private static MockMvc createMockMvcWithRoleClaims(
+            ChatAssistantService assistantService, String... roles) {
+        Instant now = Instant.now();
+        Jwt jwt = Jwt.withTokenValue("test-token")
+                .header("alg", "RS256")
+                .subject("firebase-test-uid")
+                .issuedAt(now)
+                .expiresAt(now.plusSeconds(300))
+                .claim("roles", List.of(roles))
+                .build();
+        JwtAuthenticationToken authentication = (JwtAuthenticationToken) new SecurityConfig()
+                .jwtAuthenticationConverter().convert(jwt);
+        return MockMvcBuilders.standaloneSetup(new ChatController(assistantService))
+                .defaultRequest(post("/").principal(authentication))
                 .setControllerAdvice(new ChatApiExceptionHandler())
                 .build();
     }

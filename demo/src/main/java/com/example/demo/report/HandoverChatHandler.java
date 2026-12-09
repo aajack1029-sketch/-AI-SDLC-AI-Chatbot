@@ -17,6 +17,8 @@ import org.springframework.util.StringUtils;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -32,9 +34,20 @@ public class HandoverChatHandler {
 
     static final int MAX_LISTED_TASKS = 10;
 
+    private static final Pattern PROJECT_ID_PATTERN =
+            Pattern.compile("\\b[A-Z][A-Z0-9]*(?:-[A-Z0-9]+)+\\b", Pattern.CASE_INSENSITIVE);
     private static final String ADVICE_PROMPT = PromptLibrary.load("handover-advice");
 
-    public record Reply(String answer, ChatStatus status) {}
+    public record Reply(
+            String answer, ChatStatus status, List<DelegatedHandoverSummary.ProgressPoint> progressTrend) {
+        public Reply {
+            progressTrend = progressTrend == null ? List.of() : List.copyOf(progressTrend);
+        }
+
+        public Reply(String answer, ChatStatus status) {
+            this(answer, status, List.of());
+        }
+    }
 
     private final HandoverService handoverService;
     private final DailyReportSqlRepository repository;
@@ -75,16 +88,32 @@ public class HandoverChatHandler {
     /** 以目前請求的登入身分 (Firebase JWT) 對應作者，再產生交接摘要。 */
     public Reply handle(String userQuery, String role) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return handle(userQuery, role, authorResolver.resolve(authentication).orElse(null));
+        return handle(userQuery, role, authorResolver.resolve(authentication).orElse(null),
+                authorResolver.resolveUid(authentication).orElse(null));
     }
 
     Reply handle(String userQuery, String role, String requesterAuthor) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return handle(userQuery, role, requesterAuthor, authorResolver.resolveUid(authentication).orElse(null));
+    }
+
+    Reply handle(String userQuery, String role, String requesterAuthor, String delegateUid) {
         String requestedAuthor = detectAuthor(userQuery, repository.findAuthors()).orElse(null);
 
-        HandoverSummary summary;
+        HandoverView summary;
         try {
-            summary = handoverService.summarize(
-                    role, requesterAuthor, requestedAuthor, null, null, HandoverService.SortBy.PRIORITY);
+            boolean delegatedRequest = !"MANAGER".equalsIgnoreCase(role)
+                    && StringUtils.hasText(requestedAuthor)
+                    && (!StringUtils.hasText(requesterAuthor)
+                        || !requestedAuthor.trim().equals(requesterAuthor.trim()));
+            summary = delegatedRequest
+                    ? handoverService.summarizeForRequester(role, delegateUid,
+                            authorResolver.resolveEmail(
+                                    SecurityContextHolder.getContext().getAuthentication()).orElse(null),
+                            requesterAuthor, requestedAuthor, null, null,
+                            HandoverService.SortBy.PRIORITY, userQuery, detectProjectId(userQuery).orElse(null))
+                    : handoverService.summarize(
+                            role, requesterAuthor, requestedAuthor, null, null, HandoverService.SortBy.PRIORITY);
         } catch (AccessDeniedException exception) {
             return new Reply("在您的權限範圍內無法提供這份交接摘要：" + exception.getMessage(),
                     ChatStatus.RBAC_DENIED);
@@ -93,9 +122,18 @@ public class HandoverChatHandler {
                     ChatStatus.VALIDATION_ERROR);
         }
 
-        String facts = format(summary);
-        if (summary.totalTasks() == 0) {
-            return new Reply(facts, ChatStatus.SUCCESS);
+        String facts;
+        boolean noTasks;
+        if (summary instanceof DelegatedHandoverSummary delegated) {
+            facts = format(delegated);
+            noTasks = delegated.tasks().isEmpty();
+        } else {
+            HandoverSummary ownOrManager = (HandoverSummary) summary;
+            facts = format(ownOrManager);
+            noTasks = ownOrManager.totalTasks() == 0;
+        }
+        if (noTasks) {
+            return new Reply(facts, ChatStatus.SUCCESS, progressTrendOf(summary));
         }
 
         String advice = null;
@@ -107,7 +145,13 @@ public class HandoverChatHandler {
         String answer = StringUtils.hasText(advice)
                 ? facts + "\n\n💡 交接建議\n" + advice.trim()
                 : facts;
-        return new Reply(answer, ChatStatus.SUCCESS);
+        return new Reply(answer, ChatStatus.SUCCESS, progressTrendOf(summary));
+    }
+
+    private static List<DelegatedHandoverSummary.ProgressPoint> progressTrendOf(HandoverView summary) {
+        return summary instanceof DelegatedHandoverSummary delegated
+                ? delegated.progressTrend()
+                : List.of();
     }
 
     /** 問題中出現的作者姓名 (取最長的比對)；沒有提到任何人時回傳空值，代表查自己。 */
@@ -119,6 +163,15 @@ public class HandoverChatHandler {
                 .filter(StringUtils::hasText)
                 .filter(userQuery::contains)
                 .max(Comparator.comparingInt(String::length));
+    }
+
+    static Optional<String> detectProjectId(String userQuery) {
+        if (!StringUtils.hasText(userQuery)) {
+            return Optional.empty();
+        }
+        Matcher matcher = PROJECT_ID_PATTERN.matcher(userQuery);
+        return matcher.find() ? Optional.of(matcher.group().toUpperCase(java.util.Locale.ROOT))
+                : Optional.empty();
     }
 
     static String format(HandoverSummary summary) {
@@ -176,6 +229,23 @@ public class HandoverChatHandler {
                     .collect(Collectors.joining("、")));
             if (done.size() > MAX_LISTED_TASKS) {
                 text.append(" 等 %d 項".formatted(done.size()));
+            }
+        }
+        return text.toString();
+    }
+
+    private static String format(DelegatedHandoverSummary summary) {
+        if (summary.tasks().isEmpty()) {
+            return "在您的代理授權範圍內未找到相關紀錄。";
+        }
+        StringBuilder text = new StringBuilder("【代理交接任務】");
+        for (DelegatedHandoverSummary.DelegatedTask task : summary.tasks()) {
+            text.append("\n- 專案 ").append(task.projectId())
+                    .append("：").append(task.taskName())
+                    .append("，進度 ").append(task.progressPercent()).append("%")
+                    .append("，優先度 ").append(task.priority());
+            if (StringUtils.hasText(task.blocker())) {
+                text.append("，卡關：").append(task.blocker());
             }
         }
         return text.toString();

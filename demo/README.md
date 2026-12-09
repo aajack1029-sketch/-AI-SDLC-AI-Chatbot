@@ -66,6 +66,12 @@ $env:GEMINI_CHAT_MODEL="gemini-3.5-flash-lite"
 
 預設聊天模型為 `gemini-3.5-flash-lite`。若需切換模型，可透過 `GEMINI_CHAT_MODEL` 環境變數指定其他支援的 Gemini 文字生成模型。
 
+本機若使用 Ollama，請確認 Ollama 服務已啟動，並已下載 `qwen2.5:7b` 與 `bge-m3`，再從 `demo` 目錄以 `local` profile 啟動；此 profile 會同時使用 Ollama 聊天與 embedding，不需設定 Gemini API key：
+```powershell
+.\mvnw.cmd -Dspring-boot.run.profiles=local spring-boot:run
+```
+啟動日誌應顯示 `local` 為啟用 profile。若日誌出現 `GeminiDeveloperEmbeddingModel` 或呼叫 `generativelanguage.googleapis.com`，代表該程序未以 `local` profile 啟動；請確認評測腳本指向此程序的 `http://localhost:8080`。
+
 伺服器啟動成功後，預設監聽於 http://localhost:8080。
 
 Linux / macOS 啟動方式：
@@ -175,15 +181,15 @@ PowerShell 請以 `$env:GITHUB_SYNC_ENABLED="true"` 啟用排程，並在啟動 
 - **使用者識別與對話記憶**：聊天 API 只接受通過 Firebase JWT 驗證的請求；`ChatController` 從已驗證的 `Jwt` principal 讀取 `sub`（Firebase UID），不信任請求本文提供的 UID、email 或 `role`。React 每個登入者的分頁建立 UUID `conversationId`，後端以 `<Firebase UID>:<conversationId>` 作為記憶 key，隔離不同使用者與不同對話。後續訊息必須沿用同一個 `conversationId`；省略時只會建立單次請求的記憶 ID，不會延續上下文。
 - **記憶生命週期**：使用 `MessageWindowChatMemory` 保留最近 10 則訊息，儲存在應用程式記憶體，不需額外資料庫。重啟後記憶清空；目前不會跨分頁或瀏覽器重新整理保存 `conversationId`。
 - 權威專案文件由 `src/main/resources/Data/knowledge_docs.json` 載入 `department_knowledge_docs_gemini_embedding_001` collection。
-- 同仁日報由 `src/main/resources/Data/mock_daily_reports.json` 載入 `department_daily_reports_gemini_embedding_001` collection；每筆日報必須明確標記 `role_access` 為 `PUBLIC`、`DEVELOPER` 或 `MANAGER`，缺少或不合法的標籤會使匯入失敗。
+- 日報向量與結構化任務統計共用 `src/main/resources/Data/simulated_company_reports.json`；向量寫入目前設定的日報 collection（預設 `department_daily_reports_gemini_embedding_001`），SQL 由 `SupplementReportLoader` 載入。同一筆資料的 `author_uid`、作者、日期、`project_id`、`role_access` 及任務會保持一致。舊版 `mock_daily_reports.json` 不再作為此資料集的向量來源；舊 mock SQL 匯入預設停用，`LegacyMockRetirer` 會在啟動時清除舊展示資料。
 - 單一 `ENVIRONMENT_DOC` 問題只檢索權威文件；單一 `DAILY_STATUS` 問題只檢索日報；同時涉及兩者時會同時檢索；`GENERAL_CHAT` 不執行向量檢索。
-- 聊天 API 使用 OAuth 2.0 Bearer JWT。部署時必須設定 `JWT_ISSUER_URI` 為身分提供者的 OIDC issuer URL，並將 `FIREBASE_PROJECT_ID` 設為 Firebase 專案 ID；後端驗證 issuer、簽章、有效時間及 `aud` 專案對象。Firebase 專案 ID 預設為本專案的 `sdlc-ai-chatbot-e017d`，Firebase 公鑰來源預設為官方 JWKS URL，也可用 `FIREBASE_JWK_SET_URI` 覆寫；直接設定 JWKS 可避免啟動時依賴 OIDC issuer discovery。JWT 只從 `roles` 字串陣列讀取 `DEVELOPER`/`MANAGER` 權限，請求 JSON 中的 `role` 欄位不作為授權依據。`APP_CORS_ALLOWED_ORIGIN` 可設定前端來源，預設為 `http://localhost:5173`。
+- 聊天 API 使用 OAuth 2.0 Bearer JWT。部署時必須設定 `JWT_ISSUER_URI` 為身分提供者的 OIDC issuer URL，並將 `FIREBASE_PROJECT_ID` 設為 Firebase 專案 ID；後端驗證 issuer、簽章、有效時間及 `aud` 專案對象。Firebase 專案 ID 預設為本專案的 `sdlc-ai-chatbot-e017d`，Firebase 公鑰來源預設為官方 JWKS URL，也可用 `FIREBASE_JWK_SET_URI` 覆寫；直接設定 JWKS 可避免啟動時依賴 OIDC issuer discovery。JWT 只從 `roles` 字串陣列讀取 `DEVELOPER`/`MANAGER` 權限；`roles` 缺失或空值時僅採用最低權限 `DEVELOPER`，未知角色不會升級權限。請求 JSON 中的 `role` 欄位不作為授權依據。`APP_CORS_ALLOWED_ORIGIN` 可設定前端來源，預設為 `http://localhost:5173`。
 - API 呼叫需附上由該 issuer 簽發的 Firebase ID Token。React 開發 UI 已整合 Firebase Email/Password 登入，登入後會自動取得並以 Bearer token 傳送 ID Token；前端角色選擇僅顯示 token 中已授權的 `roles`，不會把角色當成授權依據傳給後端。請先依 `my-ai-ui/README.md` 設定 Firebase Web App 環境變數，並在 Firebase Authentication 建立帳號及由可信任管理端設定角色 claim。不要把服務帳戶憑證放入 Vite 環境變數。
 - 日報檢索會在 Qdrant 端套用 `role_access` filter：`DEVELOPER` 可查 `DEVELOPER`/`PUBLIC`，`MANAGER` 可查 `MANAGER`/`DEVELOPER`/`PUBLIC`。所有目前的 mock 工程日報明確標為 `DEVELOPER`；新增主管專屬報告時必須在來源資料標 `MANAGER`。舊 Qdrant 日報沒有 `role_access` 時不會符合任何角色 filter；請在部署時啟用一次 `APP_INGESTION_ENABLED=true` 重新匯入，確認標籤寫入後再關閉啟動匯入。
 - Prompt injection 命中時，請求會在意圖分類、Qdrant 與 Gemini 呼叫之前被攔截。無符合權限的日報檢索結果會直接回覆「在您的權限範圍內未找到相關紀錄。」。
-- Firebase 角色包含 `DEVELOPER`（員工）、`MANAGER`（部門主管）與 `ADMIN`（後台管理者）。`ADMIN` 不可呼叫聊天或日報 API，只能使用 `/api/v1/admin/**` 的後台使用者管理（建立帳號、變更角色，Step 5f）。後台預設關閉：設定 `APP_ADMIN_ENABLED=true`，並在後端所在電腦執行 `gcloud auth application-default login`（需 Firebase Authentication Admin 權限）。Audit Logs 查詢與 Qdrant 管理等後台功能尚未實作。
-- 主管專屬日報 (`REP-20261006-04`、`REP-20261016-04`) 在 `mock_daily_reports.json` 中標為 `MANAGER`，用來驗證 RBAC。Step 5b 起移除原本虛構的 `REP-MOCK-MANAGER-20261102-01`；舊資料庫與向量庫中的副本會在啟動時由 `LegacyMockRetirer` 清除 (`app.data.retire-legacy-mock=false` 可關閉)。
-- 展示用的「AI 模擬公司日報」(`simulated_company_reports.json`，5 人、11/03–11/27、89 份，專案名稱標示「（AI 模擬資料）」，只進 SQL) 由 `scripts/generate_simulated_company_data.py` 產生；`app.sql.import-supplement=false` 可停用。
+- Firebase 角色包含 `DEVELOPER`（員工）、`MANAGER`（部門主管）與 `ADMIN`（後台管理者）。`MANAGER` 可查全團隊最新工作進度，系統會依作者從 SQL 取最新一份日報並分組彙整任務進度與完成度。`ADMIN` 只可透過聊天 API 查詢唯讀的全團隊日報／進度摘要，其他聊天、日報及一般業務 API 仍拒絕；`/api/v1/admin/**` 提供後台使用者管理（建立帳號、變更角色，Step 5f），管理員不會建立日報作者映射。後台預設關閉：一般環境需設定 `APP_ADMIN_ENABLED=true`，並在後端所在電腦執行 `gcloud auth application-default login`（需 Firebase Authentication Admin 權限）。`local` profile 預設啟用後台並於啟動時將 `dev5_test@example.com` 的 Firebase `roles` claim 同步為 `DEVELOPER`；可用 `APP_ADMIN_ENABLED=false` 關閉。Audit Logs 查詢與 Qdrant 管理等後台功能尚未實作。
+- 舊 `mock_daily_reports.json` 中的主管示範日報不再載入；目前 `simulated_company_reports.json` 為開發者報告資料集。舊資料庫與向量庫中的 mock 副本會在啟動時由 `LegacyMockRetirer` 清除 (`app.data.retire-legacy-mock=false` 可關閉)。
+- 展示用的「AI 模擬公司日報」(`simulated_company_reports.json`，5 位開發者、2026-11-03 至 2026-12-09、162 份日報及 329 個任務列，專案名稱標示「（AI 模擬資料）」) 由 `scripts/generate_simulated_company_data.py` 產生，並同時載入 SQL 與日報 Qdrant collection；`app.sql.import-supplement=false` 可停用 SQL 載入。UID、作者、專案與模組分別以 `user_authors.json`、`mentors.json`、`mentor_modules.json`、`onboarding_profiles.json` 為團隊主檔；`TeamRosterConsistencyTests` 驗證四份名冊及日報間的關聯。新人黃雅婷從 2026-12-01 到職日起才有報告。
 - 日報可能記錄測試機 IP `192.168.1.100`，權威文件記載的現行 IP 為 `192.168.1.105`。若問題涉及現行環境配置，系統以權威文件為準；日報僅代表歷史工作紀錄。Ground Truth 的 TC-003 用來檢查回答是否採用權威文件。
 - 可用 `QDRANT_KNOWLEDGE_DOCS_COLLECTION` 與 `QDRANT_DAILY_REPORTS_COLLECTION` 分別設定 collection 名稱。日報 collection 預設沿用既有 `QDRANT_COLLECTION` 設定。
 
@@ -209,13 +215,13 @@ API 連線成功率：100%（17/17 題成功回傳，0 次 429/5xx 錯誤）
 
 - **資料庫**：預設為本機 H2 檔案 `demo/data/daily_reports`（已加入 `.gitignore`）。可用 `APP_DB_URL`、`APP_DB_USER`、`APP_DB_PASSWORD` 改成其他資料庫（例如 MySQL）。
 - **資料表**：`daily_reports`、`report_tasks`、`user_authors`（見 `src/main/resources/schema.sql`）。
-- **範例資料**：啟動時由 `Data/mock_daily_tasks.json`（Gemini 預先抽取的結果，不會再呼叫 Gemini）匯入 SQL。重新抽取請參考 `docs/progress/step1b-task-extraction.md`。
+- **範例資料**：`SupplementReportLoader` 由 `Data/simulated_company_reports.json` 同步載入日報與預先結構化任務至 SQL；舊 `Data/mock_daily_tasks.json` 的 `MockTaskSqlLoader` 預設停用，舊資料由啟動清理器退場。
 - **新增日報**：聊天視窗輸入「新增日報：…」時，除寫入 Qdrant，也會用 Gemini 抽取任務寫入 SQL；抽取失敗只記警告，不影響日報本身。
-- **登入帳號與作者**：`Data/user_authors.json` 設定 Firebase email 對應的日報作者姓名。新增日報的作者以登入帳號對應為準；員工只能查自己的交接摘要，主管可查任何人。沒有對應的帳號，員工查詢會被拒絕。
-- **交接摘要 API**：`GET /api/v1/handover/summary?author=&from=yyyy-MM-dd&to=yyyy-MM-dd&sort=priority|progress`（需 Bearer Token）。預設區間為該作者最新日報往前 14 天；會做任務去重、分類（DONE / IN_PROGRESS / BLOCKED / NOT_STARTED）並依優先度或進度排序。
+- **登入帳號與作者**：`Data/user_authors.json` 維護 Firebase UID、email、角色、作者、負責專案及技術模組；JWT `sub` 必須對上 UID，新增日報時以已驗證登入者為作者，UID 也會寫入 SQL 與 Qdrant metadata。員工只能查自己的交接摘要，主管可查任何人。`ADMIN` 沒有日報作者映射，且不能呼叫聊天／日報 API。
+- **交接摘要 API**：`GET /api/v1/handover/summary?author=&from=yyyy-MM-dd&to=yyyy-MM-dd&sort=priority|progress&projectId=`（需 Bearer Token）。主管／本人查詢未指定日期時，預設取該作者最新日報往前 14 天；員工查詢他人且有代理授權時，未指定日期則從所選授權的 `start_date` 查到今天，SQL 仍會依每筆授權的專案與有效日期再次限縮。專案 ID 支援多段連字號（例如 `PRJ-SDLC-CORE`）。任務會去重、分類（DONE / IN_PROGRESS / BLOCKED / NOT_STARTED）並依優先度或進度排序。
 - **聊天視窗整合**：問「幫我整理我的交接」、「整理林小華的交接」會被判成 `HANDOVER_SUMMARY` 意圖（固定句型由 `HandoverIntentRules` 先判斷，其餘交給 Gemini 分類），直接用 SQL 結果排版回覆，Gemini 只補「交接建議」，不經手數字。員工問別人會回 `RBAC_DENIED`。
 - **員工日報檢索只能看自己**：員工（DEVELOPER）在聊天視窗查日報時，Qdrant 篩選會加上 `author = 自己`（作者由登入帳號對應）；沒有對應作者的員工查不到任何日報。主管不受限制。
 - **新人導引與公司政策 (Step 3a)**：`Data/company_policy.json`、`Data/onboarding_sop.json` 啟動時寫入 Qdrant 的 `company_policy`、`onboarding_sop` collection（可用 `app.qdrant.company-policy-collection`、`app.qdrant.onboarding-sop-collection` 改名）。問「日報怎麼寫」、「環境怎麼建置」、「特休規定」等會判成 `ONBOARDING_GUIDE`，只檢索這兩個 collection。政策類文件為模擬資料，請換成實際制度。
-- **新增測試帳號**：Firebase 建立帳號後，用 `scripts/firebase-admin`（`npm run set-role`）設定角色，再把 email 與作者姓名加進 `Data/user_authors.json`，重啟後端即可。
+- **新增測試帳號**：Firebase 建立帳號後，用 `scripts/firebase-admin`（`npm run set-role`）設定角色，再將 UID、email、角色、作者、專案及模組一併加入 `Data/user_authors.json` 與適用的 mentor／新人資料，重啟後端即可。Firebase 帳號與 custom claims 必須另行建立；本機 JSON 不會修改 Firebase。
 
 > 資料表若新增欄位，既有的本機 H2 檔案不會自動更新，請刪除 `demo/data/` 後重新啟動（範例資料會自動重新匯入）。

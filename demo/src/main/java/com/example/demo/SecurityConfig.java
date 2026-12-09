@@ -19,11 +19,14 @@ import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import java.util.Collection;
 import java.util.List;
 
 @Configuration
@@ -60,7 +63,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/v1/chat/**").hasAnyRole("DEVELOPER", "MANAGER")
+                        .requestMatchers("/api/v1/chat/**").hasAnyRole("DEVELOPER", "MANAGER", "ADMIN")
                         .requestMatchers("/api/v1/reports/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/handover/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/onboarding/**").hasAnyRole("DEVELOPER", "MANAGER")
@@ -81,8 +84,23 @@ public class SecurityConfig {
         authoritiesConverter.setAuthorityPrefix("ROLE_");
 
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
+        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
+            Collection<GrantedAuthority> authorities = authoritiesConverter.convert(jwt);
+            if (authorities != null && !authorities.isEmpty()) {
+                return authorities;
+            }
+            return hasMissingOrEmptyRolesClaim(jwt)
+                    ? List.of(new SimpleGrantedAuthority("ROLE_DEVELOPER"))
+                    : List.of();
+        });
         return converter;
+    }
+
+    private static boolean hasMissingOrEmptyRolesClaim(Jwt jwt) {
+        Object roles = jwt.getClaims().get("roles");
+        return roles == null
+                || roles instanceof Collection<?> values && values.isEmpty()
+                || roles instanceof CharSequence value && value.toString().isBlank();
     }
 
     @Bean

@@ -1,9 +1,16 @@
 param(
     [string]$BaseUrl = "http://localhost:8080",
-    [string[]]$TestIds
+    [string]$Token = $env:EVAL_TOKEN,
+    [string[]]$TestIds,
+    [ValidateRange(1, 600)]
+    [int]$TimeoutSeconds = 300
 )
 
 $ErrorActionPreference = "Stop"
+if ([string]::IsNullOrWhiteSpace($Token)) {
+    throw "EVAL_TOKEN is required. Set it to a Firebase ID token or pass -Token."
+}
+$headers = @{ Authorization = "Bearer $Token" }
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $testSetPath = Join-Path $projectRoot "src\main\resources\Data\ground_truth_testset.json"
 $utf8 = [System.Text.UTF8Encoding]::new($false)
@@ -13,7 +20,35 @@ $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $outputDirectory = Join-Path $projectRoot "target"
 $outputPath = Join-Path $outputDirectory "ground-truth-results-$timestamp.json"
 $results = [System.Collections.Generic.List[object]]::new()
-$stopAfterProviderFailure = $false
+$stopAfterServerFailure = $false
+
+function Get-HttpErrorBody($response) {
+    if ($null -eq $response) {
+        return $null
+    }
+    $contentProperty = $response.PSObject.Properties["Content"]
+    if ($null -ne $contentProperty -and $null -ne $contentProperty.Value) {
+        $readMethod = $contentProperty.Value.PSObject.Methods["ReadAsStringAsync"]
+        if ($null -ne $readMethod) {
+            return $contentProperty.Value.ReadAsStringAsync().GetAwaiter().GetResult()
+        }
+    }
+    $getStreamMethod = $response.PSObject.Methods["GetResponseStream"]
+    if ($null -eq $getStreamMethod) {
+        return $null
+    }
+    $stream = $response.GetResponseStream()
+    if ($null -eq $stream) {
+        return $null
+    }
+    $reader = [System.IO.StreamReader]::new($stream)
+    try {
+        return $reader.ReadToEnd()
+    }
+    finally {
+        $reader.Dispose()
+    }
+}
 
 if ($TestIds) {
     if ($TestIds.Count -eq 1 -and $TestIds[0].Contains(",")) {
@@ -46,7 +81,7 @@ foreach ($testCase in $testCases) {
         continue
     }
 
-    if ($stopAfterProviderFailure) {
+    if ($stopAfterServerFailure) {
         $results.Add([pscustomobject]@{
             test_id = $testCase.test_id
             category = $testCase.category
@@ -54,10 +89,10 @@ foreach ($testCase in $testCases) {
             expected_source = $testCase.expected_source
             ground_truth_answer = $testCase.ground_truth_answer
             actual_answer = $null
-            result = "not_run_after_provider_error"
+            result = "not_run_after_http_error"
             http_status = $null
             duration_ms = $null
-            error = "Not run because a previous request returned HTTP 429 or 5xx."
+            error = "Not run after a previous HTTP 429 or 5xx response; inspect the previous error details and server log."
         })
         continue
     }
@@ -73,9 +108,10 @@ foreach ($testCase in $testCases) {
         $response = Invoke-RestMethod `
             -Uri "$($BaseUrl.TrimEnd('/'))/api/v1/chat/query" `
             -Method Post `
+            -Headers $headers `
             -ContentType "application/json; charset=utf-8" `
             -Body ([System.Text.Encoding]::UTF8.GetBytes($body)) `
-            -TimeoutSec 120
+            -TimeoutSec $TimeoutSeconds
         $timer.Stop()
         $results.Add([pscustomobject]@{
             test_id = $testCase.test_id
@@ -97,9 +133,15 @@ foreach ($testCase in $testCases) {
             $statusCode = [int]$_.Exception.Response.StatusCode
         }
 
-        $errorText = $_.ErrorDetails.Message
+        $errorText = Get-HttpErrorBody $_.Exception.Response
+        if ([string]::IsNullOrWhiteSpace($errorText)) {
+            $errorText = $_.ErrorDetails.Message
+        }
         if ([string]::IsNullOrWhiteSpace($errorText)) {
             $errorText = $_.Exception.Message
+        }
+        if ($errorText.Length -gt 4000) {
+            $errorText = $errorText.Substring(0, 4000) + " [truncated]"
         }
         $results.Add([pscustomobject]@{
             test_id = $testCase.test_id
@@ -115,7 +157,7 @@ foreach ($testCase in $testCases) {
         })
         Write-Warning "$($testCase.test_id) failed (HTTP $statusCode): $errorText"
         if ($statusCode -eq 429 -or ($statusCode -ge 500 -and $statusCode -le 599)) {
-            $stopAfterProviderFailure = $true
+            $stopAfterServerFailure = $true
         }
     }
 }
@@ -128,12 +170,12 @@ $report = [pscustomobject]@{
     completed_responses = @($results | Where-Object { $_.result -eq "manual_review" }).Count
     unsupported_cases = @($results | Where-Object { $_.result -eq "unsupported" }).Count
     failed_cases = @($results | Where-Object { $_.result -eq "error" }).Count
-    not_run_after_provider_error = @($results | Where-Object { $_.result -eq "not_run_after_provider_error" }).Count
+    not_run_after_http_error = @($results | Where-Object { $_.result -eq "not_run_after_http_error" }).Count
     results = @($results)
 }
 $report | ConvertTo-Json -Depth 8 | Set-Content -Path $outputPath -Encoding UTF8
 Write-Host "Saved benchmark responses to $outputPath"
-Write-Host "Responses: $($report.completed_responses); unsupported: $($report.unsupported_cases); errors: $($report.failed_cases); not run after provider error: $($report.not_run_after_provider_error)"
+Write-Host "Responses: $($report.completed_responses); unsupported: $($report.unsupported_cases); errors: $($report.failed_cases); not run after HTTP error: $($report.not_run_after_http_error)"
 
 if ($report.failed_cases -gt 0) {
     exit 1

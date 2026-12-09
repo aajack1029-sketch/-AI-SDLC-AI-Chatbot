@@ -59,14 +59,17 @@ class SimulatedCompanyDataTests {
 
         for (Map<String, Object> report : reports) {
             LocalDate date = LocalDate.parse((String) report.get("date"));
-            assertThat(date).isBetween(LocalDate.parse("2026-11-03"), LocalDate.parse("2026-11-27"));
+            assertThat(date).isBetween(LocalDate.parse("2026-11-03"), LocalDate.parse("2026-12-09"));
             assertThat(date.getDayOfWeek()).isNotIn(DayOfWeek.SATURDAY, DayOfWeek.SUNDAY);
             assertThat(report.get("role_access")).isEqualTo("DEVELOPER");
             assertThat((String) report.get("project")).endsWith("（AI 模擬資料）");
+            assertThat(report.get("author_uid")).isNotNull();
+            assertThat((String) report.get("project_id"))
+                    .isIn("PRJ-SDLC-CORE", "PRJ-SEC-AUDIT", "PRJ-INFRA-OPS", "PRJ-ANALYTICS");
             assertThat((List<?>) report.get("tasks")).isNotEmpty();
             assertThat(ids.add((String) report.get("report_id"))).as("重複的 report_id").isTrue();
         }
-        assertThat(reports).hasSize(89);
+        assertThat(reports).hasSize(162);
     }
 
     @Test
@@ -79,13 +82,12 @@ class SimulatedCompanyDataTests {
 
         assertThat(datesByAuthor.keySet()).containsExactlyInAnyOrder("陳大明", "林小華", "張威廉", "黃雅婷", "李哲宇");
         assertThat(datesByAuthor.get("陳大明")).doesNotContain("2026-11-12").contains("2026-11-11", "2026-11-13");
-        assertThat(datesByAuthor.get("黃雅婷")).doesNotContain("2026-11-04", "2026-11-27");
-        // 19 個工作日，各自扣掉請假日
-        assertThat(datesByAuthor.get("陳大明")).hasSize(18);
-        assertThat(datesByAuthor.get("林小華")).hasSize(18);
-        assertThat(datesByAuthor.get("張威廉")).hasSize(18);
-        assertThat(datesByAuthor.get("李哲宇")).hasSize(18);
-        assertThat(datesByAuthor.get("黃雅婷")).hasSize(17);
+        assertThat(datesByAuthor.get("林小華")).doesNotContain("2026-11-19");
+        assertThat(datesByAuthor.get("張威廉")).doesNotContain("2026-11-23");
+        assertThat(datesByAuthor.get("李哲宇")).doesNotContain("2026-11-16");
+        assertThat(datesByAuthor.get("黃雅婷"))
+                .allSatisfy(day -> assertThat(day).isBetween("2026-12-01", "2026-12-09"))
+                .contains("2026-12-01", "2026-12-09");
     }
 
     @Test
@@ -116,16 +118,18 @@ class SimulatedCompanyDataTests {
 
         StagnationService.Report report = service.detect("MANAGER", null, null, null);
 
-        assertThat(report.asOf()).isEqualTo(LocalDate.parse("2026-11-27"));
-        assertThat(report.items()).extracting(Item::author)
-                .containsExactly("陳大明", "黃雅婷", "李哲宇", "林小華", "張威廉");
-        assertThat(report.items().get(0).reasons()).containsExactly(Reason.NO_PROGRESS, Reason.BLOCKED);
-        assertThat(report.items().get(0).stagnantDays()).isEqualTo(18);
-        assertThat(report.items().get(2).reasons()).containsExactly(Reason.NO_PROGRESS);
-        assertThat(report.items().get(4).reasons()).containsExactly(Reason.CURRENTLY_BLOCKED);
-        assertThat(report.items().get(4).taskName()).isEqualTo("整理 API 文件");
-        // 完成的任務與「卡關後已解除」的任務不會被誤判
+        assertThat(report.asOf()).isEqualTo(LocalDate.parse("2026-12-09"));
         assertThat(report.items()).extracting(Item::taskName)
-                .doesNotContain("串接外部驗證服務", "重構儀表板圖表元件", "建立 RAG 評測腳本");
+                .contains("等待外部安全審查回覆", "整理 Ollama 部署 Runbook");
+        Item blocked = report.items().stream()
+                .filter(item -> item.taskName().equals("等待外部安全審查回覆"))
+                .findFirst().orElseThrow();
+        assertThat(blocked.author()).isEqualTo("林小華");
+        assertThat(blocked.reasons()).containsExactly(Reason.NO_PROGRESS, Reason.BLOCKED);
+        Item stagnant = report.items().stream()
+                .filter(item -> item.taskName().equals("整理 Ollama 部署 Runbook"))
+                .findFirst().orElseThrow();
+        assertThat(stagnant.author()).isEqualTo("張威廉");
+        assertThat(stagnant.reasons()).containsExactly(Reason.NO_PROGRESS);
     }
 }

@@ -65,11 +65,14 @@ class VectorIngestionServiceTests {
 
         verify(dailyReportsVectorStore).add(argThat(documents ->
                 documents.size() == 1
-                        && "DEVELOPER".equals(documents.get(0).getMetadata().get("role_access"))));
+                        && "DEVELOPER".equals(documents.get(0).getMetadata().get("role_access"))
+                        && "PRJ-INFRA-OPS".equals(documents.get(0).getMetadata().get("project_id"))
+                        && "X8dZEok5sFYJpXPNJhuBG31Vw2y2"
+                                .equals(documents.get(0).getMetadata().get("author_uid"))));
     }
 
     @Test
-    void marksManagerPerformanceAuditReportsAsManagerOnly() throws Exception {
+    void indexesTheSameStructuredReportIdentityProjectAndProgressForSemanticSearch() throws Exception {
         VectorStore knowledgeDocsVectorStore = mock(VectorStore.class);
         VectorStore dailyReportsVectorStore = mock(VectorStore.class);
         VectorIngestionService service = new VectorIngestionService(
@@ -82,14 +85,22 @@ class VectorIngestionServiceTests {
 
         service.run();
 
-        verify(dailyReportsVectorStore, atLeastOnce()).add(argThat(documents ->
-                documents.stream().anyMatch(document ->
-                        "REP-20261006-04".equals(document.getMetadata().get("report_id"))
-                                && "MANAGER".equals(document.getMetadata().get("role_access")))));
-        verify(dailyReportsVectorStore, atLeastOnce()).add(argThat(documents ->
-                documents.stream().anyMatch(document ->
-                        "REP-20261016-04".equals(document.getMetadata().get("report_id"))
-                                && "MANAGER".equals(document.getMetadata().get("role_access")))));
+        org.mockito.ArgumentCaptor<List<Document>> added =
+                org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(dailyReportsVectorStore).add(added.capture());
+        assertThat(added.getValue()).hasSize(162);
+        Document dailyReport = added.getValue().stream()
+                .filter(document -> "REP-SC-20261209-07"
+                        .equals(document.getMetadata().get("report_id")))
+                .findFirst().orElseThrow();
+        assertThat(dailyReport.getMetadata())
+                .containsEntry("author", "林小華")
+                .containsEntry("author_uid", "h03g93AUWXMhp3BALOVHn8mct5n1")
+                .containsEntry("project", "PRJ-SEC-AUDIT")
+                .containsEntry("project_id", "PRJ-SEC-AUDIT")
+                .containsEntry("date", "2026-12-09")
+                .containsEntry("role_access", "DEVELOPER");
+        assertThat(dailyReport.getText()).contains("等待外部安全審查回覆", "25%", "卡關");
     }
 
     @Test
@@ -137,6 +148,11 @@ class VectorIngestionServiceTests {
     }
 
     private VectorIngestionService serviceWithExtractedReport(ReportTaskRecorder recorder, VectorStore reports) {
+        return serviceWithExtractedReport(recorder, reports, null);
+    }
+
+    private VectorIngestionService serviceWithExtractedReport(
+            ReportTaskRecorder recorder, VectorStore reports, String project) {
         ChatClient chatClient = mock(ChatClient.class, RETURNS_DEEP_STUBS);
         when(chatClient.prompt()
                         .system(anyString())
@@ -149,7 +165,8 @@ class VectorIngestionServiceTests {
                         LocalDate.of(2026, 11, 20),
                         RoleAccess.MANAGER,
                         "192.168.1.208",
-                        "完成金流模組測試"));
+                        "完成金流模組測試",
+                        project));
         VectorIngestionService service = new VectorIngestionService(
                 mock(VectorStore.class),
                 reports,
@@ -159,6 +176,38 @@ class VectorIngestionServiceTests {
                 0);
         service.setTaskRecorder(recorder);
         return service;
+    }
+
+    @Test
+    void persistsTheExtractedProjectForDelegationScopeChecks() {
+        ReportTaskRecorder recorder = mock(ReportTaskRecorder.class);
+        VectorStore reports = mock(VectorStore.class);
+        VectorIngestionService service = serviceWithExtractedReport(recorder, reports, "project-a");
+
+        ExtractedDailyReport result =
+                service.ingestRawReport("我是林小華，金流測試完成", RoleAccess.DEVELOPER);
+
+        assertThat(result.project()).isEqualTo("project-a");
+        verify(recorder).record(anyString(), eq(LocalDate.of(2026, 11, 20)),
+                eq("林小華"), eq("DEVELOPER"), eq("project-a"), eq("我是林小華，金流測試完成"));
+        verify(reports).add(org.mockito.ArgumentMatchers.argThat(documents ->
+                "project-a".equals(documents.get(0).getMetadata().get("project"))));
+    }
+
+    @Test
+    void persistsTheAuthenticatedUidInVectorMetadataAndSqlRecorderInput() {
+        ReportTaskRecorder recorder = mock(ReportTaskRecorder.class);
+        VectorStore reports = mock(VectorStore.class);
+        VectorIngestionService service = serviceWithExtractedReport(recorder, reports, "project-a");
+
+        service.ingestRawReport(
+                "我是林小華，金流測試完成", RoleAccess.DEVELOPER, "林小華", "firebase-dev-1");
+
+        verify(recorder).recordAuthenticated(anyString(), eq(LocalDate.of(2026, 11, 20)),
+                eq("林小華"), eq("DEVELOPER"), eq("project-a"),
+                eq("我是林小華，金流測試完成"), eq("firebase-dev-1"));
+        verify(reports).add(org.mockito.ArgumentMatchers.argThat(documents ->
+                "firebase-dev-1".equals(documents.get(0).getMetadata().get("author_uid"))));
     }
 
     @Test

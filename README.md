@@ -200,7 +200,7 @@ cd demo
 - 單一 `ENVIRONMENT_DOC` 問題檢索權威文件；單一 `DAILY_STATUS` 問題檢索日報；同時涉及兩者時會同時檢索；`GENERAL_CHAT` 不執行向量檢索。
 - 若日報與權威文件資訊衝突，現行環境設定與 SOP 以權威文件為準；日報只代表歷史工作紀錄。例如日報中的測試機 IP 可能是 `192.168.1.100`，而權威文件記載的現行 IP 是 `192.168.1.105`。
 - `GITHUB_SDLC` 問題會檢索權威文件、日報及 GitHub 事件。環境設定與 SOP 以權威文件為準；Commit、PR、Issue 與討論紀錄則以 GitHub 事件為依據。
-- 後端首次啟動時會依 `APP_INGESTION_ENABLED` 匯入資料。權威文件與日報來源分別為 `demo/src/main/resources/Data/knowledge_docs.json` 與 `demo/src/main/resources/Data/mock_daily_reports.json`。
+- 後端首次啟動時會依 `APP_INGESTION_ENABLED` 匯入資料。權威文件來源為 `demo/src/main/resources/Data/knowledge_docs.json`；日報向量資料與 SQL 任務統計共用 `demo/src/main/resources/Data/simulated_company_reports.json`，舊版 `mock_daily_reports.json` 不再作為日報向量來源。
 - 預設 collections 為 `department_knowledge_docs_gemini_embedding_001`、`department_daily_reports_gemini_embedding_001` 與 `github_sdlc_events`。可分別使用 `QDRANT_KNOWLEDGE_DOCS_COLLECTION`、`QDRANT_DAILY_REPORTS_COLLECTION`、`QDRANT_GITHUB_EVENTS_COLLECTION` 覆寫；日報 collection 也支援舊有的 `QDRANT_COLLECTION` 設定。
 - Qdrant 連線預設使用 `QDRANT_HOST=localhost`、`QDRANT_PORT=6334`；首次建立 collection 的設定由 `QDRANT_INIT_SCHEMA` 控制，預設為 `true`。
 

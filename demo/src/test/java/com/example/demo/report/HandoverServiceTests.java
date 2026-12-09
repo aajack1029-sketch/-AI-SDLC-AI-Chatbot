@@ -1,5 +1,6 @@
 package com.example.demo.report;
 
+import com.example.demo.actions.ActionLogRepository;
 import com.example.demo.report.DailyReportSqlRepository.TaskRow;
 import com.example.demo.report.HandoverService.SortBy;
 import com.example.demo.report.HandoverSummary.HandoverTask;
@@ -10,13 +11,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class HandoverServiceTests {
 
@@ -116,6 +124,8 @@ class HandoverServiceTests {
     private EmbeddedDatabase database;
     private DailyReportSqlRepository repository;
     private HandoverService service;
+    private HandoverDelegationRepository delegationRepository;
+    private JdbcTemplate jdbc;
 
     @BeforeEach
     void setUp() {
@@ -124,7 +134,9 @@ class HandoverServiceTests {
                 .addScript("classpath:schema.sql")
                 .build();
         repository = new DailyReportSqlRepository(database);
-        service = new HandoverService(repository);
+        delegationRepository = new HandoverDelegationRepository(database);
+        service = new HandoverService(repository, delegationRepository);
+        jdbc = new JdbcTemplate(database);
         repository.save(report("R1", "2026-10-01", "林小華", "DEVELOPER",
                 new StructuredTask("建立金流模組", 60, TaskPriority.HIGH, false, null)));
         repository.save(report("R2", "2026-10-20", "林小華", "DEVELOPER",
@@ -144,6 +156,11 @@ class HandoverServiceTests {
     private static StructuredReport report(String id, String date, String author, String access,
                                            StructuredTask... tasks) {
         return new StructuredReport(id, LocalDate.parse(date), author, null, null, access, List.of(tasks));
+    }
+
+    private static StructuredReport report(
+            String id, LocalDate date, String author, String project, StructuredTask... tasks) {
+        return new StructuredReport(id, date, author, null, project, "DEVELOPER", List.of(tasks));
     }
 
     @Test
@@ -212,5 +229,203 @@ class HandoverServiceTests {
         assertThatThrownBy(() -> service.summarize("DEVELOPER", "林小華", null,
                 LocalDate.parse("2026-10-10"), LocalDate.parse("2026-10-01"), SortBy.PRIORITY))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void delegatedSummaryRequiresActiveGrantAndKeepsEachProjectDateWindowPaired() throws Exception {
+        LocalDate today = LocalDate.now();
+        LocalDate projectAStart = today.minusDays(5);
+        LocalDate projectBStart = today.minusDays(1);
+        TaskPriority priority = TaskPriority.HIGH;
+        repository.save(report("D1", today.minusDays(2), "委託人", "project-a",
+                new StructuredTask("允許任務", 50, priority, false, null)));
+        repository.save(report("D2", today.minusDays(2), "委託人", "project-b",
+                new StructuredTask("超出專案期間", 40, priority, false, null)));
+        repository.save(report("D3", today.minusDays(2), "委託人", "project-c",
+                new StructuredTask("未授權專案", 20, priority, false, null)));
+        repository.save(report("D4", projectAStart.minusDays(1), "委託人", "project-a",
+                new StructuredTask("過早任務", 10, priority, false, null)));
+        repository.save(report("D5", today.minusDays(1), "委託人", "project-a",
+                new StructuredTask("請假至客戶端原因", 0, priority, true, "個人請假備註")));
+        grant("delegate-uid", "委託人", "project-a", projectAStart, today);
+        grant("delegate-uid", "委託人", "project-b", projectBStart, today);
+
+        HandoverView result = service.summarizeForRequester(
+                "DEVELOPER", "delegate-uid", "代理人", "委託人",
+                projectAStart.minusDays(1), today, SortBy.PRIORITY);
+
+        assertThat(result).isInstanceOf(DelegatedHandoverSummary.class);
+        DelegatedHandoverSummary delegated = (DelegatedHandoverSummary) result;
+        assertThat(delegated.tasks()).containsExactly(
+                new DelegatedHandoverSummary.DelegatedTask("project-a", "允許任務", 50, priority, null));
+        String json = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()
+                .writeValueAsString(delegated);
+        assertThat(json).contains("\"project_id\"", "\"task_name\"", "\"progress_percent\"", "\"priority\"")
+                .doesNotContain("rawTaskCount", "reportId", "statusCounts", "blockerNote", "個人請假備註");
+    }
+
+    @Test
+    void dev2WithoutDelegationCannotReadDev1Reports() {
+        assertThatThrownBy(() -> service.summarizeForRequester(
+                "DEVELOPER", "dev2", "dev2@example.com", "dev2", "dev1",
+                null, null, SortBy.PRIORITY, null))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    @Test
+    void activePrj01DelegationReturnsDeduplicatedTasksAndProgressTrendWithoutPerformanceScores() throws Exception {
+        LocalDate today = LocalDate.now();
+        LocalDate previousDate = today.minusDays(1);
+        grant("dev2", "dev1", "PRJ-01", previousDate, today);
+        repository.save(report("PRJ01-DAY1", previousDate, "dev1", "PRJ-01",
+                new StructuredTask("進行 付款流程整合", 40, TaskPriority.HIGH, false, null)));
+        repository.save(report("PRJ01-DAY2", today, "dev1", "PRJ-01",
+                new StructuredTask("完成 付款流程整合", 80, TaskPriority.HIGH, false, null)));
+        repository.save(report("PRJ02-SECRET", today, "dev1", "PRJ-02",
+                new StructuredTask("機密專案功能", 90, TaskPriority.HIGH, false, null)));
+
+        HandoverView result = service.summarizeForRequester(
+                "DEVELOPER", "dev2", "dev2@example.com", "dev2", "dev1",
+                previousDate, today, SortBy.PRIORITY, null, "PRJ-01");
+
+        assertThat(result).isInstanceOf(DelegatedHandoverSummary.class);
+        DelegatedHandoverSummary delegated = (DelegatedHandoverSummary) result;
+        assertThat(delegated.tasks()).containsExactly(
+                new DelegatedHandoverSummary.DelegatedTask(
+                        "PRJ-01", "完成 付款流程整合", 80, TaskPriority.HIGH, null));
+        assertThat(delegated.progressTrend())
+                .extracting(DelegatedHandoverSummary.ProgressPoint::projectId)
+                .containsOnly("PRJ-01");
+        assertThat(delegated.progressTrend())
+                .extracting(DelegatedHandoverSummary.ProgressPoint::date)
+                .containsExactly(previousDate, today);
+        assertThat(delegated.progressTrend())
+                .extracting(DelegatedHandoverSummary.ProgressPoint::progress)
+                .containsExactly(40.0, 80.0);
+        String json = new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules()
+                .writeValueAsString(delegated);
+        assertThat(json).contains("progressTrend", "PRJ-01", "\"date\"", "\"progress\"", "\"taskName\"")
+                .doesNotContain("PRJ-02", "weighted", "score", "績效");
+    }
+
+    @Test
+    void requestedProjectWithoutAnActiveGrantIsExplicitlyDenied() {
+        LocalDate today = LocalDate.now();
+        grant("dev2", "dev1", "PRJ-01", today.minusDays(2), today);
+
+        assertThatThrownBy(() -> service.summarizeForRequester(
+                "DEVELOPER", "dev2", "dev2@example.com", "dev2", "dev1",
+                null, null, SortBy.PRIORITY, null, "PRJ-SEC-AUDIT"))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("PRJ-01", "PRJ-SEC-AUDIT", "權限不足");
+    }
+
+    @Test
+    void omittedDelegatedDatesCoverTheGrantPeriodAndSqlFallsBackWhenSemanticIndexHasNoMatches() {
+        LocalDate today = LocalDate.now();
+        LocalDate grantStart = today.minusDays(30);
+        LocalDate grantEnd = today.plusDays(22);
+        grant("dev2-uid", "林小華", "PRJ-SDLC-CORE", grantStart, grantEnd);
+        repository.save(report("CORE-OLD", grantStart.plusDays(2), "林小華", "PRJ-SDLC-CORE",
+                new StructuredTask("已開始的核心任務", 20, TaskPriority.HIGH, false, null)));
+        repository.save(report("CORE-RECENT", today.minusDays(1), "林小華", "PRJ-SDLC-CORE",
+                new StructuredTask("近期核心任務", 65, TaskPriority.MEDIUM, false, null)));
+
+        HandoverTaskVectorIndexer vectorIndexer = mock(HandoverTaskVectorIndexer.class);
+        when(vectorIndexer.findRelevantReportIds(any(), any(), any(), any(), any())).thenReturn(List.of());
+        HandoverService delegatedService = new HandoverService(
+                repository, delegationRepository, vectorIndexer);
+
+        DelegatedHandoverSummary result = (DelegatedHandoverSummary) delegatedService.summarizeForRequester(
+                "DEVELOPER", "dev2-uid", "dev2@example.com", "陳大明", "林小華",
+                null, null, SortBy.PRIORITY, "PRJ-SDLC-CORE 交接進度", "PRJ-SDLC-CORE");
+
+        assertThat(result.tasks()).extracting(DelegatedHandoverSummary.DelegatedTask::taskName)
+                .containsExactly("已開始的核心任務", "近期核心任務");
+        verify(vectorIndexer).findRelevantReportIds(
+                any(), any(), any(), org.mockito.ArgumentMatchers.eq(grantStart),
+                org.mockito.ArgumentMatchers.eq(today));
+    }
+
+    @Test
+    void dev2CannotQueryDev1ProjectOutsideTheirDelegation() {
+        LocalDate today = LocalDate.now();
+        grant("dev2", "dev1", "PRJ-01", today.minusDays(2), today);
+        repository.save(report("PRJ01-ALLOWED", today, "dev1", "PRJ-01",
+                new StructuredTask("允許專案任務", 50, TaskPriority.MEDIUM, false, null)));
+        repository.save(report("PRJ02-SECRET", today, "dev1", "PRJ-02",
+                new StructuredTask("機密專案功能", 90, TaskPriority.HIGH, false, null)));
+
+        assertThatThrownBy(() -> service.summarizeForRequester(
+                "DEVELOPER", "dev2", "dev2@example.com", "dev2", "dev1",
+                today.minusDays(2), today, SortBy.PRIORITY, "PRJ-02 機密專案功能", "PRJ-02"))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("PRJ-01", "PRJ-02", "權限不足");
+    }
+
+    @Test
+    void successfulDelegatedSummaryWritesAuditRecordForAuthorizedProject() {
+        LocalDate today = LocalDate.now();
+        repository.save(report("AUDIT-1", today, "委託人", "project-a",
+                new StructuredTask("允許任務", 50, TaskPriority.HIGH, false, null)));
+        grant("delegate-uid", "委託人", "project-a", today, today);
+        ActionLogRepository actionLogs = new ActionLogRepository(database);
+        LocalDateTime queryTime = LocalDateTime.of(2026, 12, 8, 14, 0);
+        HandoverReadAuditService auditor = new HandoverReadAuditService(
+                actionLogs, java.time.Clock.fixed(queryTime.atZone(ZoneId.systemDefault()).toInstant(),
+                        ZoneId.systemDefault()));
+        HandoverService auditedService = new HandoverService(
+                repository, new HandoverDelegationRepository(database), null, auditor);
+
+        HandoverView result = auditedService.summarizeForRequester(
+                "DEVELOPER", "delegate-uid", "delegate@example.com", "代理人", "委託人",
+                today, today, SortBy.PRIORITY, null);
+
+        assertThat(result).isInstanceOf(DelegatedHandoverSummary.class);
+        assertThat(actionLogs.list("delegate@example.com", 10)).singleElement().satisfies(entry -> {
+            assertThat(entry.actionType()).isEqualTo(ActionLogRepository.HANDOVER_READ);
+            assertThat(entry.status()).isEqualTo(ActionLogRepository.EXECUTED);
+            assertThat(entry.summary()).contains(
+                    "delegate_uid=delegate-uid", "delegator_author=委託人", "project_id=project-a");
+            assertThat(entry.resultRef()).isEqualTo("project-a");
+            assertThat(entry.createdAt()).isEqualTo(queryTime);
+        });
+    }
+
+    @Test
+    void delegatedSummaryDeniesMissingOrExpiredGrants() {
+        assertThatThrownBy(() -> service.summarizeForRequester(
+                "DEVELOPER", "delegate-uid", "代理人", "委託人", null, null, SortBy.PRIORITY))
+                .isInstanceOf(AccessDeniedException.class);
+
+        LocalDate today = LocalDate.now();
+        grant("delegate-uid", "委託人", "project-b", today.minusDays(2), today.minusDays(1));
+        assertThatThrownBy(() -> service.summarizeForRequester(
+                "DEVELOPER", "delegate-uid", "代理人", "委託人", null, null, SortBy.PRIORITY))
+                .isInstanceOf(AccessDeniedException.class);
+
+        grant("delegate-uid", "委託人", "project-c", today.minusDays(1), today.plusDays(1));
+        long delegationId = jdbc.queryForObject(
+                "SELECT id FROM handover_delegations WHERE project_id = ?",
+                Long.class, "project-c");
+        assertThat(delegationRepository.revoke(delegationId, "委託人")).isTrue();
+        assertThatThrownBy(() -> service.summarizeForRequester(
+                "DEVELOPER", "delegate-uid", "代理人", "委託人", null, null, SortBy.PRIORITY))
+                .isInstanceOf(AccessDeniedException.class);
+
+        LocalDate yesterday = LocalDate.now().minusDays(1);
+        grant("delegate-uid", "委託人", "project-a", yesterday.minusDays(5), yesterday);
+
+        assertThatThrownBy(() -> service.summarizeForRequester(
+                "DEVELOPER", "delegate-uid", "代理人", "委託人", null, null, SortBy.PRIORITY))
+                .isInstanceOf(AccessDeniedException.class);
+    }
+
+    private void grant(String delegateUid, String author, String project, LocalDate start, LocalDate end) {
+        jdbc.update("""
+                INSERT INTO handover_delegations
+                    (delegate_uid, delegator_author, project_id, start_date, end_date, status)
+                VALUES (?, ?, ?, ?, ?, 'APPROVED')
+                """, delegateUid, author, project, java.sql.Date.valueOf(start), java.sql.Date.valueOf(end));
     }
 }

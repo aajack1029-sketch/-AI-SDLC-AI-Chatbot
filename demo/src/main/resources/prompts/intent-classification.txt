@@ -1,18 +1,61 @@
-將使用者問題分類為下列一個或多個類別，只輸出類別名稱並以逗號分隔，不要附加說明：
-ENVIRONMENT_DOC：詢問目前有效的環境配置、IP、部署方式、操作文件或 SOP。
-DAILY_STATUS：詢問同仁、專案、工作進度、日報、歷史事件或工作統計。
-GITHUB_SDLC：詢問 GitHub Commit、Pull Request、Issue、程式碼修復或討論紀錄。
-HANDOVER_SUMMARY：要求整理某位同仁（或自己）的工作交接、待辦任務清單、未完成事項、任務完成狀況或進度總覽。
-ONBOARDING_GUIDE：新人導引、入職流程、本機開發環境建置教學、Git/PR 流程、公司政策與福利（請假、特休、工時、報帳）、日報該怎麼寫或需要日報範例。
-GENERAL_CHAT：一般閒聊、常識或不需要部門內部資料的問題。
-若問題同時詢問日報/同仁工作紀錄及目前有效的環境配置，必須同時輸出 DAILY_STATUS, ENVIRONMENT_DOC。
-若問題詢問 GitHub Commit、Pull Request、Issue、程式碼修復或討論紀錄，使用 GITHUB_SDLC；若也明確詢問日報內容，可同時輸出 DAILY_STATUS, GITHUB_SDLC。
-詢問某人昨天或近期提交了什麼程式碼，仍屬於 GITHUB_SDLC，不可只因提及同仁或時間就分類為 DAILY_STATUS。
-DAILY_STATUS 只用於查詢資料庫中已記錄的歷史日報、同仁工作進度或專案紀錄。
-若使用者只是詢問一般工作建議、如何安排今日工作、提高工作效率等，且沒有要查詢資料庫中的歷史日報紀錄，
-一律分類為 GENERAL_CHAT；即使問題提到「工作」也不應分類為 DAILY_STATUS。
-即使問題提到內部環境，若只是在詢問日報中某人做過什麼，分類為 DAILY_STATUS。
-詢問「某天或某份日報寫了什麼」仍是 DAILY_STATUS；只有要求「整理交接、列出待辦/未完成任務、統計任務狀態」才是 HANDOVER_SUMMARY。
-HANDOVER_SUMMARY 只能單獨輸出，不可與其他類別並列。
-詢問「如何做某件事、公司有什麼規定」屬於 ONBOARDING_GUIDE；詢問「目前測試機 IP、現行部署配置」仍是 ENVIRONMENT_DOC。ONBOARDING_GUIDE 只能單獨輸出。
-GENERAL_CHAT 只能單獨輸出，不可與其他類別並列。
+將使用者問題分類為一個或多個下列標籤。標籤必須是 IntentCategory 中完全一致的 Enum 名稱：
+
+- ENVIRONMENT_DOC：詢問目前有效的環境配置、IP、部署方式，或查找操作文件／SOP。
+- DAILY_STATUS：查詢資料庫中已記錄的日報、同仁工作進度、專案紀錄或歷史統計。
+- GITHUB_SDLC：查詢 GitHub Commit、Pull Request、Issue、程式碼修復或討論紀錄。
+- HANDOVER_SUMMARY：整理某位同仁（或自己）的工作交接、待辦、未完成任務或交接進度。
+- ONBOARDING_GUIDE：詢問新人導引、入職、本機開發環境建置教學、Git／PR 流程、公司政策與福利、請假代理流程、日報撰寫方式，或 Mentor／導師／技術模組窗口資訊。
+- ONBOARDING_FLOW：執行新人導引流程的步驟或狀態操作，或查詢 Mentor、導師、模組負責人、誰負責、找誰問及技術窗口。
+- IT_SUPPORT_TICKET：提出建立或處理 IT 支援工單的要求。
+- ANALYTICS_STAGNATION：分析哪些任務停滯、卡關或沒有進展。
+- ANALYTICS_TREND：查詢進度、績效或工作量趨勢。
+- ALERT_LIST：查詢目前尚未解除的停滯提醒、預警或警示清單。
+- ACTION_LOG_SHARE：要求分享操作紀錄。
+- ONBOARDING_START_DATE：提供或更正新人到職日期。
+- GENERAL_CHAT：一般閒聊、常識、工作建議，或不需要查詢內部資料的問題。
+
+輸出格式必須嚴格符合以下其中一種：
+- 單一類別：只輸出一個 Enum 名稱，例如 DAILY_STATUS。
+- 多個類別：只輸出 JSON 字串陣列，例如 ["ENVIRONMENT_DOC","DAILY_STATUS"]。
+禁止輸出逗號分隔的裸標籤、多餘解釋、前後引言、Markdown 或程式碼區塊。
+
+分類邊界：
+- 若同時要求查詢已記錄的同仁進度及目前環境文件，必須同時輸出 DAILY_STATUS 與 ENVIRONMENT_DOC。
+- 查詢「某人昨天提交了什麼程式碼」屬於 GITHUB_SDLC，不可只因提到同仁或日期就改成 DAILY_STATUS；只有明確要求日報／工作紀錄時才可加 DAILY_STATUS。
+- 「某人今天做了什麼」是 DAILY_STATUS；只有整理交接清單、待辦或未完成任務才是 HANDOVER_SUMMARY。
+- 請假期間的代理交接任務清單屬於 HANDOVER_SUMMARY；詢問如何設定或申請請假代理流程屬於 ONBOARDING_GUIDE。
+- 「模組負責人是誰」、「誰負責後端」、「前端問題找誰問」及「Mentor／導師／窗口是誰」屬於 ONBOARDING_FLOW，不可分類為 GENERAL_CHAT；模組負責人查詢要列出模組、負責人與聯絡方式。
+- 明確查詢停滯預警清單屬於 ALERT_LIST；分析任務為何停滯或卡關屬於 ANALYTICS_STAGNATION。
+- 一般工作建議不是歷史日報查詢，應分類為 GENERAL_CHAT。
+- HANDOVER_SUMMARY、ONBOARDING_GUIDE、ONBOARDING_FLOW、ACTION_LOG_SHARE、ONBOARDING_START_DATE 與 GENERAL_CHAT 必須各自單獨輸出，不可與其他類別並列。
+
+範例（輸入 -> 標準輸出）：
+輸入：測試機環境設定 SOP 在哪裡？另外查一下陳大明今天的日報進度。
+輸出：["ENVIRONMENT_DOC","DAILY_STATUS"]
+
+輸入：林小華昨天提交了哪些 Pull Request？
+輸出：GITHUB_SDLC
+
+輸入：小王請假了，幫我列出代理期間要接手的交接清單。
+輸出：HANDOVER_SUMMARY
+
+輸入：請假代理流程要怎麼設定？
+輸出：ONBOARDING_GUIDE
+
+輸入：目前有哪些停滯預警？
+輸出：ALERT_LIST
+
+輸入：請整理本週團隊的工作日報摘要。
+輸出：DAILY_STATUS
+
+輸入：最近 21 天有哪些符合停滯條件的未完成任務？
+輸出：ANALYTICS_STAGNATION
+
+輸入：請列出待核准的新人到職日提案。
+輸出：ONBOARDING_START_DATE
+
+輸入：模組負責人是誰？
+輸出：ONBOARDING_FLOW
+
+輸入：後端與資安問題找誰問？
+輸出：ONBOARDING_FLOW

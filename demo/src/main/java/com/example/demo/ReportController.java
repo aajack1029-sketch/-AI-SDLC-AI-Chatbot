@@ -76,8 +76,11 @@ public class ReportController {
                     .body(new ErrorResponse(ChatStatus.RBAC_DENIED,
                             "找不到您的帳號對應的同仁姓名，無法新增日報。請聯絡管理員設定。"));
         }
+        String authorUid = StringUtils.hasText(author)
+                ? authorResolver.resolveUid(authentication).orElse(null)
+                : null;
         ExtractedDailyReport savedReport =
-                ingestionService.ingestRawReport(request.rawText(), authenticatedRole, author);
+                ingestionService.ingestRawReport(request.rawText(), authenticatedRole, author, authorUid);
         return ResponseEntity.ok(new IngestResponse("INGESTED", savedReport));
     }
 

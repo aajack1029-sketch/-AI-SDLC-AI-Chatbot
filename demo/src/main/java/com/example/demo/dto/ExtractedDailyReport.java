@@ -12,9 +12,15 @@ public record ExtractedDailyReport(
         LocalDate date,
         RoleAccess roleAccess,
         String ipAddress,
-        String summary) {
+        String summary,
+        String project) {
 
     public static final String NO_IP_ADDRESS = "NONE";
+
+    public ExtractedDailyReport(
+            String reportId, String author, LocalDate date, RoleAccess roleAccess, String ipAddress, String summary) {
+        this(reportId, author, date, roleAccess, ipAddress, summary, null);
+    }
 
     public ExtractedDailyReport {
         reportId = reportId == null || reportId.isBlank() ? null : reportId.trim();
@@ -25,6 +31,7 @@ public record ExtractedDailyReport(
                 ? NO_IP_ADDRESS
                 : ipAddress.trim();
         summary = requireText(summary, "summary");
+        project = project == null || project.isBlank() ? null : project.trim();
     }
 
     private static String requireText(String value, String fieldName) {

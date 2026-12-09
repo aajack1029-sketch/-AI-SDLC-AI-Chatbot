@@ -1,6 +1,29 @@
 # Getting Started
 
-### Run locally
+### Run locally with Ollama (no Gemini API token)
+
+The `local` profile routes chat to `qwen2.5:7b` and embeddings to `bge-m3`.
+Pull the models once, start Qdrant locally, then launch Spring Boot without a
+Gemini API key:
+
+```powershell
+ollama pull qwen2.5:7b
+ollama pull bge-m3
+$env:FIREBASE_PROJECT_ID = "sdlc-ai-chatbot-e017d"
+$env:JWT_ISSUER_URI = "https://securetoken.google.com/$env:FIREBASE_PROJECT_ID"
+$env:APP_INGESTION_ENABLED = "true"
+$env:APP_INGESTION_LIMIT = "0"
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+```
+
+The local profile uses Ollama-specific Qdrant collection names, separate from
+the 3072-dimensional Gemini collections. Qdrant derives each new collection's
+vector size from the embedding response (`bge-m3` returns 1024 dimensions), so
+Ollama must be running when schema initialization occurs. Ingestion embeds the
+documents with the local model and may take time on first startup. To run
+without re-embedding, set `APP_INGESTION_ENABLED=false` before starting.
+
+### Run with Gemini
 
 Set `GOOGLE_API_KEY` to a Gemini API key from Google AI Studio, then start the
 application from this directory. The Google GenAI chat and embedding clients use

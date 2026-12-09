@@ -13,7 +13,7 @@ public record HandoverSummary(
         int duplicatesRemoved,
         int totalTasks,
         Map<TaskStatus, Integer> statusCounts,
-        List<HandoverTask> tasks) {
+        List<HandoverTask> tasks) implements HandoverView {
 
     public enum TaskStatus {
         DONE, IN_PROGRESS, BLOCKED, NOT_STARTED

@@ -41,7 +41,11 @@ class PromptLibraryTests {
         assertThat(PromptLibrary.load("answer-system").formatted("DEVELOPER", "INSTR", "GUIDE"))
                 .contains("DEVELOPER", "INSTR", "GUIDE", "禁止捏造", "不可信資料");
         assertThat(PromptLibrary.load("intent-classification"))
-                .contains("ENVIRONMENT_DOC", "HANDOVER_SUMMARY", "GENERAL_CHAT");
+                .contains("ENVIRONMENT_DOC", "HANDOVER_SUMMARY", "GENERAL_CHAT",
+                        "JSON 字串陣列", "輸入：小王請假了", "輸出：ALERT_LIST",
+                        "模組負責人是誰", "輸出：ONBOARDING_FLOW");
+        assertThat(PromptLibrary.load("rerank-system"))
+                .contains("0 到 10 分", "8 分以上", "日期不在明確要求的區間內時，最高 2 分");
         assertThat(PromptLibrary.load("handover-tool-guidance")).contains("proposeHandoverIssue");
     }
 

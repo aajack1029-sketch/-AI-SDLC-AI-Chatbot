@@ -11,7 +11,7 @@ class LlmIntentClassifierTests {
 
     @Test
     void parsesMultipleSupportedIntentLabels() {
-        assertThat(LlmIntentClassifier.parseCategories("  daily_status, environment_doc\n"))
+        assertThat(LlmIntentClassifier.parseCategories("[\"DAILY_STATUS\",\"ENVIRONMENT_DOC\"]"))
                 .containsExactly(IntentCategory.DAILY_STATUS, IntentCategory.ENVIRONMENT_DOC);
         assertThat(LlmIntentClassifier.parseCategories("GITHUB_SDLC"))
                 .containsExactly(IntentCategory.GITHUB_SDLC);
@@ -27,6 +27,8 @@ class LlmIntentClassifierTests {
     void parsesOnboardingGuideIntent() {
         assertThat(LlmIntentClassifier.parseCategories("onboarding_guide"))
                 .containsExactly(IntentCategory.ONBOARDING_GUIDE);
+        assertThat(LlmIntentClassifier.parseCategories("onboarding_flow"))
+                .containsExactly(IntentCategory.ONBOARDING_FLOW);
     }
 
     @Test
@@ -44,6 +46,21 @@ class LlmIntentClassifierTests {
         assertThat(LlmIntentClassifier.parseCategories("DAILY_STATUS, DAILY_STATUS"))
                 .isEqualTo(List.of(IntentCategory.DAILY_STATUS));
         assertThatThrownBy(() -> LlmIntentClassifier.parseCategories("GENERAL_CHAT, DAILY_STATUS"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("unsupported or incompatible categories");
+    }
+
+    @Test
+    void rejectsExplanationsAndExclusiveIntentCombinations() {
+        assertThatThrownBy(() -> LlmIntentClassifier.parseCategories("答案是 DAILY_STATUS"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("unsupported or incompatible categories");
+        assertThatThrownBy(() -> LlmIntentClassifier.parseCategories(
+                "[\"HANDOVER_SUMMARY\",\"DAILY_STATUS\"]"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("unsupported or incompatible categories");
+        assertThatThrownBy(() -> LlmIntentClassifier.parseCategories(
+                "[\"DAILY_STATUS\"] extra"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("unsupported or incompatible categories");
     }

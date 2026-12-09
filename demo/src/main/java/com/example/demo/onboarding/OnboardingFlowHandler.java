@@ -66,6 +66,9 @@ public class OnboardingFlowHandler {
             return new Reply("我沒有辨識出要做的導引操作。你可以說「新人導引進度」或「完成第 3 步」。",
                     ChatStatus.VALIDATION_ERROR);
         }
+        if (command.kind() == OnboardingFlowRules.Kind.MENTOR_DIRECTORY) {
+            return new Reply(formatModuleOwnership(mentorService.moduleOwners(userQuery)), ChatStatus.SUCCESS);
+        }
         if (command.kind() == OnboardingFlowRules.Kind.MENTOR_RECOMMEND) {
             return new Reply(formatRecommendation(mentorService.recommend(userQuery, author)), ChatStatus.SUCCESS);
         }
@@ -192,5 +195,23 @@ public class OnboardingFlowHandler {
         }
         return text.append("\n\n提醒：這是依日報任務數量做的建議。找人之前，先整理好問題摘要（做了什麼、卡在哪、試過什麼），對方會更快進入狀況。")
                 .toString();
+    }
+
+    static String formatModuleOwnership(List<MentorService.ModuleOwnership> ownerships) {
+        if (ownerships.isEmpty()) {
+            return "目前沒有設定技術模組負責人，請洽部門主管。";
+        }
+        StringBuilder text = new StringBuilder("【技術模組負責人】");
+        for (MentorService.ModuleOwnership ownership : ownerships) {
+            text.append("\n・").append(ownership.module()).append("：");
+            if (ownership.owners().isEmpty()) {
+                text.append("尚未設定負責人");
+                continue;
+            }
+            text.append(ownership.owners().stream()
+                    .map(owner -> "%s（聯絡：%s）".formatted(owner.author(), owner.contact()))
+                    .collect(java.util.stream.Collectors.joining("、")));
+        }
+        return text.toString();
     }
 }

@@ -21,6 +21,7 @@ import java.util.Map;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class OnboardingFlowHandlerTests {
@@ -142,6 +143,24 @@ class OnboardingFlowHandlerTests {
         assertThat(reply.answer()).contains(
                 "關於「前端」的問題", "1. 陳大明（相關任務 12 項）— 聯絡：chen@example.com", "整理好問題摘要");
         assertThat(reply.answer()).doesNotContain("2. 林小華");
+    }
+
+    @Test
+    void moduleOwnerQuestionReturnsTheConfiguredDirectory() {
+        MentorService mentors = new MentorService(reportRepository);
+        handler = new OnboardingFlowHandler(
+                new OnboardingFlowService(repository, new OnboardingStepCatalog()),
+                mentors, mock(AuthorResolver.class), clockOn("2026-11-28"));
+
+        OnboardingFlowHandler.Reply reply = handler.handle("模組負責人是誰", null, "黃雅婷");
+
+        assertThat(reply.status()).isEqualTo(ChatStatus.SUCCESS);
+        assertThat(reply.answer()).contains(
+                "【技術模組負責人】", "Backend Core", "林小華", "dev_test@example.com",
+                "React UI & Charts", "陳大明", "DevOps & Ollama", "張威廉",
+                "Data Pipeline", "李哲宇", "API Testing & Onboarding", "黃雅婷",
+                "dev5_test@example.com");
+        verifyNoInteractions(reportRepository);
     }
 
     @Test

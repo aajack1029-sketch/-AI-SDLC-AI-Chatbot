@@ -36,7 +36,11 @@ class UserAuthorTests {
     }
 
     private static Authentication authWithEmail(String email) {
-        Jwt.Builder builder = Jwt.withTokenValue("t").header("alg", "none").subject("uid-1")
+        return authWithEmail(email, "uid-1");
+    }
+
+    private static Authentication authWithEmail(String email, String uid) {
+        Jwt.Builder builder = Jwt.withTokenValue("t").header("alg", "none").subject(uid)
                 .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(60));
         if (email != null) {
             builder.claim("email", email);
@@ -87,6 +91,33 @@ class UserAuthorTests {
         assertThat(resolver.resolve(authWithEmail("nobody@example.com"))).isEmpty();
         assertThat(resolver.resolve(authWithEmail(null))).isEmpty();
         assertThat(resolver.resolve(null)).isEmpty();
+    }
+
+    @Test
+    void uidBoundMappingMustMatchTheAuthenticatedFirebaseSubject() {
+        repository.save("dev_test@example.com", "林小華", "firebase-uid-dev1");
+        AuthorResolver resolver = new AuthorResolver(repository);
+
+        assertThat(resolver.resolve(authWithEmail("dev_test@example.com", "firebase-uid-dev1")))
+                .contains("林小華");
+        assertThat(resolver.resolve(authWithEmail("dev_test@example.com", "different-uid"))).isEmpty();
+    }
+
+    @Test
+    void loaderStoresFirebaseUidAndDoesNotCreateAnAuthorForAdmin() throws Exception {
+        String json = """
+                [{"email":"dev@example.com","firebase_uid":"firebase-dev-1","role":"DEVELOPER","author":"甲",
+                  "project_ids":["PRJ-SDLC-CORE"],"modules":["Backend Core"]},
+                 {"email":"admin@example.com","firebase_uid":"firebase-admin","role":"ADMIN","author":null,
+                  "project_ids":[],"modules":[]}]
+                """;
+
+        int imported = new UserAuthorLoader(repository)
+                .load(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
+
+        assertThat(imported).isEqualTo(1);
+        assertThat(repository.findAuthorByUid("firebase-dev-1")).contains("甲");
+        assertThat(repository.findAuthor("admin@example.com")).isEmpty();
     }
 
     @Test

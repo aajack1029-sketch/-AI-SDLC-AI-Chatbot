@@ -1,1108 +1,1271 @@
 [
   {
-    "report_id": "REP-SC-20261103-01",
     "date": "2026-11-03",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
     "author": "張威廉",
-    "role": "後端工程師",
+    "role": "資深維運與 CI/CD 工程師",
     "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "實作速率限制功能",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261103-02",
-    "date": "2026-11-03",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "建立 RAG 評測腳本",
-        "progress_percent": 30,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261103-03",
-    "date": "2026-11-03",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "建置測試機 Docker Compose 範本",
-        "progress_percent": 40,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261103-04",
-    "date": "2026-11-03",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 25,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
         "progress_percent": 10,
-        "priority": "MEDIUM",
+        "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261103-01"
   },
   {
-    "report_id": "REP-SC-20261103-05",
     "date": "2026-11-03",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "審查 Firebase 權限設定",
-        "progress_percent": 30,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261104-01",
-    "date": "2026-11-04",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "實作速率限制功能",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261104-02",
-    "date": "2026-11-04",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
     "author": "李哲宇",
-    "role": "AI / Data 工程師",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建立 RAG 評測腳本",
+        "task_name": "建立評測資料集與回歸腳本",
         "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261103-02"
   },
   {
-    "report_id": "REP-SC-20261104-03",
-    "date": "2026-11-04",
+    "date": "2026-11-03",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
     "author": "林小華",
-    "role": "雲端架構工程師",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "task_name": "實作後端登入與 API 權限中介層",
         "progress_percent": 20,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      },
-      {
-        "task_name": "建置測試機 Docker Compose 範本",
-        "progress_percent": 40,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261103-03"
   },
   {
-    "report_id": "REP-SC-20261104-04",
-    "date": "2026-11-04",
+    "date": "2026-11-03",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
     "author": "陳大明",
-    "role": "高級前端工程師",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 25,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
+        "task_name": "重構 React 儀表板圖表元件",
         "progress_percent": 10,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "修正報表頁面欄位對齊問題",
-        "progress_percent": 100,
-        "priority": "LOW",
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 25,
+        "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261103-04"
   },
   {
-    "report_id": "REP-SC-20261105-01",
-    "date": "2026-11-05",
-    "author": "張威廉",
-    "role": "後端工程師",
+    "date": "2026-11-03",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "實作速率限制功能",
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261103-05"
+  },
+  {
+    "date": "2026-11-03",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261103-06"
+  },
+  {
+    "date": "2026-11-04",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261104-01"
+  },
+  {
+    "date": "2026-11-04",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立評測資料集與回歸腳本",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261104-02"
+  },
+  {
+    "date": "2026-11-04",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261104-03"
+  },
+  {
+    "date": "2026-11-04",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "重構 React 儀表板圖表元件",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261104-04"
+  },
+  {
+    "date": "2026-11-04",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261104-05"
+  },
+  {
+    "date": "2026-11-04",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261104-06"
+  },
+  {
+    "date": "2026-11-05",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261105-01"
+  },
+  {
+    "date": "2026-11-05",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立評測資料集與回歸腳本",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261105-02"
+  },
+  {
+    "date": "2026-11-05",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261105-03"
+  },
+  {
+    "date": "2026-11-05",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "重構 React 儀表板圖表元件",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261105-04"
+  },
+  {
+    "date": "2026-11-05",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261105-05"
+  },
+  {
+    "date": "2026-11-05",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261105-06"
+  },
+  {
+    "date": "2026-11-06",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261106-01"
+  },
+  {
+    "date": "2026-11-06",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立評測資料集與回歸腳本",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261106-02"
+  },
+  {
+    "date": "2026-11-06",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261106-03"
+  },
+  {
+    "date": "2026-11-06",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "重構 React 儀表板圖表元件",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261106-04"
+  },
+  {
+    "date": "2026-11-06",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261106-05"
+  },
+  {
+    "date": "2026-11-06",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261106-06"
+  },
+  {
+    "date": "2026-11-09",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261109-01"
+  },
+  {
+    "date": "2026-11-09",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立評測資料集與回歸腳本",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261109-02"
+  },
+  {
+    "date": "2026-11-09",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261109-03"
+  },
+  {
+    "date": "2026-11-09",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "重構 React 儀表板圖表元件",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261109-04"
+  },
+  {
+    "date": "2026-11-09",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261109-05"
+  },
+  {
+    "date": "2026-11-09",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261109-06"
+  },
+  {
+    "date": "2026-11-10",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261110-01"
+  },
+  {
+    "date": "2026-11-10",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立評測資料集與回歸腳本",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261110-02"
+  },
+  {
+    "date": "2026-11-10",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
         "progress_percent": 45,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261105-02",
-    "date": "2026-11-05",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
       },
       {
-        "task_name": "建立 RAG 評測腳本",
-        "progress_percent": 55,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261105-03",
-    "date": "2026-11-05",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建置測試機 Docker Compose 範本",
-        "progress_percent": 40,
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 10,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261110-03"
   },
   {
-    "report_id": "REP-SC-20261105-04",
-    "date": "2026-11-05",
+    "date": "2026-11-10",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
     "author": "陳大明",
-    "role": "高級前端工程師",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
+      {
+        "task_name": "重構 React 儀表板圖表元件",
+        "progress_percent": 55,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
       {
         "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 30,
+        "progress_percent": 25,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
-        "progress_percent": 30,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261110-04"
   },
   {
-    "report_id": "REP-SC-20261105-05",
-    "date": "2026-11-05",
-    "author": "黃雅婷",
-    "role": "資安工程師",
+    "date": "2026-11-10",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      },
+      }
+    ],
+    "report_id": "REP-SC-20261110-05"
+  },
+  {
+    "date": "2026-11-10",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
       {
-        "task_name": "審查 Firebase 權限設定",
-        "progress_percent": 30,
-        "priority": "MEDIUM",
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 15,
+        "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261110-06"
   },
   {
-    "report_id": "REP-SC-20261106-01",
-    "date": "2026-11-06",
+    "date": "2026-11-11",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
     "author": "張威廉",
-    "role": "後端工程師",
+    "role": "資深維運與 CI/CD 工程師",
     "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "實作速率限制功能",
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261111-01"
+  },
+  {
+    "date": "2026-11-11",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立評測資料集與回歸腳本",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261111-02"
+  },
+  {
+    "date": "2026-11-11",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
         "progress_percent": 45,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261106-02",
-    "date": "2026-11-06",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
       },
       {
-        "task_name": "建立 RAG 評測腳本",
-        "progress_percent": 55,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261106-03",
-    "date": "2026-11-06",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建置測試機 Docker Compose 範本",
-        "progress_percent": 75,
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 10,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261111-03"
   },
   {
-    "report_id": "REP-SC-20261106-04",
-    "date": "2026-11-06",
+    "date": "2026-11-11",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
     "author": "陳大明",
-    "role": "高級前端工程師",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 30,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
-        "progress_percent": 30,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261106-05",
-    "date": "2026-11-06",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "審查 Firebase 權限設定",
-        "progress_percent": 60,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261109-01",
-    "date": "2026-11-09",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "實作速率限制功能",
-        "progress_percent": 70,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261109-02",
-    "date": "2026-11-09",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建立 RAG 評測腳本",
-        "progress_percent": 80,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261109-03",
-    "date": "2026-11-09",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建置測試機 Docker Compose 範本",
-        "progress_percent": 75,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261109-04",
-    "date": "2026-11-09",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 30,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
-        "progress_percent": 30,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261109-05",
-    "date": "2026-11-09",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "審查 Firebase 權限設定",
-        "progress_percent": 60,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261110-01",
-    "date": "2026-11-10",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "實作速率限制功能",
-        "progress_percent": 70,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 15,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261110-02",
-    "date": "2026-11-10",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建立 RAG 評測腳本",
-        "progress_percent": 80,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261110-03",
-    "date": "2026-11-10",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建置測試機 Docker Compose 範本",
-        "progress_percent": 100,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261110-04",
-    "date": "2026-11-10",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 30,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
+        "task_name": "重構 React 儀表板圖表元件",
         "progress_percent": 55,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261110-05",
-    "date": "2026-11-10",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
+      },
       {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 25,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      },
-      {
-        "task_name": "審查 Firebase 權限設定",
-        "progress_percent": 60,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261111-04"
   },
   {
-    "report_id": "REP-SC-20261111-01",
     "date": "2026-11-11",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "實作速率限制功能",
-        "progress_percent": 70,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 15,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261111-02",
-    "date": "2026-11-11",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
     "author": "李哲宇",
-    "role": "AI / Data 工程師",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建立 RAG 評測腳本",
-        "progress_percent": 80,
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261111-05"
   },
   {
-    "report_id": "REP-SC-20261111-03",
     "date": "2026-11-11",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
     "author": "林小華",
-    "role": "雲端架構工程師",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 20,
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261111-06"
+  },
+  {
+    "date": "2026-11-12",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 25,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "評估 GCP 費用最佳化方案",
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
         "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261112-01"
+  },
+  {
+    "date": "2026-11-12",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立評測資料集與回歸腳本",
+        "progress_percent": 100,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261112-02"
+  },
+  {
+    "date": "2026-11-12",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 10,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261112-03"
   },
   {
-    "report_id": "REP-SC-20261111-04",
-    "date": "2026-11-11",
-    "author": "陳大明",
-    "role": "高級前端工程師",
+    "date": "2026-11-12",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261112-04"
+  },
+  {
+    "date": "2026-11-12",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261112-05"
+  },
+  {
+    "date": "2026-11-13",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261113-01"
+  },
+  {
+    "date": "2026-11-13",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261113-02"
+  },
+  {
+    "date": "2026-11-13",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261113-03"
+  },
+  {
+    "date": "2026-11-13",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "重構 React 儀表板圖表元件",
+        "progress_percent": 80,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
       {
         "task_name": "整合 SSO 登入流程到前端管理介面",
         "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
-        "progress_percent": 55,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261113-04"
   },
   {
-    "report_id": "REP-SC-20261111-05",
-    "date": "2026-11-11",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "審查 Firebase 權限設定",
-        "progress_percent": 100,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261112-01",
-    "date": "2026-11-12",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "實作速率限制功能",
-        "progress_percent": 100,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 15,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261112-02",
-    "date": "2026-11-12",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "建立 RAG 評測腳本",
-        "progress_percent": 100,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261112-03",
-    "date": "2026-11-12",
+    "date": "2026-11-13",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
     "author": "林小華",
-    "role": "雲端架構工程師",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 15,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261112-04",
-    "date": "2026-11-12",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261113-05"
   },
   {
-    "report_id": "REP-SC-20261113-01",
-    "date": "2026-11-13",
+    "date": "2026-11-16",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
     "author": "張威廉",
-    "role": "後端工程師",
+    "role": "資深維運與 CI/CD 工程師",
     "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 40,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理 API 文件",
-        "progress_percent": 20,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261113-02",
-    "date": "2026-11-13",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261113-03",
-    "date": "2026-11-13",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 20,
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 25,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "評估 GCP 費用最佳化方案",
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
         "progress_percent": 15,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261116-01"
+  },
+  {
+    "date": "2026-11-16",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 10,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261116-02"
   },
   {
-    "report_id": "REP-SC-20261113-04",
-    "date": "2026-11-13",
+    "date": "2026-11-16",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
     "author": "陳大明",
-    "role": "高級前端工程師",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
+      {
+        "task_name": "重構 React 儀表板圖表元件",
+        "progress_percent": 80,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
       {
         "task_name": "整合 SSO 登入流程到前端管理介面",
         "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
-        "progress_percent": 80,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261116-03"
   },
   {
-    "report_id": "REP-SC-20261113-05",
-    "date": "2026-11-13",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261116-01",
     "date": "2026-11-16",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 40,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "串接外部驗證服務",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理 API 文件",
-        "progress_percent": 20,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261116-02",
-    "date": "2026-11-16",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
     "author": "林小華",
-    "role": "雲端架構工程師",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 20,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 40,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261116-03",
-    "date": "2026-11-16",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "task_name": "盤點跨專案 RBAC 權限邊界",
         "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "重構儀表板圖表元件",
-        "progress_percent": 80,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261116-04",
-    "date": "2026-11-16",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 20,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261116-04"
   },
   {
-    "report_id": "REP-SC-20261117-01",
     "date": "2026-11-17",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
     "author": "張威廉",
-    "role": "後端工程師",
+    "role": "資深維運與 CI/CD 工程師",
     "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 65,
-        "priority": "MEDIUM",
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 25,
+        "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "串接外部驗證服務",
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
         "progress_percent": 40,
         "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "等待對方提供沙盒金鑰"
-      },
-      {
-        "task_name": "整理 API 文件",
-        "progress_percent": 20,
-        "priority": "LOW",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261117-01"
   },
   {
-    "report_id": "REP-SC-20261117-02",
     "date": "2026-11-17",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
     "author": "李哲宇",
-    "role": "AI / Data 工程師",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
     "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
       {
         "task_name": "整理評測資料集標註規則",
         "progress_percent": 20,
@@ -1110,126 +1273,141 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261117-02"
   },
   {
-    "report_id": "REP-SC-20261117-03",
     "date": "2026-11-17",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
     "author": "林小華",
-    "role": "雲端架構工程師",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 25,
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 45,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 40,
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 35,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261117-03"
   },
   {
-    "report_id": "REP-SC-20261117-04",
     "date": "2026-11-17",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
     "author": "陳大明",
-    "role": "高級前端工程師",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
+      {
+        "task_name": "重構 React 儀表板圖表元件",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
       {
         "task_name": "整合 SSO 登入流程到前端管理介面",
         "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
-      },
-      {
-        "task_name": "重構儀表板圖表元件",
-        "progress_percent": 100,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261117-04"
   },
   {
-    "report_id": "REP-SC-20261117-05",
     "date": "2026-11-17",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "更新資安合規檢核表",
-        "progress_percent": 40,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261118-01",
-    "date": "2026-11-18",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 65,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "串接外部驗證服務",
-        "progress_percent": 40,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "等待對方提供沙盒金鑰"
-      },
-      {
-        "task_name": "整理 API 文件",
-        "progress_percent": 45,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261118-02",
-    "date": "2026-11-18",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
     "author": "李哲宇",
-    "role": "AI / Data 工程師",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 45,
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261117-05"
+  },
+  {
+    "date": "2026-11-17",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261117-06"
+  },
+  {
+    "date": "2026-11-18",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261118-01"
+  },
+  {
+    "date": "2026-11-18",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
       {
         "task_name": "整理評測資料集標註規則",
         "progress_percent": 20,
@@ -1237,46 +1415,43 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261118-02"
   },
   {
-    "report_id": "REP-SC-20261118-03",
     "date": "2026-11-18",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
     "author": "林小華",
-    "role": "雲端架構工程師",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 25,
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 45,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 40,
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 35,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
-      },
-      {
-        "task_name": "更新防火牆規則文件",
-        "progress_percent": 100,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261118-03"
   },
   {
-    "report_id": "REP-SC-20261118-04",
     "date": "2026-11-18",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
     "author": "陳大明",
-    "role": "高級前端工程師",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
         "task_name": "整合 SSO 登入流程到前端管理介面",
@@ -1286,84 +1461,109 @@
         "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
       },
       {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
         "task_name": "撰寫前端元件單元測試",
         "progress_percent": 20,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261118-04"
   },
   {
-    "report_id": "REP-SC-20261118-05",
     "date": "2026-11-18",
-    "author": "黃雅婷",
-    "role": "資安工程師",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 50,
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261118-05"
+  },
+  {
+    "date": "2026-11-18",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "更新資安合規檢核表",
-        "progress_percent": 40,
-        "priority": "LOW",
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 20,
+        "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261118-06"
   },
   {
-    "report_id": "REP-SC-20261119-01",
     "date": "2026-11-19",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
     "author": "張威廉",
-    "role": "後端工程師",
+    "role": "資深維運與 CI/CD 工程師",
     "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 65,
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
-      },
-      {
-        "task_name": "串接外部驗證服務",
-        "progress_percent": 60,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理 API 文件",
-        "progress_percent": 45,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261119-01"
   },
   {
-    "report_id": "REP-SC-20261119-02",
     "date": "2026-11-19",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
     "author": "李哲宇",
-    "role": "AI / Data 工程師",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
     "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 45,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
       {
         "task_name": "整理評測資料集標註規則",
         "progress_percent": 50,
@@ -1371,15 +1571,17 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261119-02"
   },
   {
-    "report_id": "REP-SC-20261119-03",
     "date": "2026-11-19",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
     "author": "陳大明",
-    "role": "高級前端工程師",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
         "task_name": "整合 SSO 登入流程到前端管理介面",
@@ -1389,227 +1591,951 @@
         "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
       },
       {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
         "task_name": "撰寫前端元件單元測試",
         "progress_percent": 20,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261119-03"
   },
   {
-    "report_id": "REP-SC-20261119-04",
     "date": "2026-11-19",
-    "author": "黃雅婷",
-    "role": "資安工程師",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 55,
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 30,
         "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "高風險弱點仍未排入開發排程"
-      },
-      {
-        "task_name": "更新資安合規檢核表",
-        "progress_percent": 40,
-        "priority": "LOW",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261119-04"
   },
   {
-    "report_id": "REP-SC-20261120-01",
     "date": "2026-11-20",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
     "author": "張威廉",
-    "role": "後端工程師",
+    "role": "資深維運與 CI/CD 工程師",
     "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "設計績效摘要 API 分頁",
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261120-01"
+  },
+  {
+    "date": "2026-11-20",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 50,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261120-02"
+  },
+  {
+    "date": "2026-11-20",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261120-03"
+  },
+  {
+    "date": "2026-11-20",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 45,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261120-04"
+  },
+  {
+    "date": "2026-11-20",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261120-05"
+  },
+  {
+    "date": "2026-11-20",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261120-06"
+  },
+  {
+    "date": "2026-11-23",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261123-01"
+  },
+  {
+    "date": "2026-11-23",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261123-02"
+  },
+  {
+    "date": "2026-11-23",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 45,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261123-03"
+  },
+  {
+    "date": "2026-11-23",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261123-04"
+  },
+  {
+    "date": "2026-11-23",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261123-05"
+  },
+  {
+    "date": "2026-11-24",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261124-01"
+  },
+  {
+    "date": "2026-11-24",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261124-02"
+  },
+  {
+    "date": "2026-11-24",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261124-03"
+  },
+  {
+    "date": "2026-11-24",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 45,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261124-04"
+  },
+  {
+    "date": "2026-11-24",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261124-05"
+  },
+  {
+    "date": "2026-11-24",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261124-06"
+  },
+  {
+    "date": "2026-11-25",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261125-01"
+  },
+  {
+    "date": "2026-11-25",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261125-02"
+  },
+  {
+    "date": "2026-11-25",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261125-03"
+  },
+  {
+    "date": "2026-11-25",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 70,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261125-04"
+  },
+  {
+    "date": "2026-11-25",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261125-05"
+  },
+  {
+    "date": "2026-11-25",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261125-06"
+  },
+  {
+    "date": "2026-11-26",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 40,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261126-01"
+  },
+  {
+    "date": "2026-11-26",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
         "progress_percent": 90,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "串接外部驗證服務",
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261126-02"
+  },
+  {
+    "date": "2026-11-26",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
         "progress_percent": 60,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "整理 API 文件",
-        "progress_percent": 60,
-        "priority": "LOW",
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261126-03"
   },
   {
-    "report_id": "REP-SC-20261120-02",
-    "date": "2026-11-20",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
+    "date": "2026-11-26",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調校 Embedding 切塊策略",
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
         "progress_percent": 45,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "整理評測資料集標註規則",
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 70,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261126-04"
+  },
+  {
+    "date": "2026-11-26",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261126-05"
+  },
+  {
+    "date": "2026-11-26",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
         "progress_percent": 50,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "比較兩種提示詞版本的回答品質",
-        "progress_percent": 100,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261120-03",
-    "date": "2026-11-20",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 25,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "評估 GCP 費用最佳化方案",
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 20,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261126-06"
+  },
+  {
+    "date": "2026-11-27",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
         "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261127-01"
   },
   {
-    "report_id": "REP-SC-20261120-04",
-    "date": "2026-11-20",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 35,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
-      },
-      {
-        "task_name": "撰寫前端元件單元測試",
-        "progress_percent": 45,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261120-05",
-    "date": "2026-11-20",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 55,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "高風險弱點仍未排入開發排程"
-      },
-      {
-        "task_name": "更新資安合規檢核表",
-        "progress_percent": 80,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261123-01",
-    "date": "2026-11-23",
+    "date": "2026-11-27",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
     "author": "李哲宇",
-    "role": "AI / Data 工程師",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
     "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 45,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
       {
         "task_name": "整理評測資料集標註規則",
-        "progress_percent": 75,
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 35,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261127-02"
   },
   {
-    "report_id": "REP-SC-20261123-02",
-    "date": "2026-11-23",
+    "date": "2026-11-27",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
     "author": "林小華",
-    "role": "雲端架構工程師",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 25,
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 60,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 60,
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261127-03"
   },
   {
-    "report_id": "REP-SC-20261123-03",
-    "date": "2026-11-23",
+    "date": "2026-11-27",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
     "author": "陳大明",
-    "role": "高級前端工程師",
+    "role": "前端與 RAG 工程師",
     "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
         "task_name": "整合 SSO 登入流程到前端管理介面",
@@ -1619,492 +2545,1705 @@
         "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
       },
       {
-        "task_name": "撰寫前端元件單元測試",
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
         "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261127-04"
   },
   {
-    "report_id": "REP-SC-20261123-04",
-    "date": "2026-11-23",
-    "author": "黃雅婷",
-    "role": "資安工程師",
+    "date": "2026-11-27",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
         "progress_percent": 55,
         "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "高風險弱點仍未排入開發排程"
-      },
-      {
-        "task_name": "更新資安合規檢核表",
-        "progress_percent": 80,
-        "priority": "LOW",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261127-05"
   },
   {
-    "report_id": "REP-SC-20261124-01",
-    "date": "2026-11-24",
-    "author": "張威廉",
-    "role": "後端工程師",
+    "date": "2026-11-27",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "設計績效摘要 API 分頁",
-        "progress_percent": 100,
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待安全審查資料"
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261127-06"
+  },
+  {
+    "date": "2026-11-30",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261130-01"
+  },
+  {
+    "date": "2026-11-30",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
         "priority": "MEDIUM",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "串接外部驗證服務",
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261130-02"
+  },
+  {
+    "date": "2026-11-30",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261130-03"
+  },
+  {
+    "date": "2026-11-30",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261130-04"
+  },
+  {
+    "date": "2026-11-30",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261130-05"
+  },
+  {
+    "date": "2026-11-30",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待安全審查資料"
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261130-06"
+  },
+  {
+    "date": "2026-12-01",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 IT 支援工單自動分類流程",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261201-01"
+  },
+  {
+    "date": "2026-12-01",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261201-02"
+  },
+  {
+    "date": "2026-12-01",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261201-03"
+  },
+  {
+    "date": "2026-12-01",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 35,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261201-04"
+  },
+  {
+    "date": "2026-12-01",
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "author": "黃雅婷",
+    "role": "API 測試工程師（新進同仁）",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "熟悉團隊 Onboarding 與權限模型",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 API 測試流程與回歸案例",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261201-05"
+  },
+  {
+    "date": "2026-12-01",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261201-06"
+  },
+  {
+    "date": "2026-12-01",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 30,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待安全審查資料"
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261201-07"
+  },
+  {
+    "date": "2026-12-02",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 60,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 IT 支援工單自動分類流程",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261202-01"
+  },
+  {
+    "date": "2026-12-02",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261202-02"
+  },
+  {
+    "date": "2026-12-02",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261202-03"
+  },
+  {
+    "date": "2026-12-02",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261202-04"
+  },
+  {
+    "date": "2026-12-02",
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "author": "黃雅婷",
+    "role": "API 測試工程師（新進同仁）",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "熟悉團隊 Onboarding 與權限模型",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 API 測試流程與回歸案例",
+        "progress_percent": 10,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證新進帳號 Firebase 權限",
+        "progress_percent": 5,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261202-05"
+  },
+  {
+    "date": "2026-12-02",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261202-06"
+  },
+  {
+    "date": "2026-12-02",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261202-07"
+  },
+  {
+    "date": "2026-12-03",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 IT 支援工單自動分類流程",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261203-01"
+  },
+  {
+    "date": "2026-12-03",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261203-02"
+  },
+  {
+    "date": "2026-12-03",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261203-03"
+  },
+  {
+    "date": "2026-12-03",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 65,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261203-04"
+  },
+  {
+    "date": "2026-12-03",
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "author": "黃雅婷",
+    "role": "API 測試工程師（新進同仁）",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "熟悉團隊 Onboarding 與權限模型",
+        "progress_percent": 15,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 API 測試流程與回歸案例",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證新進帳號 Firebase 權限",
+        "progress_percent": 5,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261203-05"
+  },
+  {
+    "date": "2026-12-03",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261203-06"
+  },
+  {
+    "date": "2026-12-03",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261203-07"
+  },
+  {
+    "date": "2026-12-04",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 70,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 IT 支援工單自動分類流程",
+        "progress_percent": 10,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261204-01"
+  },
+  {
+    "date": "2026-12-04",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261204-02"
+  },
+  {
+    "date": "2026-12-04",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261204-03"
+  },
+  {
+    "date": "2026-12-04",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 65,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261204-04"
+  },
+  {
+    "date": "2026-12-04",
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "author": "黃雅婷",
+    "role": "API 測試工程師（新進同仁）",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "熟悉團隊 Onboarding 與權限模型",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 API 測試流程與回歸案例",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證新進帳號 Firebase 權限",
+        "progress_percent": 5,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261204-05"
+  },
+  {
+    "date": "2026-12-04",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261204-06"
+  },
+  {
+    "date": "2026-12-04",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261204-07"
+  },
+  {
+    "date": "2026-12-07",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 70,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 IT 支援工單自動分類流程",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261207-01"
+  },
+  {
+    "date": "2026-12-07",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261207-02"
+  },
+  {
+    "date": "2026-12-07",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261207-03"
+  },
+  {
+    "date": "2026-12-07",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 65,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261207-04"
+  },
+  {
+    "date": "2026-12-07",
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "author": "黃雅婷",
+    "role": "API 測試工程師（新進同仁）",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "熟悉團隊 Onboarding 與權限模型",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 API 測試流程與回歸案例",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證新進帳號 Firebase 權限",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261207-05"
+  },
+  {
+    "date": "2026-12-07",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261207-06"
+  },
+  {
+    "date": "2026-12-07",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261207-07"
+  },
+  {
+    "date": "2026-12-08",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
+        "progress_percent": 70,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 IT 支援工單自動分類流程",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261208-01"
+  },
+  {
+    "date": "2026-12-08",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 60,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261208-02"
+  },
+  {
+    "date": "2026-12-08",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261208-03"
+  },
+  {
+    "date": "2026-12-08",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 50,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 65,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 85,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261208-04"
+  },
+  {
+    "date": "2026-12-08",
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "author": "黃雅婷",
+    "role": "API 測試工程師（新進同仁）",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "熟悉團隊 Onboarding 與權限模型",
+        "progress_percent": 35,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 API 測試流程與回歸案例",
+        "progress_percent": 55,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證新進帳號 Firebase 權限",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261208-05"
+  },
+  {
+    "date": "2026-12-08",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261208-06"
+  },
+  {
+    "date": "2026-12-08",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 45,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 75,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
+        "progress_percent": 25,
+        "priority": "HIGH",
+        "blocked": true,
+        "blocker_note": "等待外部審查確認"
+      }
+    ],
+    "report_id": "REP-SC-20261208-07"
+  },
+  {
+    "date": "2026-12-09",
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "author": "張威廉",
+    "role": "資深維運與 CI/CD 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-INFRA-OPS",
+    "project": "基礎架構與維運專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "部署 Ollama 本機推論服務與資源監控",
         "progress_percent": 85,
         "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       },
       {
-        "task_name": "整理 API 文件",
+        "task_name": "建置 GitHub MCP 與 CI/CD 自動化流程",
+        "progress_percent": 100,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 IT 支援工單自動分類流程",
+        "progress_percent": 65,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "整理 Ollama 部署 Runbook",
+        "progress_percent": 30,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261209-01"
+  },
+  {
+    "date": "2026-12-09",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "author": "李哲宇",
+    "role": "資料工程與自動化評測工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-ANALYTICS",
+    "project": "數據分析專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整理評測資料集標註規則",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "分析模型回應延遲與成功率",
+        "progress_percent": 75,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261209-02"
+  },
+  {
+    "date": "2026-12-09",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "author": "林小華",
+    "role": "後端與資安工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "實作後端登入與 API 權限中介層",
+        "progress_percent": 85,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "新增日報存取稽核事件",
+        "progress_percent": 90,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261209-03"
+  },
+  {
+    "date": "2026-12-09",
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "author": "陳大明",
+    "role": "前端與 RAG 工程師",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "整合 SSO 登入流程到前端管理介面",
+        "progress_percent": 80,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 RAG 重排序結果與來源引用介面",
+        "progress_percent": 85,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "撰寫前端元件單元測試",
+        "progress_percent": 100,
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      }
+    ],
+    "report_id": "REP-SC-20261209-04"
+  },
+  {
+    "date": "2026-12-09",
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "author": "黃雅婷",
+    "role": "API 測試工程師（新進同仁）",
+    "role_access": "DEVELOPER",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
+    "tasks": [
+      {
+        "task_name": "熟悉團隊 Onboarding 與權限模型",
         "progress_percent": 60,
-        "priority": "LOW",
+        "priority": "MEDIUM",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "建立 API 測試流程與回歸案例",
+        "progress_percent": 65,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證新進帳號 Firebase 權限",
+        "progress_percent": 50,
+        "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261209-05"
   },
   {
-    "report_id": "REP-SC-20261124-02",
-    "date": "2026-11-24",
+    "date": "2026-12-09",
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
     "author": "李哲宇",
-    "role": "AI / Data 工程師",
+    "role": "資料工程與自動化評測工程師",
     "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
+    "project_id": "PRJ-SDLC-CORE",
+    "project": "團隊核心開發專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 45,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理評測資料集標註規則",
-        "progress_percent": 75,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261124-03",
-    "date": "2026-11-24",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 25,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 80,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261124-04",
-    "date": "2026-11-24",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 35,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
-      },
-      {
-        "task_name": "撰寫前端元件單元測試",
-        "progress_percent": 45,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261124-05",
-    "date": "2026-11-24",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 55,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "高風險弱點仍未排入開發排程"
-      },
-      {
-        "task_name": "更新資安合規檢核表",
-        "progress_percent": 80,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261125-01",
-    "date": "2026-11-25",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "串接外部驗證服務",
-        "progress_percent": 85,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理 API 文件",
-        "progress_percent": 70,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261125-02",
-    "date": "2026-11-25",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 45,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理評測資料集標註規則",
-        "progress_percent": 75,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261125-03",
-    "date": "2026-11-25",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 25,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 80,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261125-04",
-    "date": "2026-11-25",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 35,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
-      },
-      {
-        "task_name": "撰寫前端元件單元測試",
-        "progress_percent": 70,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261125-05",
-    "date": "2026-11-25",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 55,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "高風險弱點仍未排入開發排程"
-      },
-      {
-        "task_name": "更新資安合規檢核表",
-        "progress_percent": 80,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261126-01",
-    "date": "2026-11-26",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "串接外部驗證服務",
-        "progress_percent": 100,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理 API 文件",
-        "progress_percent": 70,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261126-02",
-    "date": "2026-11-26",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 45,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理評測資料集標註規則",
+        "task_name": "建立共用日報資料匯入與正規化 Pipeline",
         "progress_percent": 90,
-        "priority": "MEDIUM",
+        "priority": "HIGH",
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "report_id": "REP-SC-20261209-06"
   },
   {
-    "report_id": "REP-SC-20261126-03",
-    "date": "2026-11-26",
+    "date": "2026-12-09",
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
     "author": "林小華",
-    "role": "雲端架構工程師",
+    "role": "後端與資安工程師",
     "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
+    "project_id": "PRJ-SEC-AUDIT",
+    "project": "資安稽核機密專案（AI 模擬資料）",
     "tasks": [
       {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
+        "task_name": "盤點跨專案 RBAC 權限邊界",
+        "progress_percent": 70,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "驗證 PRJ-SEC-AUDIT 日報隔離",
+        "progress_percent": 90,
+        "priority": "HIGH",
+        "blocked": false,
+        "blocker_note": null
+      },
+      {
+        "task_name": "等待外部安全審查回覆",
         "progress_percent": 25,
         "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 80,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261126-04",
-    "date": "2026-11-26",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 35,
-        "priority": "HIGH",
         "blocked": true,
-        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
-      },
-      {
-        "task_name": "撰寫前端元件單元測試",
-        "progress_percent": 70,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
+        "blocker_note": "等待外部審查確認"
       }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261126-05",
-    "date": "2026-11-26",
-    "author": "黃雅婷",
-    "role": "資安工程師",
-    "role_access": "DEVELOPER",
-    "project": "DevSecOps 治理（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "持續追蹤滲透測試報告的修補項目",
-        "progress_percent": 55,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "高風險弱點仍未排入開發排程"
-      },
-      {
-        "task_name": "更新資安合規檢核表",
-        "progress_percent": 100,
-        "priority": "LOW",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261127-01",
-    "date": "2026-11-27",
-    "author": "張威廉",
-    "role": "後端工程師",
-    "role_access": "DEVELOPER",
-    "project": "Y專案 (API Gateway)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整理 API 文件",
-        "progress_percent": 70,
-        "priority": "LOW",
-        "blocked": true,
-        "blocker_note": "等待資安審閱意見"
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261127-02",
-    "date": "2026-11-27",
-    "author": "李哲宇",
-    "role": "AI / Data 工程師",
-    "role_access": "DEVELOPER",
-    "project": "LLM & RAG 引擎（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調校 Embedding 切塊策略",
-        "progress_percent": 45,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "整理評測資料集標註規則",
-        "progress_percent": 90,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261127-03",
-    "date": "2026-11-27",
-    "author": "林小華",
-    "role": "雲端架構工程師",
-    "role_access": "DEVELOPER",
-    "project": "雲端基建與維運（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "調整 Qdrant 每日備份排程與保留週期",
-        "progress_percent": 25,
-        "priority": "HIGH",
-        "blocked": false,
-        "blocker_note": null
-      },
-      {
-        "task_name": "評估 GCP 費用最佳化方案",
-        "progress_percent": 90,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
-  },
-  {
-    "report_id": "REP-SC-20261127-04",
-    "date": "2026-11-27",
-    "author": "陳大明",
-    "role": "高級前端工程師",
-    "role_access": "DEVELOPER",
-    "project": "X專案 (內部管理系統)（AI 模擬資料）",
-    "tasks": [
-      {
-        "task_name": "整合 SSO 登入流程到前端管理介面",
-        "progress_percent": 35,
-        "priority": "HIGH",
-        "blocked": true,
-        "blocker_note": "後端規格尚未確認，已在群組詢問兩次"
-      },
-      {
-        "task_name": "撰寫前端元件單元測試",
-        "progress_percent": 85,
-        "priority": "MEDIUM",
-        "blocked": false,
-        "blocker_note": null
-      }
-    ]
+    ],
+    "report_id": "REP-SC-20261209-07"
   }
 ]

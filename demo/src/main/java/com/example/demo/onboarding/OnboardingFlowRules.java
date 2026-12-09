@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
  */
 public final class OnboardingFlowRules {
 
-    public enum Kind { COMPLETE_STEP, MENTOR_RECOMMEND, MENTOR_ASSIGNED, STATUS }
+    public enum Kind { COMPLETE_STEP, MENTOR_DIRECTORY, MENTOR_RECOMMEND, MENTOR_ASSIGNED, STATUS }
 
     public record Command(Kind kind, int stepNumber) {}
 
@@ -22,6 +22,9 @@ public final class OnboardingFlowRules {
                     + "|(?:第\\s*" + NUM + "\\s*步|步驟\\s*" + NUM + ").{0,6}(?:完成|做完|搞定)");
     private static final Pattern RECOMMEND = Pattern.compile(
             "問誰|找誰|誰.{0,4}(?:熟|懂)|推薦.{0,4}(?:mentor|窗口|同事|導師)");
+    private static final Pattern MENTOR_DIRECTORY = Pattern.compile(
+            "模組.{0,8}(?:負責人|窗口)|(?:模組)?負責人.{0,6}(?:是誰|有哪些)"
+                    + "|各模組.{0,6}(?:負責人|窗口|誰負責)|窗口.{0,5}(?:是誰|有哪些)|誰負責");
     private static final Pattern ASSIGNED = Pattern.compile(
             "mentor.{0,8}(?:是誰|聯絡|聯繫)|(?:我的|我).{0,3}mentor|導師.{0,4}(?:是誰|聯絡)");
     private static final Pattern STATUS = Pattern.compile(
@@ -48,6 +51,9 @@ public final class OnboardingFlowRules {
                     }
                 }
             }
+        }
+        if (MENTOR_DIRECTORY.matcher(normalized).find()) {
+            return Optional.of(new Command(Kind.MENTOR_DIRECTORY, 0));
         }
         if (RECOMMEND.matcher(normalized).find()) {
             return Optional.of(new Command(Kind.MENTOR_RECOMMEND, 0));

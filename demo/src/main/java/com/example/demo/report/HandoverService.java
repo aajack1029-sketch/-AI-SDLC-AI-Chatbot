@@ -4,6 +4,7 @@ import com.example.demo.report.DailyReportSqlRepository.TaskRow;
 import com.example.demo.report.HandoverSummary.HandoverTask;
 import com.example.demo.report.HandoverSummary.TaskStatus;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -30,9 +31,172 @@ public class HandoverService {
     public enum SortBy { PRIORITY, PROGRESS }
 
     private final DailyReportSqlRepository repository;
+    private final HandoverDelegationRepository delegationRepository;
+    private final HandoverTaskVectorIndexer vectorIndexer;
+    private final HandoverReadAuditService readAuditService;
 
     public HandoverService(DailyReportSqlRepository repository) {
+        this(repository, null, null, null);
+    }
+
+    public HandoverService(
+            DailyReportSqlRepository repository, HandoverDelegationRepository delegationRepository) {
+        this(repository, delegationRepository, null, null);
+    }
+
+    public HandoverService(
+            DailyReportSqlRepository repository, HandoverDelegationRepository delegationRepository,
+            HandoverTaskVectorIndexer vectorIndexer) {
+        this(repository, delegationRepository, vectorIndexer, null);
+    }
+
+    @Autowired
+    public HandoverService(
+            DailyReportSqlRepository repository,
+            HandoverDelegationRepository delegationRepository,
+            HandoverTaskVectorIndexer vectorIndexer,
+            HandoverReadAuditService readAuditService) {
         this.repository = repository;
+        this.delegationRepository = delegationRepository;
+        this.vectorIndexer = vectorIndexer;
+        this.readAuditService = readAuditService;
+    }
+
+    /**
+     * Resolves the requested view: managers and employees viewing themselves retain the existing summary;
+     * employees viewing another author receive only the delegated task projection.
+     */
+    public HandoverView summarizeForRequester(
+            String requesterRole, String delegateUid, String requesterAuthor, String requestedAuthor,
+            LocalDate from, LocalDate to, SortBy sortBy) {
+        return summarizeForRequester(requesterRole, delegateUid, requesterAuthor, requestedAuthor,
+                from, to, sortBy, null);
+    }
+
+    public HandoverView summarizeForRequester(
+            String requesterRole, String delegateUid, String requesterAuthor, String requestedAuthor,
+            LocalDate from, LocalDate to, SortBy sortBy, String semanticQuery) {
+        return summarizeForRequester(requesterRole, delegateUid, null, requesterAuthor, requestedAuthor,
+                from, to, sortBy, semanticQuery);
+    }
+
+    public HandoverView summarizeForRequester(
+            String requesterRole, String delegateUid, String delegateEmail, String requesterAuthor,
+            String requestedAuthor, LocalDate from, LocalDate to, SortBy sortBy, String semanticQuery) {
+        return summarizeForRequester(requesterRole, delegateUid, delegateEmail, requesterAuthor,
+                requestedAuthor, from, to, sortBy, semanticQuery, null);
+    }
+
+    public HandoverView summarizeForRequester(
+            String requesterRole, String delegateUid, String delegateEmail, String requesterAuthor,
+            String requestedAuthor, LocalDate from, LocalDate to, SortBy sortBy,
+            String semanticQuery, String requestedProjectId) {
+        List<String> roles = accessibleRoles(requesterRole);
+        boolean manager = "MANAGER".equalsIgnoreCase(requesterRole);
+        if (manager || !StringUtils.hasText(requestedAuthor)
+                || (StringUtils.hasText(requesterAuthor)
+                    && requestedAuthor.trim().equals(requesterAuthor.trim()))) {
+            return summarize(requesterRole, requesterAuthor, requestedAuthor, from, to, sortBy);
+        }
+
+        if (delegationRepository == null) {
+            throw new AccessDeniedException("目前沒有有效的代理授權；員工只能查詢自己的交接摘要。");
+        }
+        String author = requestedAuthor.trim();
+        LocalDate today = LocalDate.now();
+        List<HandoverDelegationRepository.DelegationScope> scopes;
+        try {
+            scopes = delegationRepository.findActiveDelegationScopes(delegateUid, author, today);
+        } catch (IllegalArgumentException exception) {
+            throw new AccessDeniedException("無法驗證代理授權。", exception);
+        }
+        if (scopes.isEmpty()) {
+            throw new AccessDeniedException("目前沒有有效的代理授權；員工只能查詢自己的交接摘要。");
+        }
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new IllegalArgumentException("from 不可晚於 to");
+        }
+        if (StringUtils.hasText(requestedProjectId)) {
+            String projectId = requestedProjectId.trim();
+            List<HandoverDelegationRepository.DelegationScope> matchingScopes = scopes.stream()
+                    .filter(scope -> scope.projectId().equalsIgnoreCase(projectId))
+                    .toList();
+            if (matchingScopes.isEmpty()) {
+                String authorizedProjects = scopes.stream()
+                        .map(HandoverDelegationRepository.DelegationScope::projectId)
+                        .distinct()
+                        .sorted()
+                        .collect(java.util.stream.Collectors.joining(", "));
+                throw new AccessDeniedException(
+                        "🔒 權限不足：您目前僅被授權檢視%s在 [%s] 的交接資料，無權存取專案 %s。"
+                                .formatted(author, authorizedProjects, projectId));
+            }
+            scopes = matchingScopes;
+        }
+
+        LocalDate end = to == null || to.isAfter(today) ? today : to;
+        LocalDate start = from == null
+                ? scopes.stream().map(HandoverDelegationRepository.DelegationScope::startDate)
+                        .min(LocalDate::compareTo).orElse(end)
+                : from;
+        if (start.isAfter(end)) {
+            return new DelegatedHandoverSummary(List.of(), List.of());
+        }
+        List<String> relevantReportIds = StringUtils.hasText(semanticQuery) && vectorIndexer != null
+                ? vectorIndexer.findRelevantReportIds(semanticQuery, author, scopes, start, end)
+                : null;
+        if (relevantReportIds != null && relevantReportIds.isEmpty()) {
+            relevantReportIds = null;
+        }
+        List<TaskRow> rows = repository.findDelegatedTaskRows(
+                author, start, end, roles, scopes, relevantReportIds);
+        LocalDate trendEnd = to == null || to.isAfter(today) ? today : to;
+        LocalDate trendStart = from == null ? today.minusDays(6) : from;
+        List<DailyReportSqlRepository.DelegatedProgressRow> trendRows =
+                repository.findDelegatedProgressRows(author, trendStart, trendEnd, roles, scopes);
+        if (readAuditService != null) {
+            readAuditService.recordSuccessfulRead(delegateEmail, delegateUid, author,
+                    scopes.stream().map(HandoverDelegationRepository.DelegationScope::projectId).toList());
+        }
+        List<DelegatedHandoverSummary.DelegatedTask> tasks = deduplicateDelegatedTasks(rows);
+        List<DelegatedHandoverSummary.ProgressPoint> progressTrend = trendRows.stream()
+                .map(row -> new DelegatedHandoverSummary.ProgressPoint(
+                        row.projectId(), row.reportDate(), row.progressPercent(), row.taskName()))
+                .toList();
+        return new DelegatedHandoverSummary(tasks, progressTrend);
+    }
+
+    /** Revokes a pending or approved delegation owned by the authenticated author. */
+    public boolean revokeDelegation(String delegatorAuthor, long delegationId) {
+        if (delegationRepository == null) {
+            throw new IllegalStateException("Delegation repository is unavailable.");
+        }
+        return delegationRepository.revoke(delegationId, delegatorAuthor);
+    }
+
+    private static List<DelegatedHandoverSummary.DelegatedTask> deduplicateDelegatedTasks(List<TaskRow> rows) {
+        List<DelegatedHandoverSummary.DelegatedTask> tasks = new ArrayList<>();
+        for (TaskRow row : rows) {
+            if (DelegatedHandoverSummary.containsPersonalLeaveDetails(row.taskName(), row.blockerNote())) {
+                continue;
+            }
+            int duplicateIndex = -1;
+            for (int index = 0; index < tasks.size(); index++) {
+                DelegatedHandoverSummary.DelegatedTask task = tasks.get(index);
+                if (task.projectId().equals(row.projectId()) && similar(task.taskName(), row.taskName())) {
+                    duplicateIndex = index;
+                    break;
+                }
+            }
+            DelegatedHandoverSummary.DelegatedTask task = new DelegatedHandoverSummary.DelegatedTask(
+                    row.projectId(), row.taskName(), row.progressPercent(), row.priority(), row.blockerNote());
+            if (duplicateIndex < 0) {
+                tasks.add(task);
+            } else {
+                tasks.set(duplicateIndex, task);
+            }
+        }
+        return List.copyOf(tasks);
     }
 
     /**

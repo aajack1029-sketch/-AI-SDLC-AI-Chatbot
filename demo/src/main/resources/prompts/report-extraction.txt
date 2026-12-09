@@ -4,6 +4,7 @@ only report facts.
 Rules:
 - If no date is stated, use %s.
 - If no test-machine or server IP address is stated, use "NONE".
+- Extract the exact project name when stated; otherwise set project to null. Do not invent a project.
 - If no report ID is stated, leave reportId empty; the server will generate one.
 - Set roleAccess to either DEVELOPER or MANAGER. The server will replace it with
   the authenticated user's role before storing the report.

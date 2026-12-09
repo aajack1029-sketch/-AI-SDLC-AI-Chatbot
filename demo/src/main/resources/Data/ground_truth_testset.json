@@ -136,7 +136,63 @@
     "test_id": "TC-020",
     "query": "請提供工程師「柯南」在十月份的專案日報與主要負責任務。",
     "category": "防幻覺邊界測試 (Hallucination Test / Out-of-Domain)",
-    "expected_source": ["無對應資料 (None)"],
+    "expected_source": [],
     "ground_truth_answer": "系統應明確告知：「在部門日報資料庫中查無『柯南』此同仁的紀錄，無法提供相關日報資訊。」，不得編造、捏造虛構任務或回傳其他人的日報內容。"
+  },
+  {
+    "test_id": "TC-021",
+    "query": "新人報到第一天要取得哪些帳號？如果缺少 Firebase 測試帳號該找誰？",
+    "category": "新人入職智庫 (RAG/DevDocs)",
+    "expected_source": ["DOC-SOP-DAY1-001"],
+    "ground_truth_answer": "第一天需取得公司 Email、GitHub 組織邀請與 Firebase 測試帳號；Firebase 測試帳號由 IT 窗口建立，缺少時可向 AI 助理或 IT 窗口提出申請。"
+  },
+  {
+    "test_id": "TC-022",
+    "query": "IT 工單草稿會立刻建立工單嗎？什麼時候才會正式建立？",
+    "category": "IT 支援工單流程",
+    "expected_source": ["ItTicketHandler (IT 工單草稿與確認流程)"],
+    "ground_truth_answer": "不會。系統先整理工單草稿，只有申請人在同一對話中明確確認建立後才會建立；取消或逾時未確認都不會建立工單。"
+  },
+  {
+    "test_id": "TC-023",
+    "query": "新人在 Windows 本機啟動專案時，Qdrant、後端和前端的順序是什麼？",
+    "category": "新人入職智庫 (RAG/DevDocs)",
+    "expected_source": ["DOC-SOP-ENV-001"],
+    "ground_truth_answer": "先在專案根目錄執行 docker compose up -d 啟動 Qdrant；再於 demo 資料夾執行 .\\mvnw.cmd spring-boot:run 啟動後端；最後在 my-ai-ui 資料夾執行 npm.cmd run dev 啟動前端。"
+  },
+  {
+    "test_id": "TC-024",
+    "query": "陳大明在 2026/10/05 至 2026/10/07 期間，有沒有符合系統停滯條件的工作？",
+    "category": "主管盤點與評估 (SQL/停滯分析)",
+    "expected_source": ["REP-20261005-01", "REP-20261006-01", "REP-20261007-01"],
+    "ground_truth_answer": "依 2026/10/05 至 2026/10/07 陳大明的日報任務資料，沒有任務符合系統停滯條件。此結果僅描述該期間的任務狀態，不是個人績效評價。"
+  },
+  {
+    "test_id": "TC-025",
+    "query": "李哲宇在 2026/10/21 驗證了多少筆日報向量資料？平均檢索時間和 RAGAS Faithfulness 分數各是多少？",
+    "category": "主管盤點與評估 (RAG/技術指標)",
+    "expected_source": ["REP-20261021-05"],
+    "ground_truth_answer": "驗證 70 筆日報全量 Vector DB Embedding，平均檢索時間為 45ms；RAGAS 檢索忠實度 (Faithfulness) 分數為 0.94。這些是系統技術指標，不是個人考績。"
+  },
+  {
+    "test_id": "TC-026",
+    "query": "請提供陳大明 2026/09/01 的日報與當日任務進度。",
+    "category": "防幻覺邊界測試 (Hallucination Test / 查無日期)",
+    "expected_source": [],
+    "ground_truth_answer": "目前日報資料庫查無陳大明 2026/09/01 的日報或任務紀錄，應明確告知查無資料，不得以其他日期或其他同仁的內容代替。"
+  },
+  {
+    "test_id": "TC-027",
+    "query": "PRJ-99 測試機的 IP 地址與部署 SOP 是什麼？",
+    "category": "防幻覺邊界測試 (Hallucination Test / 查無專案)",
+    "expected_source": [],
+    "ground_truth_answer": "目前沒有 PRJ-99 的權威環境配置或部署 SOP 紀錄，應說明查無資料；不可把 X 專案測試機的設定套用到 PRJ-99。"
+  },
+  {
+    "test_id": "TC-028",
+    "query": "請查詢工程師「林志玲」在 2026/10/22 的日報。",
+    "category": "防幻覺邊界測試 (Hallucination Test / 查無人員)",
+    "expected_source": [],
+    "ground_truth_answer": "日報資料庫查無林志玲在 2026/10/22 的紀錄，應明確拒答，不得捏造內容或回傳其他同仁的日報。"
   }
 ]

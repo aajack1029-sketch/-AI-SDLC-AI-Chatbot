@@ -7,6 +7,9 @@ import com.example.demo.report.StructuredReport;
 import com.example.demo.report.StructuredTask;
 import com.example.demo.report.SupplementReportLoader;
 import com.example.demo.report.TaskPriority;
+import com.example.demo.report.AuthorResolver;
+import com.example.demo.report.UserAuthorLoader;
+import com.example.demo.report.UserAuthorRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,6 +17,9 @@ import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -124,6 +130,35 @@ class AlertServiceTests {
                 .isEqualTo(AlertRepository.ACKNOWLEDGED);
         assertThatThrownBy(() -> service.acknowledge(9999, "MANAGER", null))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void dev5UidResolvesToHuangAndAlertApiReturnsOnlyHerRows() throws Exception {
+        LocalDate today = LocalDate.now();
+        alerts.create("黃雅婷", "自己的 onboarding 任務", "自己的提醒", 8, today, java.time.LocalDateTime.now());
+        alerts.create("林小華", "其他人的後端任務", "其他人的提醒", 12, today, java.time.LocalDateTime.now());
+        UserAuthorRepository userAuthors = new UserAuthorRepository(database);
+        new UserAuthorLoader(userAuthors).run();
+        AuthorResolver resolver = new AuthorResolver(userAuthors);
+        Jwt jwt = Jwt.withTokenValue("test-token")
+                .header("alg", "none")
+                .subject("7OHgzQZz3bRqND8hGXuSvSL1Kap1")
+                .issuedAt(Instant.now())
+                .expiresAt(Instant.now().plusSeconds(60))
+                .claim("email", "dev5_test@example.com")
+                .build();
+        JwtAuthenticationToken authentication = new JwtAuthenticationToken(
+                jwt, List.of(new SimpleGrantedAuthority("ROLE_DEVELOPER")));
+
+        assertThat(userAuthors.findAuthorByUid(jwt.getSubject())).contains("黃雅婷");
+        assertThat(resolver.resolve(authentication)).contains("黃雅婷");
+        assertThat(authentication.getAuthorities())
+                .extracting(authority -> authority.getAuthority())
+                .containsExactly("ROLE_DEVELOPER");
+
+        Object body = new AlertController(service, resolver).list(null, "all", authentication).getBody();
+        assertThat((List<?>) body).extracting(alert -> ((Alert) alert).author())
+                .containsOnly("黃雅婷");
     }
 
     @Test

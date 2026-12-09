@@ -17,7 +17,11 @@ import java.util.Set;
 @Repository
 public class OnboardingRepository {
 
-    public record Profile(String email, LocalDate startDate, String mentor) {}
+    public record Profile(String email, LocalDate startDate, String mentor, String firebaseUid, String author) {
+        public Profile(String email, LocalDate startDate, String mentor) {
+            this(email, startDate, mentor, null, null);
+        }
+    }
 
     private final JdbcClient jdbc;
 
@@ -26,29 +30,42 @@ public class OnboardingRepository {
     }
 
     public Optional<Profile> findProfile(String email) {
-        return jdbc.sql("SELECT email, start_date, mentor FROM onboarding_profiles WHERE email = :email")
+        return jdbc.sql("SELECT email, start_date, mentor, firebase_uid, author "
+                        + "FROM onboarding_profiles WHERE email = :email")
                 .param("email", normalize(email))
                 .query((rs, rowNum) -> new Profile(
                         rs.getString("email"),
                         rs.getDate("start_date").toLocalDate(),
-                        rs.getString("mentor")))
+                        rs.getString("mentor"),
+                        rs.getString("firebase_uid"),
+                        rs.getString("author")))
                 .optional();
     }
 
     /** 已有資料就直接回傳，不會覆寫到職日或 Mentor。 */
     @Transactional
     public Profile createProfileIfAbsent(String email, LocalDate startDate, String mentor) {
+        return createProfileIfAbsent(email, startDate, mentor, null, null);
+    }
+
+    @Transactional
+    public Profile createProfileIfAbsent(
+            String email, LocalDate startDate, String mentor, String firebaseUid, String author) {
         String key = normalize(email);
         Optional<Profile> existing = findProfile(key);
         if (existing.isPresent()) {
             return existing.get();
         }
-        jdbc.sql("INSERT INTO onboarding_profiles (email, start_date, mentor) VALUES (:email, :startDate, :mentor)")
+        jdbc.sql("INSERT INTO onboarding_profiles "
+                        + "(email, start_date, mentor, firebase_uid, author) "
+                        + "VALUES (:email, :startDate, :mentor, :firebaseUid, :author)")
                 .param("email", key)
                 .param("startDate", Date.valueOf(startDate))
                 .param("mentor", mentor)
+                .param("firebaseUid", firebaseUid)
+                .param("author", author)
                 .update();
-        return new Profile(key, startDate, mentor);
+        return new Profile(key, startDate, mentor, firebaseUid, author);
     }
 
     /** 改到職日 (主管核准後)；回傳是否有這個帳號。 */

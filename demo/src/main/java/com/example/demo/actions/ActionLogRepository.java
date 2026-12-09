@@ -20,6 +20,7 @@ public class ActionLogRepository {
     public static final String CANCELLED = "CANCELLED";
     public static final String EXPIRED = "EXPIRED";
     public static final String FAILED = "FAILED";
+    public static final String HANDOVER_READ = "HANDOVER_READ";
 
     static final int MAX_SUMMARY = 600;
     static final int MAX_REF = 200;
@@ -90,6 +91,16 @@ public class ActionLogRepository {
         long id = propose(actorEmail, actorRole, actionType, summary, now);
         resolve(id, status, resultRef, now);
         return id;
+    }
+
+    /** Records a successful delegated read with its exact identities and project scope. */
+    public long recordHandoverRead(
+            String delegateEmail, String delegateUid, String delegatorAuthor, String projectId,
+            LocalDateTime queryTime) {
+        String summary = "delegate_uid=%s; delegator_author=%s; project_id=%s"
+                .formatted(delegateUid, delegatorAuthor, projectId);
+        return recordDone(delegateEmail, "DEVELOPER", HANDOVER_READ, summary,
+                EXECUTED, projectId, queryTime);
     }
 
     /** 主管看得到：自己的，加上「目前仍在分享期間」的員工的。managerEmail 可為 null。新的在前。 */

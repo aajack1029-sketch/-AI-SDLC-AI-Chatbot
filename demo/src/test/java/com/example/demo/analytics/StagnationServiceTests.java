@@ -176,8 +176,13 @@ class StagnationServiceTests {
         assertThat(service.detect("DEVELOPER", "林小華", null, null).items())
                 .extracting(Item::author).containsOnly("林小華");
         assertThat(service.detect("DEVELOPER", "林小華", "林小華", null).items()).hasSize(1);
+        assertThat(service.detect("DEVELOPER", "黃雅婷", null, null).items())
+                .isNotEmpty()
+                .extracting(Item::author).containsOnly("黃雅婷");
 
         assertThatThrownBy(() -> service.detect("DEVELOPER", "林小華", "陳大明", null))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> service.detect("DEVELOPER", "黃雅婷", "林小華", null))
                 .isInstanceOf(AccessDeniedException.class);
         assertThatThrownBy(() -> service.detect("DEVELOPER", null, null, null))
                 .isInstanceOf(AccessDeniedException.class);

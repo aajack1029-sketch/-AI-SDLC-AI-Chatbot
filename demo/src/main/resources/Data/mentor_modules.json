@@ -1,66 +1,65 @@
 [
   {
-    "module": "前端",
-    "keywords": [
-      "前端",
-      "React",
-      "Vite",
-      "Tailwind",
-      "元件",
-      "Lint",
-      "打包"
-    ]
+    "module": "Security & RBAC",
+    "keywords": ["資安", "安全", "權限", "RBAC", "Firebase", "跨專案", "資料隔離"],
+    "owners": ["林小華"],
+    "owner_uids": ["h03g93AUWXMhp3BALOVHn8mct5n1"],
+    "project_ids": ["PRJ-SEC-AUDIT", "PRJ-SDLC-CORE"]
   },
   {
-    "module": "後端 / API",
-    "keywords": [
-      "API",
-      "後端",
-      "Spring",
-      "Postman",
-      "REST",
-      "資料庫",
-      "SQL",
-      "Payload"
-    ]
+    "module": "Backend Core",
+    "keywords": ["後端", "API", "Spring", "登入", "服務", "中介層"],
+    "owners": ["林小華"],
+    "owner_uids": ["h03g93AUWXMhp3BALOVHn8mct5n1"],
+    "project_ids": ["PRJ-SDLC-CORE"]
   },
   {
-    "module": "雲端 / DevOps",
-    "keywords": [
-      "GCP",
-      "雲端",
-      "Docker",
-      "部署",
-      "防火牆",
-      "成本",
-      "Kubernetes",
-      "CI/CD"
-    ]
+    "module": "React UI & Charts",
+    "keywords": ["前端", "React", "Vite", "Tailwind", "元件", "圖表", "儀表板", "UI"],
+    "owners": ["陳大明"],
+    "owner_uids": ["KhpSSyXk6fMygmvtYKspxI5Fvwz1"],
+    "project_ids": ["PRJ-SDLC-CORE"]
   },
   {
-    "module": "資安",
-    "keywords": [
-      "資安",
-      "Prompt Injection",
-      "防火牆",
-      "JWT",
-      "權限",
-      "RBAC",
-      "加密",
-      "漏洞"
-    ]
+    "module": "RAG & Reranking",
+    "keywords": ["RAG", "rerank", "重排序", "Embedding", "向量檢索", "Qdrant"],
+    "owners": ["陳大明"],
+    "owner_uids": ["KhpSSyXk6fMygmvtYKspxI5Fvwz1"],
+    "project_ids": ["PRJ-SDLC-CORE"]
   },
   {
-    "module": "AI / 資料",
-    "keywords": [
-      "Prompt",
-      "Embedding",
-      "向量",
-      "Qdrant",
-      "Gemini",
-      "模型",
-      "MCP",
-      "檢索"
-    ]
+    "module": "DevOps & Ollama",
+    "keywords": ["DevOps", "Ollama", "Docker", "部署", "監控", "CI/CD", "維運"],
+    "owners": ["張威廉"],
+    "owner_uids": ["X8dZEok5sFYJpXPNJhuBG31Vw2y2"],
+    "project_ids": ["PRJ-INFRA-OPS"]
+  },
+  {
+    "module": "GitHub MCP & IT Support",
+    "keywords": ["GitHub", "MCP", "工單", "IT 支援", "Issue", "自動分類"],
+    "owners": ["張威廉"],
+    "owner_uids": ["X8dZEok5sFYJpXPNJhuBG31Vw2y2"],
+    "project_ids": ["PRJ-INFRA-OPS"]
+  },
+  {
+    "module": "Data Pipeline",
+    "keywords": ["資料匯入", "資料管線", "Pipeline", "正規化", "ETL", "批次"],
+    "owners": ["李哲宇"],
+    "owner_uids": ["XKYoODDqnJhqa0sRMr1QkOBVB7N2"],
+    "project_ids": ["PRJ-SDLC-CORE", "PRJ-ANALYTICS"]
+  },
+  {
+    "module": "Evaluation & Analytics",
+    "keywords": ["評測", "回歸腳本", "標註", "分析", "延遲", "成功率", "統計"],
+    "owners": ["李哲宇"],
+    "owner_uids": ["XKYoODDqnJhqa0sRMr1QkOBVB7N2"],
+    "project_ids": ["PRJ-ANALYTICS"]
+  },
+  {
+    "module": "API Testing & Onboarding",
+    "keywords": ["API 測試", "回歸案例", "Onboarding", "新進同仁", "新進帳號", "測試流程"],
+    "owners": ["黃雅婷"],
+    "owner_uids": ["7OHgzQZz3bRqND8hGXuSvSL1Kap1"],
+    "project_ids": ["PRJ-SDLC-CORE"]
   }
 ]

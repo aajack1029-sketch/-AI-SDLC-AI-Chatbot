@@ -21,7 +21,16 @@ public class AuthorResolver {
         if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
             return Optional.empty();
         }
-        return repository.findAuthor(jwt.getClaimAsString("email"));
+        String uid = jwt.getSubject();
+        Optional<String> author = repository.findAuthorByUid(uid);
+        if (author.isPresent()) {
+            return author;
+        }
+        String email = jwt.getClaimAsString("email");
+        if (repository.hasUidForEmail(email)) {
+            return Optional.empty();
+        }
+        return repository.findAuthor(email);
     }
 
     /** 登入者的 Firebase email (已轉小寫)；沒有 email claim 時回傳空值。 */
@@ -33,5 +42,14 @@ public class AuthorResolver {
         return email == null || email.isBlank()
                 ? Optional.empty()
                 : Optional.of(email.trim().toLowerCase(Locale.ROOT));
+    }
+
+    /** Authenticated Firebase UID (JWT subject), used as the delegation identity. */
+    public Optional<String> resolveUid(Authentication authentication) {
+        if (authentication == null || !(authentication.getPrincipal() instanceof Jwt jwt)) {
+            return Optional.empty();
+        }
+        String uid = jwt.getSubject();
+        return uid == null || uid.isBlank() ? Optional.empty() : Optional.of(uid);
     }
 }

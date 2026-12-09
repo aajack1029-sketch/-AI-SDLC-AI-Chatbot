@@ -10,6 +10,16 @@ import {
   type User,
 } from 'firebase/auth'
 import { auth } from './firebase'
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import HandoverPanel from './HandoverPanel'
 import AlertPanel from './AlertPanel'
 import ActionLogPanel from './ActionLogPanel'
@@ -41,6 +51,14 @@ interface Message {
   intent?: string | string[]
   references?: ChatSource[]
   action?: ActionCardData | null
+  progressTrend?: ProgressPoint[]
+}
+
+interface ProgressPoint {
+  projectId: string
+  date: string
+  progress: number
+  taskName: string
 }
 
 interface GitHubEventFilters {
@@ -64,7 +82,48 @@ interface ChatApiResponse {
   references?: (Partial<ChatSource> | string)[] | Partial<ChatSource> | string | null
   sourceUrls?: string[]
   action?: ActionCardData | null
+  progressTrend?: ProgressPoint[] | null
   source?: string | string[] | null
+}
+
+function ProgressTrendChart({ points }: { points: ProgressPoint[] }) {
+  const chartData = points
+    .filter((point) =>
+      typeof point.date === 'string' &&
+      typeof point.progress === 'number' &&
+      Number.isFinite(point.progress),
+    )
+    .reduce<Record<string, { date: string; total: number; count: number }>>((rows, point) => {
+      rows[point.date] ??= { date: point.date, total: 0, count: 0 }
+      rows[point.date].total += point.progress
+      rows[point.date].count += 1
+      return rows
+    }, {})
+  const dailyProgress = Object.values(chartData)
+    .map(({ date, total, count }) => ({ date, progress: total / count }))
+    .sort((left, right) => left.date.localeCompare(right.date))
+
+  return (
+    <div className="progress-trend" aria-label="代理交接每日進度折線圖">
+      <strong>📈 近 7 日任務進度</strong>
+      <ResponsiveContainer width="100%" height={240}>
+        <LineChart data={dailyProgress} margin={{ top: 12, right: 16, left: 0, bottom: 4 }}>
+          <CartesianGrid strokeDasharray="3 3" />
+          <XAxis dataKey="date" />
+          <YAxis domain={[0, 100]} unit="%" />
+          <Tooltip formatter={(value) => [`${value}%`, '進度']} />
+          <Legend />
+          <Line
+            type="monotone"
+            dataKey="progress"
+            name="每日平均進度"
+            stroke="#2563eb"
+            connectNulls
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  )
 }
 
 interface ExtractedDailyReport {
@@ -448,6 +507,9 @@ function App() {
           : response.data.intent ?? undefined,
         references,
         action: response.data.action ?? undefined,
+        progressTrend: Array.isArray(response.data.progressTrend)
+          ? response.data.progressTrend
+          : [],
       }
 
       setMessages((previous) => [...previous, aiMessage])
@@ -736,6 +798,13 @@ function App() {
                 ? renderSecurityBadge(message.status)
                 : null}
               <p className="message-text">{message.text}</p>
+              {message.sender === 'ai' &&
+              message.status === 'SUCCESS' &&
+              (message.intent === 'HANDOVER_SUMMARY' ||
+                (Array.isArray(message.intent) && message.intent.includes('HANDOVER_SUMMARY')) ||
+                Boolean(message.progressTrend?.length)) ? (
+                <ProgressTrendChart points={message.progressTrend ?? []} />
+              ) : null}
               {message.sender === 'ai' && message.action ? (
                 <div
                   className={`action-card${index === messages.length - 1 ? '' : ' settled'}`}

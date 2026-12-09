@@ -1,6 +1,6 @@
 package com.example.demo.onboarding;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
@@ -8,8 +8,8 @@ import org.springframework.stereotype.Component;
 
 import java.io.InputStream;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 啟動時把 Data/onboarding_profiles.json (帳號 → 到職日、Mentor) 匯入 SQL。
@@ -38,21 +38,46 @@ public class OnboardingProfileLoader implements CommandLineRunner {
     }
 
     int load(InputStream json) throws Exception {
-        List<Map<String, String>> entries = objectMapper.readValue(json, new TypeReference<>() {});
+        JsonNode entries = objectMapper.readTree(json);
+        if (entries == null || !entries.isArray()) {
+            throw new IllegalStateException("onboarding_profiles.json must be a JSON array");
+        }
         int created = 0;
-        for (Map<String, String> entry : entries) {
-            String email = entry.get("email");
-            String startDate = entry.get("start_date");
+        for (JsonNode entry : entries) {
+            String email = text(entry, "email");
+            String startDate = text(entry, "start_date");
+            String uid = text(entry, "firebase_uid");
+            String author = text(entry, "author");
+            String mentor = mentorNames(entry);
             if (email == null || email.isBlank() || startDate == null || startDate.isBlank()) {
                 log.warn("略過不完整的新人到職資料：{}", entry);
                 continue;
             }
             boolean existed = repository.findProfile(email).isPresent();
-            repository.createProfileIfAbsent(email, LocalDate.parse(startDate), entry.get("mentor"));
+            repository.createProfileIfAbsent(email, LocalDate.parse(startDate), mentor, uid, author);
             if (!existed) {
                 created++;
             }
         }
         return created;
+    }
+
+    private static String text(JsonNode entry, String field) {
+        JsonNode value = entry.get(field);
+        return value == null || value.isNull() ? null : value.asText();
+    }
+
+    private static String mentorNames(JsonNode entry) {
+        JsonNode mentors = entry.get("mentors");
+        if (mentors != null && mentors.isArray()) {
+            List<String> names = new ArrayList<>();
+            mentors.forEach(value -> {
+                if (value.isTextual() && !value.asText().isBlank()) {
+                    names.add(value.asText().trim());
+                }
+            });
+            return names.isEmpty() ? null : String.join("、", names);
+        }
+        return text(entry, "mentor");
     }
 }

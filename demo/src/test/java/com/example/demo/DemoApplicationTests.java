@@ -2,10 +2,14 @@ package com.example.demo;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.ai.chat.model.ChatModel;
+import org.springframework.ai.ollama.OllamaChatModel;
+import org.springframework.ai.ollama.OllamaEmbeddingModel;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -14,6 +18,7 @@ import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.ActiveProfiles;
 
 import java.time.Instant;
 import java.util.List;
@@ -21,6 +26,7 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -30,13 +36,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
-		"spring.ai.google.genai.api-key=test-api-key",
-		"app.embedding.api-key=test-api-key",
 		"app.ingestion.enabled=true",
 		"app.ingestion.limit=1",
 		"spring.datasource.url=jdbc:h2:mem:demo-app-tests;DB_CLOSE_DELAY=-1",
 		"JWT_ISSUER_URI=https://issuer.example.test"
 })
+@ActiveProfiles("local")
 @AutoConfigureMockMvc
 class DemoApplicationTests {
 
@@ -47,7 +52,13 @@ class DemoApplicationTests {
 	private EmbeddingModel embeddingModel;
 
 	@Autowired
+	private ChatModel chatModel;
+
+	@Autowired
 	private VectorIngestionService vectorIngestionService;
+
+	@Autowired
+	private Environment environment;
 
 	@Autowired
 	private OAuth2TokenValidator<Jwt> firebaseAudienceValidator;
@@ -57,6 +68,9 @@ class DemoApplicationTests {
 
 	@MockitoBean(name = "dailyReportsVectorStore")
 	private VectorStore dailyReportsVectorStore;
+
+	@MockitoBean(name = "handoverTaskVectorStore")
+	private VectorStore handoverTaskVectorStore;
 
 	@MockitoBean(name = "githubEventsVectorStore")
 	private VectorStore githubEventsVectorStore;
@@ -74,9 +88,24 @@ class DemoApplicationTests {
 	private ChatAssistantService chatAssistantService;
 
 	@Test
-	void contextLoadsWithCustomEmbeddingModelAndSingleReportIngestion() throws Exception {
+	void localProfileUsesOllamaEmbeddingModelAndSingleReportIngestion() throws Exception {
+		clearInvocations(knowledgeDocsVectorStore, dailyReportsVectorStore);
 		vectorIngestionService.run();
-		assertThat(embeddingModel).isInstanceOf(GeminiDeveloperEmbeddingModel.class);
+		assertThat(embeddingModel).isInstanceOf(OllamaEmbeddingModel.class);
+		assertThat(chatModel).isInstanceOf(OllamaChatModel.class);
+		assertThat(environment.getProperty("spring.ai.vectorstore.qdrant.initialize-schema", Boolean.class))
+				.isTrue();
+		assertThat(environment.getProperty("app.qdrant.vector-dimension", Integer.class))
+				.isEqualTo(1024);
+		assertThat(List.of(
+				environment.getProperty("app.qdrant.knowledge-docs-collection"),
+				environment.getProperty("app.qdrant.daily-reports-collection"),
+				environment.getProperty("app.qdrant.handover-tasks-collection"),
+				environment.getProperty("app.qdrant.github-events-collection"),
+				environment.getProperty("app.qdrant.company-policy-collection"),
+				environment.getProperty("app.qdrant.onboarding-sop-collection")))
+				.doesNotHaveDuplicates()
+				.allMatch(collection -> collection.endsWith("_ollama_bge_m3"));
 		verify(knowledgeDocsVectorStore).add(argThat(documents -> documents.size() == 1));
 		verify(dailyReportsVectorStore).add(argThat(documents -> documents.size() == 1));
 	}

@@ -21,7 +21,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261113-1502",
@@ -45,7 +47,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261118-1503",
@@ -69,7 +73,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261124-1504",
@@ -86,7 +92,9 @@
         "blocked": true,
         "blocker_note": "等待後端提供 SSO 回呼網址規格，無法繼續串接"
       }
-    ]
+    ],
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261127-1505",
@@ -110,7 +118,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261110-1901",
@@ -134,7 +144,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261116-1902",
@@ -158,7 +170,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261123-1903",
@@ -182,7 +196,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261127-1904",
@@ -206,7 +222,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261109-7301",
@@ -223,7 +241,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "project_id": "PRJ-INFRA-OPS"
   },
   {
     "report_id": "REP-SIM-20261113-7302",
@@ -247,7 +267,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "project_id": "PRJ-INFRA-OPS"
   },
   {
     "report_id": "REP-SIM-20261119-7303",
@@ -264,7 +286,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "project_id": "PRJ-INFRA-OPS"
   },
   {
     "report_id": "REP-SIM-20261125-7304",
@@ -288,7 +312,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "project_id": "PRJ-INFRA-OPS"
   },
   {
     "report_id": "REP-SIM-20261111-4301",
@@ -312,7 +338,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261117-4302",
@@ -329,7 +357,9 @@
         "blocked": true,
         "blocker_note": "兩項高風險弱點等待開發團隊排程修補"
       }
-    ]
+    ],
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261124-4303",
@@ -346,7 +376,9 @@
         "blocked": true,
         "blocker_note": "高風險弱點仍未排入開發排程"
       }
-    ]
+    ],
+    "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "project_id": "PRJ-SDLC-CORE"
   },
   {
     "report_id": "REP-SIM-20261110-4601",
@@ -370,7 +402,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "project_id": "PRJ-ANALYTICS"
   },
   {
     "report_id": "REP-SIM-20261116-4602",
@@ -394,7 +428,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "project_id": "PRJ-ANALYTICS"
   },
   {
     "report_id": "REP-SIM-20261120-4603",
@@ -418,7 +454,9 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "project_id": "PRJ-ANALYTICS"
   },
   {
     "report_id": "REP-SIM-20261126-4604",
@@ -442,6 +480,8 @@
         "blocked": false,
         "blocker_note": null
       }
-    ]
+    ],
+    "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "project_id": "PRJ-ANALYTICS"
   }
 ]

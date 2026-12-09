@@ -1,6 +1,7 @@
 package com.example.demo;
 
 import com.example.demo.actions.ActionCard;
+import com.example.demo.report.DelegatedHandoverSummary;
 import com.example.demo.security.RequestLimiter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.AccessDeniedException;
@@ -92,6 +93,11 @@ public class ChatController {
         }
 
         String role = resolveRole(authentication);
+        if ("ADMIN".equals(role)
+                && (request.filters() != null
+                    || !DailyStatusIntentRules.isTeamDailyStatusRequest(request.message()))) {
+            throw new AccessDeniedException("此帳號沒有聊天 API 權限。");
+        }
         if (request.filters() != null && request.filters().number() != null
                 && request.filters().number() < 1) {
             return ResponseEntity.badRequest().body(new ChatResponse(
@@ -112,7 +118,7 @@ public class ChatController {
                         userId, conversationId, request.message(), role, request.filters());
         return ResponseEntity.ok(new ChatResponse(
                 result.status(), result.answer(), result.intent(), result.intents(), result.references(),
-                result.action()));
+                result.action(), result.progressTrend()));
     }
 
     private static boolean isValidConversationId(String conversationId) {
@@ -139,7 +145,13 @@ public class ChatController {
         if (isDeveloper) {
             return "DEVELOPER";
         }
-        throw new AccessDeniedException("A DEVELOPER or MANAGER role is required.");
+        boolean isAdmin = authentication.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch("ROLE_ADMIN"::equals);
+        if (isAdmin) {
+            return "ADMIN";
+        }
+        throw new AccessDeniedException("A DEVELOPER, MANAGER, or ADMIN role is required.");
     }
 
     private String resolveUserId(Authentication authentication) {
@@ -160,7 +172,8 @@ public class ChatController {
             IntentCategory intent,
             List<IntentCategory> intents,
             List<ChatAssistantService.ChatSource> references,
-            ActionCard action) {
+            ActionCard action,
+            List<DelegatedHandoverSummary.ProgressPoint> progressTrend) {
         public ChatResponse {
             if (status == null) {
                 throw new IllegalArgumentException("status must not be null");
@@ -170,6 +183,13 @@ public class ChatController {
             }
             intents = intents == null ? List.of() : List.copyOf(intents);
             references = references == null ? List.of() : List.copyOf(references);
+            progressTrend = progressTrend == null ? List.of() : List.copyOf(progressTrend);
+        }
+
+        public ChatResponse(
+                ChatStatus status, String answer, IntentCategory intent, List<IntentCategory> intents,
+                List<ChatAssistantService.ChatSource> references, ActionCard action) {
+            this(status, answer, intent, intents, references, action, List.of());
         }
 
         public ChatResponse(

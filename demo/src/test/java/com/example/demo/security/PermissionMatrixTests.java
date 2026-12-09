@@ -76,13 +76,17 @@ class PermissionMatrixTests {
     }
 
     @Test
-    void staffAreasAreOpenToDevelopersAndManagersOnly() throws Exception {
+    void staffAreasRequireStaffRolesAndExposeAdminChatOnlyToTheControllerGuard() throws Exception {
         for (String area : STAFF_AREAS) {
             String url = "/api/v1/" + area + "/x";
             mvc.perform(get(url)).andExpect(status().isUnauthorized());
             mvc.perform(get(url).with(as("DEVELOPER"))).andExpect(status().isOk());
             mvc.perform(post(url).with(as("MANAGER"))).andExpect(status().isOk());
-            mvc.perform(get(url).with(as("ADMIN"))).andExpect(status().isForbidden());
+            if ("chat".equals(area)) {
+                mvc.perform(get(url).with(as("ADMIN"))).andExpect(status().isOk());
+            } else {
+                mvc.perform(get(url).with(as("ADMIN"))).andExpect(status().isForbidden());
+            }
             mvc.perform(get(url).with(as())).andExpect(status().isForbidden());
             mvc.perform(get(url).with(as("SOMETHING_ELSE"))).andExpect(status().isForbidden());
         }
@@ -100,13 +104,23 @@ class PermissionMatrixTests {
     }
 
     @Test
+    void delegationRevocationRouteRequiresAStaffToken() throws Exception {
+        String url = "/api/v1/handover/delegations/1/revoke";
+
+        mvc.perform(post(url)).andExpect(status().isUnauthorized());
+        mvc.perform(post(url).with(as("DEVELOPER"))).andExpect(status().isOk());
+        mvc.perform(post(url).with(as("MANAGER"))).andExpect(status().isOk());
+        mvc.perform(post(url).with(as("ADMIN"))).andExpect(status().isForbidden());
+    }
+
+    @Test
     void anyOtherApiPathStillRequiresALogin() throws Exception {
         mvc.perform(get("/api/v1/unknown")).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/v1/unknown").with(as("DEVELOPER"))).andExpect(status().isOk());
     }
 
     @Test
-    void rolesComeOnlyFromTheRolesClaimOfTheToken() {
+    void firebaseManagerRoleClaimMapsToManagerAndIgnoresOtherRoleClaims() {
         AbstractAuthenticationToken token = converter.convert(jwtWith(
                 "roles", List.of("MANAGER"), "scope", "ROLE_ADMIN", "role", "ADMIN"));
 
@@ -114,10 +128,31 @@ class PermissionMatrixTests {
     }
 
     @Test
-    void aTokenWithoutARolesClaimGetsNoRoles() {
+    void aTokenWithoutARolesClaimGetsTheLeastPrivilegedRole() {
         AbstractAuthenticationToken token = converter.convert(jwtWith("scope", "admin"));
 
-        assertThat(roleAuthorities(token)).isEmpty();
+        assertThat(roleAuthorities(token)).containsExactly("ROLE_DEVELOPER");
+    }
+
+    @Test
+    void anEmptyRolesClaimGetsTheLeastPrivilegedRole() {
+        AbstractAuthenticationToken token = converter.convert(jwtWith("roles", List.of()));
+
+        assertThat(roleAuthorities(token)).containsExactly("ROLE_DEVELOPER");
+    }
+
+    @Test
+    void aBlankRolesClaimGetsTheLeastPrivilegedRole() {
+        AbstractAuthenticationToken token = converter.convert(jwtWith("roles", " "));
+
+        assertThat(roleAuthorities(token)).containsExactly("ROLE_DEVELOPER");
+    }
+
+    @Test
+    void unknownRolesNeverDefaultToManager() {
+        AbstractAuthenticationToken token = converter.convert(jwtWith("roles", List.of("AUDITOR")));
+
+        assertThat(roleAuthorities(token)).containsExactly("ROLE_AUDITOR");
     }
 
     /** Spring Security 7 會替 Bearer 登入額外加上 FACTOR_BEARER，這裡只看角色。 */

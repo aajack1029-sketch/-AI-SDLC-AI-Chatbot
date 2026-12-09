@@ -2,6 +2,7 @@ package com.example.demo.onboarding;
 
 import com.example.demo.report.DailyReportSqlRepository;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -26,11 +27,28 @@ public class MentorService {
     static final List<String> VISIBLE_ROLES = List.of("DEVELOPER", "PUBLIC");
     static final int MAX_RECOMMENDATIONS = 3;
 
-    public record Module(String name, List<String> keywords) {}
+    public record Module(String name, List<String> keywords, List<String> owners) {
+        public Module {
+            keywords = keywords == null ? List.of() : List.copyOf(keywords);
+            owners = owners == null ? List.of() : List.copyOf(owners);
+        }
+
+        public Module(String name, List<String> keywords) {
+            this(name, keywords, List.of());
+        }
+    }
 
     public record Recommendation(String author, int taskCount, String contact) {}
 
     public record Result(List<String> matchedModules, List<Recommendation> recommendations) {}
+
+    public record OwnerContact(String author, String contact) {}
+
+    public record ModuleOwnership(String module, List<OwnerContact> owners) {
+        public ModuleOwnership {
+            owners = owners == null ? List.of() : List.copyOf(owners);
+        }
+    }
 
     private final DailyReportSqlRepository reportRepository;
     private final List<Module> modules;
@@ -55,6 +73,17 @@ public class MentorService {
 
     public String contactOf(String author) {
         return contacts.getOrDefault(author, "請透過部門聊天頻道聯絡");
+    }
+
+    /** Lists configured owners for the named modules, or the full directory when no module is named. */
+    public List<ModuleOwnership> moduleOwners(String userQuery) {
+        List<Module> matched = detectModules(userQuery);
+        List<Module> selected = matched.isEmpty() ? modules : matched;
+        return selected.stream()
+                .map(module -> new ModuleOwnership(module.name(), module.owners().stream()
+                        .map(author -> new OwnerContact(author, contactOf(author)))
+                        .toList()))
+                .toList();
     }
 
     /** 問題中提到的模組；模組名稱或任一關鍵字出現在問題中就算命中。 */
@@ -100,13 +129,19 @@ public class MentorService {
             }
             List<Map<String, Object>> entries =
                     new ObjectMapper().readValue(in, new TypeReference<List<Map<String, Object>>>() {});
-            return entries.stream().map(entry -> {
-                @SuppressWarnings("unchecked")
-                List<Object> keywords = (List<Object>) entry.get("keywords");
-                return new Module(String.valueOf(entry.get("module")),
-                        keywords == null ? List.of() : keywords.stream().map(String::valueOf).toList());
-            }).toList();
+            return entries.stream().map(entry -> new Module(
+                    String.valueOf(entry.get("module")),
+                    stringValues(entry.get("keywords")),
+                    stringValues(entry.get("owners"))))
+                    .toList();
         }
+    }
+
+    private static List<String> stringValues(Object value) {
+        if (!(value instanceof List<?> values)) {
+            return List.of();
+        }
+        return values.stream().map(String::valueOf).toList();
     }
 
     private Map<String, String> readContacts() throws IOException {
@@ -114,10 +149,20 @@ public class MentorService {
             if (in == null) {
                 return Map.of();
             }
-            List<Map<String, String>> entries =
-                    new ObjectMapper().readValue(in, new TypeReference<List<Map<String, String>>>() {});
+            JsonNode entries = new ObjectMapper().readTree(in);
+            if (entries == null || !entries.isArray()) {
+                throw new IOException("mentors.json must be a JSON array");
+            }
             Map<String, String> result = new java.util.HashMap<>();
-            entries.forEach(entry -> result.put(entry.get("author"), entry.get("contact")));
+            for (JsonNode entry : entries) {
+                JsonNode author = entry.get("author");
+                JsonNode contact = entry.get("contact");
+                if (author == null || !author.isTextual() || author.asText().isBlank()
+                        || contact == null || !contact.isTextual() || contact.asText().isBlank()) {
+                    throw new IOException("mentors.json entries must declare author and contact");
+                }
+                result.put(author.asText(), contact.asText());
+            }
             return result;
         }
     }

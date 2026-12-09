@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.io.IOException;
@@ -16,11 +18,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 啟動時把 mock_daily_tasks.json (Gemini 抽取結果) 與 mock_daily_reports.json (日報基本資料)
- * 匯入 SQL。重複匯入是安全的 (以 report_id 覆寫)。不會呼叫 Gemini。
+ * 舊版測試資料的相容匯入器；預設停用，僅供明確指定 app.sql.import-mock-tasks=true 時使用。
+ * 正式展示資料由 SupplementReportLoader 與 VectorIngestionService 共用 simulated_company_reports.json。
  */
 @Slf4j
 @Component
+@Order(Ordered.LOWEST_PRECEDENCE - 2)
 public class MockTaskSqlLoader implements CommandLineRunner {
 
     private final DailyReportSqlRepository repository;
@@ -30,7 +33,7 @@ public class MockTaskSqlLoader implements CommandLineRunner {
 
     public MockTaskSqlLoader(
             DailyReportSqlRepository repository,
-            @Value("${app.sql.import-mock-tasks:true}") boolean enabled,
+            @Value("${app.sql.import-mock-tasks:false}") boolean enabled,
             @Value("${app.ingestion.limit:0}") int limit) {
         this.repository = repository;
         this.enabled = enabled;

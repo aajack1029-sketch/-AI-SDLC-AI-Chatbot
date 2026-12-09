@@ -9,6 +9,7 @@ import org.springframework.ai.embedding.EmbeddingRequest;
 import org.springframework.ai.embedding.EmbeddingResponse;
 import org.springframework.ai.embedding.EmbeddingResponseMetadata;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -18,9 +19,9 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@Profile("!local")
 public class GeminiDeveloperEmbeddingModel implements EmbeddingModel {
 
-    private static final int DIMENSIONS = 3072;
     private static final String API_URL =
             "https://generativelanguage.googleapis.com/v1beta/models/{model}:embedContent";
 
@@ -28,16 +29,22 @@ public class GeminiDeveloperEmbeddingModel implements EmbeddingModel {
     private final ObjectMapper objectMapper;
     private final String apiKey;
     private final String model;
+    private final int vectorDimension;
 
     public GeminiDeveloperEmbeddingModel(
             RestClient.Builder restClientBuilder,
             ObjectMapper objectMapper,
             @Value("${app.embedding.api-key}") String apiKey,
-            @Value("${app.embedding.model:gemini-embedding-001}") String model) {
+            @Value("${app.embedding.model:gemini-embedding-001}") String model,
+            @Value("${app.qdrant.vector-dimension:3072}") int vectorDimension) {
+        if (vectorDimension <= 0) {
+            throw new IllegalArgumentException("Qdrant vector dimension must be positive");
+        }
         this.restClient = restClientBuilder.build();
         this.objectMapper = objectMapper;
         this.apiKey = apiKey;
         this.model = model;
+        this.vectorDimension = vectorDimension;
     }
 
     @Override
@@ -61,7 +68,7 @@ public class GeminiDeveloperEmbeddingModel implements EmbeddingModel {
 
     @Override
     public int dimensions() {
-        return DIMENSIONS;
+        return vectorDimension;
     }
 
     private float[] embedText(String text) {
@@ -86,13 +93,13 @@ public class GeminiDeveloperEmbeddingModel implements EmbeddingModel {
         }
 
         JsonNode values = response == null ? null : response.path("embedding").path("values");
-        if (values == null || !values.isArray() || values.size() != DIMENSIONS) {
+        if (values == null || !values.isArray() || values.size() != vectorDimension) {
             throw new IllegalStateException(
-                    "Gemini embedding response must contain exactly " + DIMENSIONS + " values");
+                    "Gemini embedding response must contain exactly " + vectorDimension + " values");
         }
 
-        float[] vector = new float[DIMENSIONS];
-        for (int i = 0; i < DIMENSIONS; i++) {
+        float[] vector = new float[vectorDimension];
+        for (int i = 0; i < vectorDimension; i++) {
             JsonNode value = values.get(i);
             if (!value.isNumber()) {
                 throw new IllegalStateException("Gemini embedding response contains a non-numeric value");

@@ -30,10 +30,25 @@ class MentorServiceTests {
     void bundledModuleAndContactFilesLoad() {
         MentorService service = new MentorService(mock(DailyReportSqlRepository.class));
 
-        assertThat(service.detectModules("前端打包的問題該問誰")).extracting(MentorService.Module::name)
-                .containsExactly("前端");
+        assertThat(service.detectModules("前端 React 圖表的問題該問誰")).extracting(MentorService.Module::name)
+                .containsExactly("React UI & Charts");
         assertThat(service.contactOf("陳大明")).contains("example.com");
         assertThat(service.contactOf("不存在的人")).contains("聊天頻道");
+
+        List<MentorService.ModuleOwnership> directory = service.moduleOwners("模組負責人是誰");
+        assertThat(directory).extracting(MentorService.ModuleOwnership::module)
+                .contains("Backend Core", "React UI & Charts", "DevOps & Ollama", "Data Pipeline");
+        assertThat(directory.stream().flatMap(ownership -> ownership.owners().stream())
+                .map(MentorService.OwnerContact::author))
+                .contains("林小華", "陳大明", "張威廉", "李哲宇", "黃雅婷");
+        assertThat(directory.stream().flatMap(ownership -> ownership.owners().stream())
+                .map(MentorService.OwnerContact::contact))
+                .contains("dev_test@example.com", "dev2_test@example.com",
+                        "dev3_test@example.com", "dev4_test@example.com", "dev5_test@example.com");
+
+        assertThat(service.moduleOwners("誰負責後端與資安"))
+                .extracting(MentorService.ModuleOwnership::module)
+                .containsExactly("Security & RBAC", "Backend Core");
     }
 
     @Test
@@ -42,7 +57,7 @@ class MentorServiceTests {
 
         assertThat(service.detectModules("react 的問題")).extracting(MentorService.Module::name)
                 .containsExactly("前端");
-        assertThat(service.detectModules("Docker 部署與前端打包")).extracting(MentorService.Module::name)
+        assertThat(service.detectModules("Docker 部署與前端圖表")).extracting(MentorService.Module::name)
                 .containsExactly("前端", "雲端 / DevOps");
         assertThat(service.detectModules("午餐吃什麼")).isEmpty();
         assertThat(service.detectModules(null)).isEmpty();

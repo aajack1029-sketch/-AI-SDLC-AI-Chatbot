@@ -3,6 +3,7 @@ package com.example.demo;
 import com.example.demo.dto.ExtractedDailyReport;
 import com.example.demo.dto.RoleAccess;
 import com.example.demo.report.ReportTaskRecorder;
+import com.example.demo.report.SimulatedCompanyReportDataset;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
@@ -24,16 +25,12 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Slf4j
 @Service
 public class VectorIngestionService implements CommandLineRunner {
-
-    private static final Set<String> ALLOWED_ROLE_ACCESS =
-            Set.of("PUBLIC", "DEVELOPER", "MANAGER");
 
     private final VectorStore knowledgeDocsVectorStore;
     private final VectorStore dailyReportsVectorStore;
@@ -74,6 +71,11 @@ public class VectorIngestionService implements CommandLineRunner {
      */
     public ExtractedDailyReport ingestRawReport(
             String rawText, RoleAccess authenticatedRole, String authenticatedAuthor) {
+        return ingestRawReport(rawText, authenticatedRole, authenticatedAuthor, null);
+    }
+
+    public ExtractedDailyReport ingestRawReport(
+            String rawText, RoleAccess authenticatedRole, String authenticatedAuthor, String authenticatedUid) {
         if (!StringUtils.hasText(rawText)) {
             throw new IllegalArgumentException("rawText must not be blank");
         }
@@ -103,30 +105,39 @@ public class VectorIngestionService implements CommandLineRunner {
                 extracted.date(),
                 effectiveRole,
                 extracted.ipAddress(),
-                extracted.summary());
+                extracted.summary(),
+                extracted.project());
 
-        Map<String, Object> metadata = Map.of(
+        Map<String, Object> metadata = new HashMap<>(Map.of(
                 "report_id", finalReport.reportId(),
                 "author", finalReport.author(),
                 "date", finalReport.date().format(DateTimeFormatter.ISO_LOCAL_DATE),
                 "role_access", effectiveRole.name(),
-                "ip_address", finalReport.ipAddress());
+                "ip_address", finalReport.ipAddress()));
+        if (finalReport.project() != null) {
+            metadata.put("project", finalReport.project());
+        }
+        if (StringUtils.hasText(authenticatedUid)) {
+            metadata.put("author_uid", authenticatedUid.trim());
+        }
         String searchableContent = """
                 日報編號: %s
                 日期: %s
                 撰寫人: %s
+                專案: %s
                 關聯 IP: %s
                 工作摘要: %s
                 """.formatted(
                 finalReport.reportId(),
                 finalReport.date().format(DateTimeFormatter.ISO_LOCAL_DATE),
                 finalReport.author(),
+                finalReport.project() == null ? "" : finalReport.project(),
                 finalReport.ipAddress(),
                 finalReport.summary());
         String documentId = UUID.randomUUID().toString();
         dailyReportsVectorStore.add(List.of(new Document(documentId, searchableContent, metadata)));
         try {
-            recordTasks(finalReport, rawText);
+            recordTasks(finalReport, rawText, authenticatedUid);
         } catch (RuntimeException failure) {
             rollbackVectorDocument(documentId, finalReport.reportId());
             throw new IllegalStateException("日報任務寫入失敗，已復原，請稍後重新送出。", failure);
@@ -137,15 +148,28 @@ public class VectorIngestionService implements CommandLineRunner {
     /**
      * 把日報任務寫入 SQL；失敗時重試一次，仍失敗就丟出例外 (呼叫端會復原向量庫，避免兩邊資料不一致)。
      */
-    private void recordTasks(ExtractedDailyReport report, String rawText) {
+    private void recordTasks(ExtractedDailyReport report, String rawText, String authorUid) {
         if (taskRecorder == null) {
             return;
         }
         RuntimeException last = null;
         for (int attempt = 1; attempt <= 2; attempt++) {
             try {
-                taskRecorder.record(report.reportId(), report.date(), report.author(),
-                        report.roleAccess().name(), rawText);
+                if (StringUtils.hasText(authorUid)) {
+                    if (report.project() == null) {
+                        taskRecorder.recordAuthenticated(report.reportId(), report.date(), report.author(),
+                                report.roleAccess().name(), null, rawText, authorUid.trim());
+                    } else {
+                        taskRecorder.recordAuthenticated(report.reportId(), report.date(), report.author(),
+                                report.roleAccess().name(), report.project(), rawText, authorUid.trim());
+                    }
+                } else if (report.project() == null) {
+                    taskRecorder.record(report.reportId(), report.date(), report.author(),
+                            report.roleAccess().name(), rawText);
+                } else {
+                    taskRecorder.record(report.reportId(), report.date(), report.author(),
+                            report.roleAccess().name(), report.project(), rawText);
+                }
                 return;
             } catch (RuntimeException exception) {
                 last = exception;
@@ -178,7 +202,7 @@ public class VectorIngestionService implements CommandLineRunner {
             return;
         }
 
-        log.info("開始匯入權威知識文件與 Mock 每日工作日報至不同 Qdrant collections...");
+        log.info("開始匯入權威知識文件與模擬公司日報至不同 Qdrant collections...");
 
         List<Document> knowledgeDocuments = loadKnowledgeDocuments();
         for (Document document : knowledgeDocuments) {
@@ -186,12 +210,12 @@ public class VectorIngestionService implements CommandLineRunner {
         }
         log.info("成功寫入 {} 筆權威知識文件至 Qdrant", knowledgeDocuments.size());
         
-        List<Map<String, Object>> reports;
-        try (InputStream inputStream = getClass().getResourceAsStream("/Data/mock_daily_reports.json")) {
+        List<SimulatedCompanyReportDataset.Entry> reports;
+        try (InputStream inputStream = getClass().getResourceAsStream("/Data/simulated_company_reports.json")) {
             if (inputStream == null) {
-                throw new IllegalStateException("未找到必要的 /Data/mock_daily_reports.json 日報資料");
+                throw new IllegalStateException("未找到必要的 /Data/simulated_company_reports.json 日報資料");
             }
-            reports = objectMapper.readValue(inputStream, new TypeReference<>() {});
+            reports = SimulatedCompanyReportDataset.read(inputStream, objectMapper);
         }
         if (ingestionLimit > 0 && reports.size() > ingestionLimit) {
             reports = reports.subList(0, ingestionLimit);
@@ -199,45 +223,24 @@ public class VectorIngestionService implements CommandLineRunner {
         }
 
         List<Document> documents = reports.stream().map(report -> {
-            String reportId = String.valueOf(report.getOrDefault("report_id", ""));
-            Object roleAccess = report.get("role_access");
-            if (!(roleAccess instanceof String access) || !ALLOWED_ROLE_ACCESS.contains(access)) {
-                throw new IllegalStateException(
-                        "Daily report " + reportId + " must declare role_access as PUBLIC, DEVELOPER, or MANAGER");
-            }
-            
-            String content = String.format(
-                "日報編號: %s\n日期: %s\n姓名: %s\n職稱: %s\n專案: %s\n完成任務: %s\n遇到的問題: %s\n明日計畫: %s",
-                getOrDefault(report, "report_id"),
-                getOrDefault(report, "date"),
-                getOrDefault(report, "author"),
-                getOrDefault(report, "role"),
-                getOrDefault(report, "project"),
-                getOrDefault(report, "tasks_completed"),
-                getOrDefault(report, "issues_and_blockers"),
-                getOrDefault(report, "tomorrow_plan")
-            );
-
-            // 安全建構 Metadata (避免 NullPointerException)
             Map<String, Object> metadata = new HashMap<>();
-            metadata.put("report_id", getOrDefault(report, "report_id"));
-            metadata.put("date", getOrDefault(report, "date"));
-            metadata.put("author", getOrDefault(report, "author"));
-            metadata.put("project", getOrDefault(report, "project"));
-            metadata.put("role_access", access);
-
-            // 帶入固定 ID（如 report_id），避免 Qdrant 重複寫入相同資料
-            String documentUuid = reportId.isEmpty() 
-                    ? java.util.UUID.randomUUID().toString() 
-                    : java.util.UUID.nameUUIDFromBytes(reportId.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
-
-            return new Document(documentUuid, content, metadata);
+            metadata.put("report_id", report.reportId());
+            metadata.put("date", report.date().format(DateTimeFormatter.ISO_LOCAL_DATE));
+            metadata.put("author", report.author());
+            metadata.put("author_uid", report.authorUid());
+            metadata.put("role", report.role());
+            metadata.put("project", report.projectId());
+            metadata.put("project_id", report.projectId());
+            metadata.put("project_name", report.projectName());
+            metadata.put("role_access", report.roleAccess());
+            metadata.put("simulated", true);
+            String documentUuid = UUID.nameUUIDFromBytes(
+                    report.reportId().getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+            return new Document(documentUuid, report.searchableContent(), metadata);
         }).collect(Collectors.toList());
 
-        for (Document document : documents) {
-            dailyReportsVectorStore.add(List.of(document));
-        }
-        log.info("成功寫入 {} 筆工作日報至 Qdrant 向量資料庫！", documents.size());
+        dailyReportsVectorStore.add(documents);
+        log.info("成功寫入 {} 筆模擬公司日報至 Qdrant 向量資料庫", documents.size());
     }
 
     private List<Document> loadKnowledgeDocuments() throws Exception {

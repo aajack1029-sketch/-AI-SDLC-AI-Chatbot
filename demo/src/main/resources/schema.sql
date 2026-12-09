@@ -3,10 +3,12 @@ CREATE TABLE IF NOT EXISTS daily_reports (
     report_id   VARCHAR(100)  PRIMARY KEY,
     report_date DATE          NOT NULL,
     author      VARCHAR(100)  NOT NULL,
+    author_uid  VARCHAR(128),
     role_title  VARCHAR(100),
-    project     VARCHAR(200),
+    project     VARCHAR(200), -- 委託表的 project_id 使用此欄位的既有專案值
     role_access VARCHAR(20)   NOT NULL
 );
+ALTER TABLE daily_reports ADD COLUMN IF NOT EXISTS author_uid VARCHAR(128);
 
 CREATE TABLE IF NOT EXISTS report_tasks (
     id               BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -23,20 +25,31 @@ CREATE TABLE IF NOT EXISTS report_tasks (
 );
 
 CREATE INDEX IF NOT EXISTS idx_daily_reports_author_date ON daily_reports (author, report_date);
+CREATE INDEX IF NOT EXISTS idx_daily_reports_author_project_date
+    ON daily_reports (author, project, report_date);
+CREATE INDEX IF NOT EXISTS idx_daily_reports_author_uid_date
+    ON daily_reports (author_uid, report_date);
 CREATE INDEX IF NOT EXISTS idx_report_tasks_report ON report_tasks (report_id);
 
 -- 登入帳號 (Firebase email) 與日報作者姓名的對應；員工只能看自己的交接摘要，需靠此表判斷。
 CREATE TABLE IF NOT EXISTS user_authors (
-    email  VARCHAR(200) PRIMARY KEY,
-    author VARCHAR(100) NOT NULL
+    email       VARCHAR(200) PRIMARY KEY,
+    author      VARCHAR(100) NOT NULL,
+    firebase_uid VARCHAR(128)
 );
+ALTER TABLE user_authors ADD COLUMN IF NOT EXISTS firebase_uid VARCHAR(128);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_user_authors_firebase_uid ON user_authors (firebase_uid);
 
 -- 新人導引 (Step 3b)：每位新人的到職日與 Mentor，以及已完成的導引步驟。
 CREATE TABLE IF NOT EXISTS onboarding_profiles (
-    email      VARCHAR(200) PRIMARY KEY,
-    start_date DATE         NOT NULL,
-    mentor     VARCHAR(100)
+    email       VARCHAR(200) PRIMARY KEY,
+    start_date  DATE         NOT NULL,
+    mentor      VARCHAR(200),
+    firebase_uid VARCHAR(128),
+    author      VARCHAR(100)
 );
+ALTER TABLE onboarding_profiles ADD COLUMN IF NOT EXISTS firebase_uid VARCHAR(128);
+ALTER TABLE onboarding_profiles ADD COLUMN IF NOT EXISTS author VARCHAR(100);
 
 CREATE TABLE IF NOT EXISTS onboarding_step_progress (
     email        VARCHAR(200) NOT NULL,
@@ -71,7 +84,7 @@ CREATE TABLE IF NOT EXISTS analytics_alerts (
 );
 CREATE INDEX IF NOT EXISTS idx_analytics_alerts_author_status ON analytics_alerts (author, status);
 
--- 代理人操作稽核紀錄 (Step 4d)：每一個「會對外／對資料庫產生影響的動作」從提出到結案都留一筆。
+-- 代理人操作稽核紀錄 (Step 4d)：操作與受控資料查閱都留存執行者、時間、類型及結果。
 -- PROPOSED (已提出、等待確認) → EXECUTED (確認並已執行) / CANCELLED (使用者取消或被新草稿取代) / EXPIRED (逾時) / FAILED (執行失敗)。
 CREATE TABLE IF NOT EXISTS agent_action_logs (
     id           BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -92,6 +105,23 @@ CREATE TABLE IF NOT EXISTS agent_action_log_shares (
     shared_at   TIMESTAMP    NOT NULL,
     expires_at  TIMESTAMP    NOT NULL
 );
+
+-- 正式代理委託：授權限定於委託人、代理人、專案及有效日期區間。
+-- status: PENDING / APPROVED / REVOKED；只有 APPROVED 且在有效日期內的紀錄可授權存取。
+CREATE TABLE IF NOT EXISTS handover_delegations (
+    id              BIGINT AUTO_INCREMENT PRIMARY KEY,
+    delegator_author VARCHAR(100) NOT NULL,
+    delegate_uid     VARCHAR(128) NOT NULL,
+    project_id       VARCHAR(64)  NOT NULL,
+    start_date       DATE         NOT NULL,
+    end_date         DATE         NOT NULL,
+    status           VARCHAR(20)  NOT NULL DEFAULT 'APPROVED',
+    created_at       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_handover_delegations_delegate_scope
+    ON handover_delegations (delegate_uid, project_id, status, start_date, end_date);
+CREATE INDEX IF NOT EXISTS idx_handover_delegations_delegator_scope
+    ON handover_delegations (delegator_author, project_id);
 
 -- 操作紀錄清理請求 (Step 5a-3)：排程找出超過保留期限的紀錄，先建立 PENDING 請求，主管確認 (APPROVED) 才刪除；
 -- 主管選擇略過則為 REJECTED。刪除只針對請求當時看到的截止時間之前的紀錄。

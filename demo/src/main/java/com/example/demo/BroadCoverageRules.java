@@ -13,7 +13,8 @@ final class BroadCoverageRules {
     static final int BROAD_TOP_K = 12;
 
     private static final Pattern BROAD = Pattern.compile(
-            "所有|全部|全體|全員|每位|每一位|每個人|大家|各位|整個團隊|整個部門|團隊成員|團隊的");
+            "所有|全部|全體|全員|全組|每位|每一位|每個人|大家|各位|整個團隊|整個部門|整個小組|小組成員"
+                    + "|團隊成員|團隊的");
 
     private BroadCoverageRules() {
     }

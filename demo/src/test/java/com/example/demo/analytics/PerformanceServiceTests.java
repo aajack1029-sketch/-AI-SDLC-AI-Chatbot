@@ -148,7 +148,12 @@ class PerformanceServiceTests {
 
         assertThat(own.series()).extracting(Series::author).containsExactly("林小華");
         assertThat(own.team()).isNull();
+        Trend dev5Trend = service.weekly("DEVELOPER", "黃雅婷", null, 3, AS_OF);
+        assertThat(dev5Trend.series()).extracting(Series::author).containsExactly("黃雅婷");
+        assertThat(dev5Trend.team()).isNull();
         assertThatThrownBy(() -> service.weekly("DEVELOPER", "林小華", "陳大明", 3, AS_OF))
+                .isInstanceOf(AccessDeniedException.class);
+        assertThatThrownBy(() -> service.weekly("DEVELOPER", "黃雅婷", "林小華", 3, AS_OF))
                 .isInstanceOf(AccessDeniedException.class);
         assertThatThrownBy(() -> service.weekly("DEVELOPER", null, null, 3, AS_OF))
                 .isInstanceOf(AccessDeniedException.class);

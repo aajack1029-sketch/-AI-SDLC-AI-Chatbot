@@ -31,6 +31,8 @@ class AlertChatHandlerTests {
     void recognisesAlertQuestionsOnly() {
         assertThat(AlertChatHandler.isAlertRequest("目前有哪些提醒？")).isTrue();
         assertThat(AlertChatHandler.isAlertRequest("我的停滯提醒")).isTrue();
+        assertThat(AlertChatHandler.isAlertRequest("目前有哪些停滯預警？")).isTrue();
+        assertThat(AlertChatHandler.isAlertRequest("列出目前所有停滯預警。")).isTrue();
         assertThat(AlertChatHandler.isAlertRequest("有沒有未處理的警示")).isTrue();
         assertThat(AlertChatHandler.isAlertRequest("陳大明的提醒")).isTrue();
         assertThat(AlertChatHandler.isAlertRequest("林小華的停滯警示")).isTrue();

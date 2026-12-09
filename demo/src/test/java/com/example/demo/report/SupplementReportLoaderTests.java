@@ -38,23 +38,39 @@ class SupplementReportLoaderTests {
         loader.run();
         loader.run();
 
-        assertThat(repository.countReports()).isEqualTo(89);
-        assertThat(repository.countTasks()).isEqualTo(174);
+        assertThat(repository.countReports()).isEqualTo(162);
+        assertThat(repository.countTasks()).isEqualTo(329);
         assertThat(repository.findAuthors()).containsExactlyInAnyOrder("陳大明", "林小華", "張威廉", "黃雅婷", "李哲宇");
         try (var connection = database.getConnection();
                 var rows = connection.createStatement().executeQuery(
-                        "SELECT COUNT(*) FROM daily_reports WHERE project NOT LIKE '%（AI 模擬資料）'")) {
+                        "SELECT COUNT(*) FROM daily_reports WHERE project NOT IN "
+                                + "('PRJ-SDLC-CORE','PRJ-SEC-AUDIT','PRJ-INFRA-OPS','PRJ-ANALYTICS')")) {
             rows.next();
             assertThat(rows.getInt(1)).isZero();
+        }
+        try (var connection = database.getConnection();
+                var rows = connection.createStatement().executeQuery(
+                        "SELECT author_uid, project FROM daily_reports "
+                                + "WHERE report_id = 'REP-SC-20261209-01'")) {
+            assertThat(rows.next()).isTrue();
+            assertThat(rows.getString("author_uid")).isEqualTo("X8dZEok5sFYJpXPNJhuBG31Vw2y2");
+            assertThat(rows.getString("project")).isEqualTo("PRJ-INFRA-OPS");
         }
     }
 
     @Test
-    void theLegacyTestFixtureStillLoadsForTheTestsThatRelyOnIt() throws Exception {
-        new SupplementReportLoader(repository, true, "/Data/legacy_supplement_fixture.json").run();
-
-        assertThat(repository.countReports()).isEqualTo(20);
-        assertThat(repository.findAuthors()).containsExactlyInAnyOrder("陳大明", "林小華", "張威廉", "黃雅婷", "李哲宇");
+    void rejectsLegacyRecordsMissingTheCanonicalProjectAndIdentityFields() throws Exception {
+        String legacy = """
+                [{"report_id":"R1","date":"2026-11-20","author":"甲","role":"工程師",
+                  "role_access":"DEVELOPER","project":"舊專案","tasks":[
+                    {"task_name":"舊任務","progress_percent":40,"priority":"MEDIUM","blocked":false}]}]
+                """;
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                new SupplementReportLoader(repository, true)
+                        .load(new ByteArrayInputStream(legacy.getBytes(StandardCharsets.UTF_8))))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("author_uid");
+        assertThat(repository.countReports()).isZero();
     }
 
     @Test
@@ -72,20 +88,20 @@ class SupplementReportLoaderTests {
     }
 
     @Test
-    void loadsTasksWithDefaultsForMissingFields() throws Exception {
+    void rejectsIncompleteTaskRecordsRatherThanSilentlyInventingStatistics() throws Exception {
         String json = """
-                [{"report_id":"R1","date":"2026-11-20","author":"甲","role":"工程師","role_access":"DEVELOPER",
-                  "project":"P","tasks":[{"task_name":"做某件事","progress_percent":40,"blocked":true,"blocker_note":"等人"},
-                                          {"task_name":"另一件事"}]}]
+                [{"report_id":"R1","date":"2026-11-20","author_uid":"uid-1","author":"甲","role":"工程師",
+                  "role_access":"DEVELOPER","project_id":"PRJ-SDLC-CORE","project":"核心專案",
+                  "tasks":[{"task_name":"做某件事","progress_percent":40,"priority":"HIGH",
+                            "blocked":true,"blocker_note":"等人"},
+                           {"task_name":"另一件事","progress_percent":20}]}]
                 """;
 
-        int imported = new SupplementReportLoader(repository, true)
-                .load(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)));
-
-        assertThat(imported).isEqualTo(1);
-        assertThat(repository.findTasksByReportId("R1")).extracting(StructuredTask::progressPercent)
-                .containsExactly(40, 0);
-        assertThat(repository.findTasksByReportId("R1").get(0).blocked()).isTrue();
-        assertThat(repository.findTasksByReportId("R1").get(1).priority()).isEqualTo(TaskPriority.MEDIUM);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() ->
+                new SupplementReportLoader(repository, true)
+                        .load(new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8))))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("priority");
+        assertThat(repository.countReports()).isZero();
     }
 }

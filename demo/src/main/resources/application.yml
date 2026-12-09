@@ -1,4 +1,6 @@
 app:
+  qdrant:
+    handover-tasks-collection: ${QDRANT_HANDOVER_TASKS_COLLECTION:handover_task_projection}
   github:
     token: ${GITHUB_TOKEN:${GITHUB_PERSONAL_ACCESS_TOKEN:}}
     repo: ${GITHUB_REPO:}

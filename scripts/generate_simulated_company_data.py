@@ -1,86 +1,140 @@
 #!/usr/bin/env python3
-"""產生「AI 模擬公司日報資料」(Step 5b)。
+"""Generate deterministic, project-scoped simulated company daily reports.
 
-輸出：demo/src/main/resources/Data/simulated_company_reports.json
-  - 5 位同仁、2026-11-03 ～ 2026-11-27 每個工作日一份日報 (請假日除外)。
-  - 每位同仁有幾條「任務時間線」：正常推進、完成、一天就做完、停滯、卡關、卡關後解除、目前卡關但進度正常。
-  - 全部是模擬資料，專案名稱都標示「（AI 模擬資料）」。
-
-用法：python3 scripts/generate_simulated_company_data.py
-結果是固定的 (沒有亂數)；要調整情境就改下面的 PEOPLE，再重新執行並把產生的 JSON 一起提交。
+Output: demo/src/main/resources/Data/simulated_company_reports.json
+The history runs from 2026-11-03 through 2026-12-09. The new hire starts on
+2026-12-01; no reports are generated for that person before their start date.
 """
 import json
 import os
+from collections import defaultdict
 from datetime import date, timedelta
 
-START, END = date(2026, 11, 3), date(2026, 11, 27)
+START, END = date(2026, 11, 3), date(2026, 12, 9)
+NEW_HIRE_START = date(2026, 12, 1)
 LABEL = "（AI 模擬資料）"
 
+PROJECTS = {
+    "PRJ-SDLC-CORE": "團隊核心開發專案",
+    "PRJ-SEC-AUDIT": "資安稽核機密專案",
+    "PRJ-INFRA-OPS": "基礎架構與維運專案",
+    "PRJ-ANALYTICS": "數據分析專案",
+}
 
-def d(text):
-    return date(2026, int(text[:2]), int(text[3:]))
-
-
-# 每條任務：(名稱, 優先度, [(日期, 進度, 卡關說明或 None), ...])
-# 關鍵影格之間「維持前一個進度」(日報每天都會列出進行中的任務)，進度到 100 的那天是最後一次出現。
+# Each task is (project_id, name, priority, [(date, progress, blocker), ...]).
+# Progress and blocker state persist between frames; completed work disappears
+# from later reports. Each person has one primary project so historic IDs remain stable.
 PEOPLE = [
     {
-        "author": "陳大明", "role": "高級前端工程師", "project": "X專案 (內部管理系統)", "leave": ["11-12"],
+        "author_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+        "author": "陳大明",
+        "role": "前端與 RAG 工程師",
+        "primary_project": "PRJ-SDLC-CORE",
+        "leave": ["11-12"],
         "tasks": [
-            ("整合 SSO 登入流程到前端管理介面", "HIGH", [("11-03", 25, None), ("11-05", 30, None), ("11-13", 30, None),
-                                                    ("11-18", 35, "後端規格尚未確認，已在群組詢問兩次")]),
-            ("重構儀表板圖表元件", "MEDIUM", [("11-03", 10, None), ("11-05", 30, None), ("11-10", 55, None),
-                                           ("11-13", 80, None), ("11-17", 100, None)]),
-            ("修正報表頁面欄位對齊問題", "LOW", [("11-04", 100, None)]),
-            ("撰寫前端元件單元測試", "MEDIUM", [("11-18", 20, None), ("11-20", 45, None), ("11-25", 70, None),
-                                             ("11-27", 85, None)]),
+            ("PRJ-SDLC-CORE", "重構 React 儀表板圖表元件", "MEDIUM",
+             [("11-03", 10, None), ("11-05", 30, None), ("11-10", 55, None), ("11-13", 80, None),
+              ("11-17", 100, None)]),
+            ("PRJ-SDLC-CORE", "整合 SSO 登入流程到前端管理介面", "HIGH",
+             [("11-03", 25, None), ("11-13", 30, None),
+              ("11-18", 35, "後端規格尚未確認，已在群組詢問兩次"),
+              ("12-02", 50, None), ("12-09", 80, None)]),
+            ("PRJ-SDLC-CORE", "建立 RAG 重排序結果與來源引用介面", "HIGH",
+             [("11-18", 20, None), ("11-25", 45, None), ("12-03", 65, None), ("12-09", 85, None)]),
+            ("PRJ-SDLC-CORE", "撰寫前端元件單元測試", "MEDIUM",
+             [("11-18", 20, None), ("11-20", 45, None), ("11-25", 70, None), ("11-27", 85, None),
+              ("12-09", 100, None)]),
         ],
     },
     {
-        "author": "林小華", "role": "雲端架構工程師", "project": "雲端基建與維運", "leave": ["11-19"],
+        "author_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+        "author": "林小華",
+        "role": "後端與資安工程師",
+        "primary_project": "PRJ-SDLC-CORE",
+        "leave": ["11-19"],
         "tasks": [
-            ("調整 Qdrant 每日備份排程與保留週期", "HIGH", [("11-04", 20, None), ("11-17", 25, None)]),
-            ("建置測試機 Docker Compose 範本", "MEDIUM", [("11-03", 40, None), ("11-06", 75, None), ("11-10", 100, None)]),
-            ("評估 GCP 費用最佳化方案", "MEDIUM", [("11-11", 15, None), ("11-16", 40, None), ("11-20", 60, None),
-                                              ("11-24", 80, None), ("11-27", 90, None)]),
-            ("更新防火牆規則文件", "LOW", [("11-18", 100, None)]),
+            ("PRJ-SDLC-CORE", "實作後端登入與 API 權限中介層", "HIGH",
+             [("11-03", 20, None), ("11-10", 45, None), ("11-19", 60, None), ("12-02", 75, None),
+              ("12-09", 85, None)]),
+            ("PRJ-SDLC-CORE", "新增日報存取稽核事件", "MEDIUM",
+             [("11-09", 10, None), ("11-17", 35, None), ("11-26", 65, None), ("12-09", 90, None)]),
+            ("PRJ-SEC-AUDIT", "盤點跨專案 RBAC 權限邊界", "HIGH",
+             [("11-03", 15, None), ("11-13", 30, None),
+              ("11-27", 30, "等待安全審查資料"),
+              ("12-02", 45, None), ("12-09", 70, None)]),
+            ("PRJ-SEC-AUDIT", "驗證 PRJ-SEC-AUDIT 日報隔離", "HIGH",
+             [("11-16", 20, None), ("11-25", 50, None), ("12-04", 75, None), ("12-09", 90, None)]),
+            ("PRJ-SEC-AUDIT", "等待外部安全審查回覆", "HIGH",
+             [("11-19", 20, "等待外部審查確認"),
+              ("11-27", 25, "等待外部審查確認"),
+              ("12-02", 25, "等待外部審查確認"),
+              ("12-09", 25, "等待外部審查確認")]),
         ],
     },
     {
-        "author": "張威廉", "role": "後端工程師", "project": "Y專案 (API Gateway)", "leave": ["11-23"],
+        "author_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+        "author": "張威廉",
+        "role": "資深維運與 CI/CD 工程師",
+        "primary_project": "PRJ-INFRA-OPS",
+        "leave": ["11-23"],
         "tasks": [
-            ("實作速率限制功能", "HIGH", [("11-03", 20, None), ("11-05", 45, None), ("11-09", 70, None), ("11-12", 100, None)]),
-            ("設計績效摘要 API 分頁", "MEDIUM", [("11-10", 15, None), ("11-13", 40, None), ("11-17", 65, None),
-                                            ("11-20", 90, None), ("11-24", 100, None)]),
-            ("串接外部驗證服務", "HIGH", [("11-16", 20, None), ("11-17", 40, "等待對方提供沙盒金鑰"),
-                                      ("11-19", 60, None), ("11-24", 85, None), ("11-26", 100, None)]),
-            ("整理 API 文件", "LOW", [("11-13", 20, None), ("11-18", 45, None), ("11-20", 60, None),
-                                   ("11-25", 70, None), ("11-27", 70, "等待資安審閱意見")]),
+            ("PRJ-INFRA-OPS", "部署 Ollama 本機推論服務與資源監控", "HIGH",
+             [("11-03", 10, None), ("11-10", 25, None), ("11-20", 50, None), ("12-04", 70, None),
+              ("12-09", 85, None)]),
+            ("PRJ-INFRA-OPS", "建置 GitHub MCP 與 CI/CD 自動化流程", "HIGH",
+             [("11-05", 15, None), ("11-17", 40, None), ("11-27", 60, None), ("12-03", 80, None),
+              ("12-09", 100, None)]),
+            ("PRJ-INFRA-OPS", "建立 IT 支援工單自動分類流程", "MEDIUM",
+             [("12-01", 10, None), ("12-05", 35, None), ("12-09", 65, None)]),
+            ("PRJ-INFRA-OPS", "整理 Ollama 部署 Runbook", "MEDIUM",
+             [("11-19", 30, None), ("11-27", 30, None), ("12-04", 30, None), ("12-09", 30, None)]),
         ],
     },
     {
-        "author": "黃雅婷", "role": "資安工程師", "project": "DevSecOps 治理", "leave": ["11-04", "11-27"],
+        "author_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+        "author": "李哲宇",
+        "role": "資料工程與自動化評測工程師",
+        "primary_project": "PRJ-ANALYTICS",
+        "leave": ["11-16"],
         "tasks": [
-            ("持續追蹤滲透測試報告的修補項目", "HIGH", [("11-05", 50, None), ("11-19", 55, "高風險弱點仍未排入開發排程")]),
-            ("審查 Firebase 權限設定", "MEDIUM", [("11-03", 30, None), ("11-06", 60, None), ("11-11", 100, None)]),
-            ("更新資安合規檢核表", "LOW", [("11-17", 40, None), ("11-20", 80, None), ("11-26", 100, None)]),
+            ("PRJ-SDLC-CORE", "建立共用日報資料匯入與正規化 Pipeline", "HIGH",
+             [("11-03", 10, None), ("11-10", 30, None), ("11-20", 55, None), ("12-03", 75, None),
+              ("12-09", 90, None)]),
+            ("PRJ-ANALYTICS", "建立評測資料集與回歸腳本", "HIGH",
+             [("11-03", 30, None), ("11-05", 55, None), ("11-09", 80, None), ("11-12", 100, None)]),
+            ("PRJ-ANALYTICS", "整理評測資料集標註規則", "MEDIUM",
+             [("11-17", 20, None), ("11-19", 50, None), ("11-23", 75, None), ("11-26", 90, None),
+              ("12-09", 100, None)]),
+            ("PRJ-ANALYTICS", "分析模型回應延遲與成功率", "MEDIUM",
+             [("11-20", 15, None), ("11-27", 35, None), ("12-05", 60, None), ("12-09", 75, None)]),
         ],
     },
     {
-        "author": "李哲宇", "role": "AI / Data 工程師", "project": "LLM & RAG 引擎", "leave": ["11-16"],
+        "author_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+        "author": "黃雅婷",
+        "role": "API 測試工程師（新進同仁）",
+        "primary_project": "PRJ-SDLC-CORE",
+        "start": NEW_HIRE_START,
+        "leave": [],
         "tasks": [
-            ("調校 Embedding 切塊策略", "HIGH", [("11-04", 40, None), ("11-18", 45, None)]),
-            ("建立 RAG 評測腳本", "HIGH", [("11-03", 30, None), ("11-05", 55, None), ("11-09", 80, None), ("11-12", 100, None)]),
-            ("整理評測資料集標註規則", "MEDIUM", [("11-17", 20, None), ("11-19", 50, None), ("11-23", 75, None),
-                                              ("11-26", 90, None)]),
-            ("比較兩種提示詞版本的回答品質", "LOW", [("11-20", 100, None)]),
+            ("PRJ-SDLC-CORE", "熟悉團隊 Onboarding 與權限模型", "MEDIUM",
+             [("12-01", 15, None), ("12-04", 35, None), ("12-09", 60, None)]),
+            ("PRJ-SDLC-CORE", "建立 API 測試流程與回歸案例", "HIGH",
+             [("12-01", 10, None), ("12-03", 25, None), ("12-08", 55, None), ("12-09", 65, None)]),
+            ("PRJ-SDLC-CORE", "驗證新進帳號 Firebase 權限", "HIGH",
+             [("12-02", 5, None), ("12-05", 25, None), ("12-09", 50, None)]),
         ],
     },
 ]
 
 
-def workdays():
-    day = START
+def d(text):
+    month, day = map(int, text.split("-"))
+    return date(2026, month, day)
+
+
+def workdays(start):
+    day = start
     while day <= END:
         if day.weekday() < 5:
             yield day
@@ -88,57 +142,89 @@ def workdays():
 
 
 def state_on(frames, day):
-    """關鍵影格之間維持前一個進度；第一個影格之前、或進度已到 100 之後都不出現。"""
-    keyed = [(d(f[0]), f[1], f[2]) for f in frames]
+    keyed = [(d(frame[0]), frame[1], frame[2]) for frame in frames]
     if day < keyed[0][0]:
         return None
     last = None
     for frame in keyed:
         if frame[0] <= day:
             last = frame
-    if any(f[1] >= 100 and f[0] < day for f in keyed):
+    if any(frame[1] >= 100 and frame[0] < day for frame in keyed):
         return None
     return last
 
 
 def build():
-    reports = []
+    base_reports = []
+    additional_reports = []
     for person in PEOPLE:
-        leave = {d(x) for x in person["leave"]}
-        for day in workdays():
+        leave = {d(value) for value in person["leave"]}
+        for day in workdays(person.get("start", START)):
             if day in leave:
                 continue
-            tasks = []
-            for name, priority, frames in person["tasks"]:
+            tasks_by_project = defaultdict(list)
+            for project_id, name, priority, frames in person["tasks"]:
                 state = state_on(frames, day)
                 if state is None:
                     continue
-                tasks.append({
+                tasks_by_project[project_id].append({
                     "task_name": name,
                     "progress_percent": state[1],
                     "priority": priority,
                     "blocked": state[2] is not None,
                     "blocker_note": state[2],
                 })
-            if tasks:
-                reports.append({
-                    "report_id": "", "date": day.isoformat(), "author": person["author"],
-                    "role": person["role"], "role_access": "DEVELOPER",
-                    "project": person["project"] + LABEL, "tasks": tasks,
+            if not tasks_by_project:
+                continue
+
+            primary = person["primary_project"]
+            primary_id = primary if primary in tasks_by_project else sorted(tasks_by_project)[0]
+            report_base = {
+                "date": day.isoformat(),
+                "author_uid": person["author_uid"],
+                "author": person["author"],
+                "role": person["role"],
+                "role_access": "DEVELOPER",
+            }
+            base_reports.append({
+                **report_base,
+                "project_id": primary_id,
+                "project": PROJECTS[primary_id] + LABEL,
+                "tasks": tasks_by_project.pop(primary_id),
+            })
+            for project_id, tasks in sorted(tasks_by_project.items()):
+                additional_reports.append({
+                    **report_base,
+                    "project_id": project_id,
+                    "project": PROJECTS[project_id] + LABEL,
+                    "tasks": tasks,
                 })
-    reports.sort(key=lambda r: (r["date"], r["author"]))
-    counter = {}
-    for report in reports:
-        counter[report["date"]] = counter.get(report["date"], 0) + 1
-        report["report_id"] = "REP-SC-%s-%02d" % (report["date"].replace("-", ""), counter[report["date"]])
+
+    base_reports.sort(key=lambda report: (report["date"], report["author"]))
+    additional_reports.sort(key=lambda report: (report["date"], report["author"], report["project_id"]))
+    reports = []
+    counters = defaultdict(int)
+    for report in base_reports:
+        counters[report["date"]] += 1
+        report["report_id"] = "REP-SC-%s-%02d" % (
+            report["date"].replace("-", ""), counters[report["date"]])
+        reports.append(report)
+    for report in additional_reports:
+        counters[report["date"]] += 1
+        report["report_id"] = "REP-SC-%s-%02d" % (
+            report["date"].replace("-", ""), counters[report["date"]])
+        reports.append(report)
+    reports.sort(key=lambda report: (report["date"], report["report_id"]))
     return reports
 
 
 if __name__ == "__main__":
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "demo", "src", "main", "resources",
-                       "Data", "simulated_company_reports.json")
+    root = os.path.dirname(os.path.abspath(__file__))
+    output = os.path.join(root, "..", "demo", "src", "main", "resources", "Data",
+                          "simulated_company_reports.json")
     data = build()
-    with open(out, "w", encoding="utf-8") as handle:
+    with open(output, "w", encoding="utf-8") as handle:
         json.dump(data, handle, ensure_ascii=False, indent=2)
         handle.write("\n")
-    print("wrote", os.path.normpath(out), len(data), "reports,", sum(len(r["tasks"]) for r in data), "task rows")
+    print("wrote", os.path.normpath(output), len(data), "reports,",
+          sum(len(report["tasks"]) for report in data), "task rows")

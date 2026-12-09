@@ -118,6 +118,27 @@ class AdminUserServiceTests {
     }
 
     @Test
+    void ensureRoleCorrectsTheExistingFirebaseClaimToExactlyDeveloper() {
+        gateway.seed("dev5_test@example.com", "MANAGER", "DEVELOPER");
+
+        AdminUser corrected = service.ensureRole("Dev5_Test@example.com", "developer");
+
+        assertThat(corrected.roles()).containsExactly("DEVELOPER");
+        assertThat(gateway.roleCalls).isEqualTo(1);
+        assertThat(log.list(ADMIN, 10)).isEmpty();
+    }
+
+    @Test
+    void ensureRoleDoesNotRewriteAnAlreadyCorrectClaim() {
+        gateway.seed("dev5_test@example.com", "DEVELOPER");
+
+        AdminUser unchanged = service.ensureRole("dev5_test@example.com", "DEVELOPER");
+
+        assertThat(unchanged.roles()).containsExactly("DEVELOPER");
+        assertThat(gateway.roleCalls).isZero();
+    }
+
+    @Test
     void anAdminCannotChangeTheirOwnRole() {
         assertKind(() -> service.changeRole(ADMIN, "Admin_Test@example.com", "DEVELOPER"), AdminException.Kind.FORBIDDEN);
 

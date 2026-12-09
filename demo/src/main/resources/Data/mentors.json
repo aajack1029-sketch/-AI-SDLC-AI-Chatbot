@@ -1,22 +1,47 @@
 [
   {
-    "author": "陳大明",
-    "contact": "chen.daming@example.com（範例）"
-  },
-  {
+    "alias": "dev",
+    "firebase_uid": "h03g93AUWXMhp3BALOVHn8mct5n1",
+    "email": "dev_test@example.com",
     "author": "林小華",
-    "contact": "lin.xiaohua@example.com（範例）"
+    "contact": "dev_test@example.com",
+    "project_ids": ["PRJ-SDLC-CORE", "PRJ-SEC-AUDIT"],
+    "modules": ["Security & RBAC", "Backend Core"]
   },
   {
+    "alias": "dev2",
+    "firebase_uid": "KhpSSyXk6fMygmvtYKspxI5Fvwz1",
+    "email": "dev2_test@example.com",
+    "author": "陳大明",
+    "contact": "dev2_test@example.com",
+    "project_ids": ["PRJ-SDLC-CORE"],
+    "modules": ["React UI & Charts", "RAG & Reranking"]
+  },
+  {
+    "alias": "dev3",
+    "firebase_uid": "X8dZEok5sFYJpXPNJhuBG31Vw2y2",
+    "email": "dev3_test@example.com",
     "author": "張威廉",
-    "contact": "zhang.weilian@example.com（範例）"
+    "contact": "dev3_test@example.com",
+    "project_ids": ["PRJ-INFRA-OPS"],
+    "modules": ["DevOps & Ollama", "GitHub MCP & IT Support"]
   },
   {
-    "author": "黃雅婷",
-    "contact": "huang.yating@example.com（範例）"
-  },
-  {
+    "alias": "dev4",
+    "firebase_uid": "XKYoODDqnJhqa0sRMr1QkOBVB7N2",
+    "email": "dev4_test@example.com",
     "author": "李哲宇",
-    "contact": "li.zheyu@example.com（範例）"
+    "contact": "dev4_test@example.com",
+    "project_ids": ["PRJ-SDLC-CORE", "PRJ-ANALYTICS"],
+    "modules": ["Data Pipeline", "Evaluation & Analytics"]
+  },
+  {
+    "alias": "newhire",
+    "firebase_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "email": "dev5_test@example.com",
+    "author": "黃雅婷",
+    "contact": "dev5_test@example.com",
+    "project_ids": ["PRJ-SDLC-CORE"],
+    "modules": ["API Testing & Onboarding"]
   }
 ]

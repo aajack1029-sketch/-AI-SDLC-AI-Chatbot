@@ -54,6 +54,17 @@ public class AdminUserService {
         return gateway.listUsers();
     }
 
+    /** Ensure a provisioned account has exactly the requested Firebase role, preserving other claims. */
+    public AdminUser ensureRole(String email, String role) {
+        String normalizedEmail = normalizeEmail(email);
+        String normalizedRole = normalizeRole(role);
+        AdminUser current = gateway.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new AdminException(AdminException.Kind.NOT_FOUND, "找不到這個帳號。"));
+        return current.roles().equals(List.of(normalizedRole))
+                ? current
+                : gateway.setRole(normalizedEmail, normalizedRole);
+    }
+
     /** 這位管理者自己做過的後台操作 (新的在前)；看不到其他人的操作紀錄。 */
     public List<ActionLogRepository.Entry> history(String actorEmail, int limit) {
         if (!StringUtils.hasText(actorEmail)) {

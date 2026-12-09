@@ -64,5 +64,11 @@ class OnboardingProfileLoaderTests {
             assertThat(in).isNotNull();
             assertThat(new OnboardingProfileLoader(repository).load(in)).isPositive();
         }
+        assertThat(repository.findProfile("dev5_test@example.com")).get().satisfies(profile -> {
+            assertThat(profile.startDate()).isEqualTo(LocalDate.parse("2026-12-01"));
+            assertThat(profile.mentor()).isEqualTo("林小華、張威廉");
+            assertThat(profile.firebaseUid()).isEqualTo("7OHgzQZz3bRqND8hGXuSvSL1Kap1");
+            assertThat(profile.author()).isEqualTo("黃雅婷");
+        });
     }
 }

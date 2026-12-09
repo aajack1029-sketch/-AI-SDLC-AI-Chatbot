@@ -1,12 +1,13 @@
 [
   {
-    "email": "dev_test@example.com",
-    "start_date": "2026-11-28",
-    "mentor": "陳大明"
-  },
-  {
-    "email": "dev2_test@example.com",
-    "start_date": "2026-11-28",
-    "mentor": "林小華"
+    "alias": "newhire",
+    "email": "dev5_test@example.com",
+    "firebase_uid": "7OHgzQZz3bRqND8hGXuSvSL1Kap1",
+    "author": "黃雅婷",
+    "role": "DEVELOPER",
+    "project_ids": ["PRJ-SDLC-CORE"],
+    "modules": ["API Testing & Onboarding"],
+    "start_date": "2026-12-01",
+    "mentors": ["林小華", "張威廉"]
   }
 ]

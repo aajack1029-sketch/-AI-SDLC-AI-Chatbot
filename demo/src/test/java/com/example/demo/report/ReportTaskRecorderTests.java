@@ -3,6 +3,7 @@ package com.example.demo.report;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
@@ -53,6 +54,21 @@ class ReportTaskRecorderTests {
                 .containsExactly(
                         org.assertj.core.groups.Tuple.tuple("完成金流測試", false),
                         org.assertj.core.groups.Tuple.tuple("撰寫報告", true));
+    }
+
+    @Test
+    void persistsTheAuthenticatedUidWithTheSqlReport() {
+        when(extractionService.extractFromText(anyString()))
+                .thenReturn(List.of(new StructuredTask("完成金流測試", 100, TaskPriority.HIGH, false, null)));
+
+        recorder.recordAuthenticated("REP-UID", LocalDate.of(2026, 12, 4), "林小華", "DEVELOPER",
+                "核心開發專案", "完成金流測試", "firebase-dev-1");
+
+        assertThat(JdbcClient.create(database)
+                .sql("SELECT author_uid FROM daily_reports WHERE report_id = :id")
+                .param("id", "REP-UID")
+                .query(String.class)
+                .single()).isEqualTo("firebase-dev-1");
     }
 
     @Test

@@ -70,6 +70,30 @@ class DailyReportSqlRepositoryTests {
     }
 
     @Test
+    void findsTheLatestAuthorizedReportTasksPerAuthor() {
+        repository.save(report("REP-L1", "陳大明", "2026-10-01",
+                new StructuredTask("舊任務", 10, TaskPriority.LOW, false, null)));
+        repository.save(report("REP-L2", "陳大明", "2026-10-02",
+                new StructuredTask("最新任務", 80, TaskPriority.LOW, false, null)));
+        repository.save(new StructuredReport("REP-L3", LocalDate.parse("2026-10-03"), "主管", "主管", "Y專案",
+                "MANAGER", List.of(new StructuredTask("主管任務", 50, TaskPriority.LOW, false, null))));
+
+        List<DailyReportSqlRepository.TaskRow> managerRows =
+                repository.findLatestTaskRows(List.of("MANAGER", "DEVELOPER", "PUBLIC"));
+        List<DailyReportSqlRepository.TaskRow> developerRows =
+                repository.findLatestTaskRows(List.of("DEVELOPER", "PUBLIC"));
+
+        assertThat(managerRows).extracting(DailyReportSqlRepository.TaskRow::reportId)
+                .containsExactlyInAnyOrder("REP-L2", "REP-L3");
+        assertThat(managerRows).extracting(DailyReportSqlRepository.TaskRow::taskName)
+                .containsExactlyInAnyOrder("最新任務", "主管任務")
+                .doesNotContain("舊任務");
+        assertThat(developerRows).extracting(DailyReportSqlRepository.TaskRow::taskName)
+                .containsExactly("最新任務");
+        assertThat(repository.findLatestTaskRows(List.of())).isEmpty();
+    }
+
+    @Test
     void savesReportAndReadsTasksBack() {
         repository.save(report("REP-1", "陳大明", "2026-10-01",
                 new StructuredTask("建置 API", 60, TaskPriority.HIGH, false, null),

@@ -58,6 +58,19 @@ public class AppConfig {
                 .build();
     }
 
+    @Bean("handoverTaskVectorStore")
+    public VectorStore handoverTaskVectorStore(
+            QdrantClient qdrantClient,
+            EmbeddingModel embeddingModel,
+            @Value("${app.qdrant.handover-tasks-collection:${QDRANT_HANDOVER_TASKS_COLLECTION:handover_task_projection}}")
+            String collectionName,
+            @Value("${spring.ai.vectorstore.qdrant.initialize-schema:true}") boolean initializeSchema) {
+        return QdrantVectorStore.builder(qdrantClient, embeddingModel)
+                .collectionName(collectionName)
+                .initializeSchema(initializeSchema)
+                .build();
+    }
+
     @Bean("githubEventsVectorStore")
     public VectorStore githubEventsVectorStore(
             QdrantClient qdrantClient,

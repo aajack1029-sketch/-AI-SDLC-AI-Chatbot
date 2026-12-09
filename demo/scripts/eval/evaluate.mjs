@@ -30,6 +30,7 @@ export function parseArgs(argv, env = process.env) {
     suites: ['ground-truth', 'intent'],
     includeSkipped: false,
     only: [],
+    startFrom: '',
     out: path.join(demoRoot, 'target', 'eval'),
     timeoutMs: 120000,
     help: false,
@@ -53,6 +54,7 @@ export function parseArgs(argv, env = process.env) {
       case '--label': args.label = valueOf(i++, a); break;
       case '--suites': args.suites = valueOf(i++, a).split(',').map((s) => s.trim()).filter(Boolean); break;
       case '--only': args.only = valueOf(i++, a).split(',').map((s) => s.trim()).filter(Boolean); break;
+      case '--start-from': args.startFrom = valueOf(i++, a).trim(); break;
       case '--out': args.out = path.resolve(valueOf(i++, a)); break;
       case '--timeout-ms': args.timeoutMs = Number(valueOf(i++, a)); break;
       case '--include-skipped': args.includeSkipped = true; break;
@@ -61,6 +63,15 @@ export function parseArgs(argv, env = process.env) {
     }
   }
   if (!Number.isInteger(args.repeat) || args.repeat < 1) throw new Error('--repeat 必須是 1 以上的整數');
+  if (args.startFrom) {
+    const match = /^([A-Z]+-\d+)#([1-9]\d*)$/i.exec(args.startFrom);
+    if (!match) throw new Error('--start-from 格式必須是 TEST-ID#次數，例如 INT-016#2');
+    const attempt = Number(match[2]);
+    if (!Number.isSafeInteger(attempt) || attempt > args.repeat) {
+      throw new Error('--start-from 的次數必須介於 1 和 --repeat 之間');
+    }
+    args.startFrom = `${match[1].toUpperCase()}#${attempt}`;
+  }
   if (!Number.isFinite(args.delayMs) || args.delayMs < 0) throw new Error('--delay-ms 必須是 0 以上的數字');
   if (!Number.isFinite(args.maxGeminiRpm) || args.maxGeminiRpm < 0) throw new Error('--max-gemini-rpm 必須是 0 以上的數字');
   for (const suite of args.suites) {
@@ -84,6 +95,7 @@ export const HELP = `評測腳本：量測回應時間 P50/P95、Gemini 呼叫�
   --warmup <n>         正式開始前先送幾個不計入的暖機請求 (預設 1)
   --suites <list>      ground-truth,intent (預設兩者都跑)
   --only <ids>         只跑指定題號，例如 TC-001,INT-004
+  --start-from <id#n>  從指定題目的指定次數接續，例如 INT-016#2
   --label <文字>       寫進報告的模型／環境標記，例如 gemini-2.5-flash
   --out <資料夾>       輸出位置 (預設 demo/target/eval)
   --include-skipped    連預設略過的題目 (GitHub MCP、需一般員工身分) 也跑
@@ -197,28 +209,49 @@ export function paceDelayMs({ delayMs, maxGeminiRpm, geminiCalls, elapsedMs }) {
   return Math.max(delayMs, Math.ceil(needed));
 }
 
+export function createRunSchedule(args, cases) {
+  let startIndex = 0;
+  let firstAttempt = 1;
+  if (args.startFrom) {
+    const [testId, attemptText] = args.startFrom.split('#');
+    startIndex = cases.findIndex((testCase) => testCase.test_id === testId);
+    if (startIndex < 0) throw new Error(`找不到接續題目：${testId}`);
+    firstAttempt = Number(attemptText);
+    if (!Number.isInteger(firstAttempt) || firstAttempt < 1 || firstAttempt > args.repeat) {
+      throw new Error('--start-from 的次數必須介於 1 和 --repeat 之間');
+    }
+  }
+
+  return cases.slice(startIndex).flatMap((testCase, index) => {
+    const startAttempt = index === 0 ? firstAttempt : 1;
+    return Array.from({ length: args.repeat - startAttempt + 1 }, (_, offset) => ({
+      testCase,
+      attempt: startAttempt + offset,
+    }));
+  });
+}
+
 export async function runAll({ args, auth, cases, fetchImpl = fetch, sleepImpl = sleep, log = console.log }) {
+  const schedule = createRunSchedule(args, cases);
   for (let i = 0; i < args.warmup; i++) {
     await ask({ args, auth, fetchImpl, message: '你好', sleepImpl });
     if (args.delayMs) await sleepImpl(args.delayMs);
   }
   const runs = [];
-  const total = cases.length * args.repeat;
+  const total = schedule.length;
   let done = 0;
-  for (const testCase of cases) {
-    for (let attempt = 1; attempt <= args.repeat; attempt++) {
-      const result = await ask({ args, auth, fetchImpl, message: testCase.query, sleepImpl });
-      runs.push({ suite: testCase.suite, test_id: testCase.test_id, category: testCase.category ?? null,
-        query: testCase.query, attempt, testCase, ...result });
-      done++;
-      log(`[${done}/${total}] ${testCase.test_id} #${attempt} ${result.http_status ?? 'ERR'} `
-        + `${result.client_ms == null ? '' : (result.client_ms / 1000).toFixed(2) + 's'} `
-        + `${result.metrics ? `gemini×${result.metrics.gemini_calls}` : ''}`
-        + `${result.error ? ` ← ${String(result.error).slice(0, 160)}` : ''}`);
-      const wait = paceDelayMs({ delayMs: args.delayMs, maxGeminiRpm: args.maxGeminiRpm,
-        geminiCalls: result.metrics?.gemini_calls, elapsedMs: result.client_ms });
-      if (done < total && wait) await sleepImpl(wait);
-    }
+  for (const { testCase, attempt } of schedule) {
+    const result = await ask({ args, auth, fetchImpl, message: testCase.query, sleepImpl });
+    runs.push({ suite: testCase.suite, test_id: testCase.test_id, category: testCase.category ?? null,
+      query: testCase.query, attempt, testCase, ...result });
+    done++;
+    log(`[${done}/${total}] ${testCase.test_id} #${attempt} ${result.http_status ?? 'ERR'} `
+      + `${result.client_ms == null ? '' : (result.client_ms / 1000).toFixed(2) + 's'} `
+      + `${result.metrics ? `gemini×${result.metrics.gemini_calls}` : ''}`
+      + `${result.error ? ` ← ${String(result.error).slice(0, 160)}` : ''}`);
+    const wait = paceDelayMs({ delayMs: args.delayMs, maxGeminiRpm: args.maxGeminiRpm,
+      geminiCalls: result.metrics?.gemini_calls, elapsedMs: result.client_ms });
+    if (done < total && wait) await sleepImpl(wait);
   }
   return runs;
 }
@@ -233,7 +266,12 @@ export async function main(argv = process.argv.slice(2)) {
   await auth.token(); // 先確認登入可用，失敗就不用空跑
   const cases = await loadCases(args);
   if (cases.length === 0) throw new Error('沒有可執行的題目');
-  console.log(`共 ${cases.length} 題 × ${args.repeat} 次，約需 ${Math.ceil((cases.length * args.repeat * (args.delayMs + 3000)) / 60000)} 分鐘以上`);
+  const schedule = createRunSchedule(args, cases);
+  if (args.startFrom) {
+    console.log(`從 ${args.startFrom} 接續，共 ${schedule.length} 次請求，約需 ${Math.ceil((schedule.length * (args.delayMs + 3000)) / 60000)} 分鐘以上`);
+  } else {
+    console.log(`共 ${cases.length} 題 × ${args.repeat} 次，約需 ${Math.ceil((schedule.length * (args.delayMs + 3000)) / 60000)} 分鐘以上`);
+  }
   const runs = await runAll({ args, auth, cases });
   const meta = { generated_at: new Date().toISOString(), base_url: args.baseUrl, label: args.label,
     repeat: args.repeat, delay_ms: args.delayMs, suites: args.suites };
