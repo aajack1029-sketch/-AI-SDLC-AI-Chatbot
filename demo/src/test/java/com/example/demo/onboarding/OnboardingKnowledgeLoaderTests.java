@@ -5,15 +5,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -98,5 +104,20 @@ class OnboardingKnowledgeLoaderTests {
         new OnboardingKnowledgeLoader(policy, sop, new ObjectMapper(), false).run();
 
         verifyNoInteractions(policy, sop);
+    }
+
+    @Test
+    void continuesStartupWhenEmbeddingQuotaIsExceeded() {
+        VectorStore policy = mock(VectorStore.class);
+        VectorStore sop = mock(VectorStore.class);
+        doThrow(HttpClientErrorException.create(
+                        HttpStatus.TOO_MANY_REQUESTS, "Too Many Requests", HttpHeaders.EMPTY,
+                        new byte[0], StandardCharsets.UTF_8))
+                .when(policy).add(anyList());
+
+        assertThatCode(() -> new OnboardingKnowledgeLoader(policy, sop, new ObjectMapper(), true).run())
+                .doesNotThrowAnyException();
+        verify(policy).add(anyList());
+        verifyNoInteractions(sop);
     }
 }

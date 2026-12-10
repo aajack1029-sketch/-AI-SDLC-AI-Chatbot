@@ -6,17 +6,25 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
 import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
+import org.springframework.web.client.HttpClientErrorException;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -64,6 +72,23 @@ class HandoverTaskVectorIndexerTests {
                             .containsAll(List.of("report_id", "author", "role_access", "project", "date",
                                     "report_epoch_day"));
         }));
+    }
+
+    @Test
+    void startupContinuesWhenEmbeddingQuotaIsExceeded() {
+        LocalDate today = LocalDate.now();
+        repository.save(new StructuredReport("REP-1", today, "陳大明", null, "project-a", "DEVELOPER",
+                List.of(new StructuredTask("修正登入流程", 60, TaskPriority.HIGH, false, null))));
+        repository.save(new StructuredReport("REP-2", today, "陳大明", null, "project-a", "DEVELOPER",
+                List.of(new StructuredTask("更新報表", 40, TaskPriority.MEDIUM, false, null))));
+
+        doNothing().doThrow(HttpClientErrorException.create(
+                        HttpStatus.TOO_MANY_REQUESTS, "Too Many Requests", HttpHeaders.EMPTY,
+                        new byte[0], StandardCharsets.UTF_8))
+                .when(vectorStore).add(any());
+
+        assertThatCode(() -> indexer.run()).doesNotThrowAnyException();
+        verify(vectorStore, times(2)).add(any());
     }
 
     @Test

@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -52,9 +53,15 @@ public class OnboardingKnowledgeLoader implements CommandLineRunner {
             log.info("啟動時資料匯入已停用，保留 Qdrant 中現有的公司政策與新人導引資料");
             return;
         }
-        int policies = load(companyPolicyVectorStore, POLICY_RESOURCE, "company_policy");
-        int sops = load(onboardingSopVectorStore, SOP_RESOURCE, "onboarding_sop");
-        log.info("已寫入 {} 筆公司政策、{} 筆新人導引 SOP 至 Qdrant", policies, sops);
+        try {
+            int policies = load(companyPolicyVectorStore, POLICY_RESOURCE, "company_policy");
+            int sops = load(onboardingSopVectorStore, SOP_RESOURCE, "onboarding_sop");
+            log.info("已寫入 {} 筆公司政策、{} 筆新人導引 SOP 至 Qdrant", policies, sops);
+        } catch (HttpClientErrorException.TooManyRequests exception) {
+            log.warn(
+                    "Embedding quota reached while loading onboarding knowledge; remaining documents were skipped. "
+                            + "The backend will continue, but policy/SOP semantic search may be incomplete.");
+        }
     }
 
     private int load(VectorStore store, String resource, String sourceType) throws Exception {

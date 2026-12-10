@@ -1,5 +1,6 @@
 package com.example.demo.report;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
@@ -10,6 +11,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
@@ -22,6 +24,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /** Maintains a separate Qdrant index containing only delegated handover task fields. */
+@Slf4j
 @Component
 @Order(Ordered.LOWEST_PRECEDENCE - 1)
 public class HandoverTaskVectorIndexer implements CommandLineRunner {
@@ -45,7 +48,17 @@ public class HandoverTaskVectorIndexer implements CommandLineRunner {
         for (DailyReportSqlRepository.TaskRow row : repository.findAllTaskRows()) {
             reports.computeIfAbsent(row.reportId(), ignored -> new ArrayList<>()).add(row);
         }
-        reports.values().forEach(this::replaceReportProjection);
+        for (List<DailyReportSqlRepository.TaskRow> report : reports.values()) {
+            try {
+                replaceReportProjection(report);
+            } catch (HttpClientErrorException.TooManyRequests exception) {
+                log.warn(
+                        "Embedding quota reached while indexing report {}; remaining handover vectors were skipped. "
+                                + "The backend will continue, but semantic search may be incomplete until indexing succeeds.",
+                        report.get(0).reportId());
+                break;
+            }
+        }
     }
 
     public void indexReport(String reportId) {

@@ -7,7 +7,7 @@
 - **Java**: 17 +
 - **Maven**: 3.8+ (專案內建 `mvnw` wrapper)
 - **Docker / Docker Desktop**: 用於執行 Qdrant Vector Database
-- **Node.js / npm**: 執行 React + Vite 前端
+- **Node.js / npm**: 執行 React + Vite 前端（Node.js 20.19+ 或 22.12+）
 - **PowerShell**: Windows PowerShell 5.1 / PowerShell 7+
 - **Google Gemini API Key**: 支援 Gemini API 之金鑰
 
@@ -35,12 +35,14 @@
 步驟 1：啟動 Qdrant 向量資料庫 (Docker)
 開啟終端機執行以下指令啟動 Qdrant 容器：
 ```powershell
-docker run -d --name qdrant-dev-v1-18 -p 6333:6333 -p 6334:6334 qdrant/qdrant:v1.18.0
+docker run -d --name qdrant-dev -p 6333:6333 -p 6334:6334 qdrant/qdrant:v1.18.0
 ```
+
+以下統一使用 `qdrant-dev`。若先前已建立 `qdrant-dev-v1-18`，可直接啟動該容器並替換後續指令中的名稱，不要同時啟動兩個。
 
 步驟 2：設定環境變數並啟動 Spring Boot 後端
 在 `demo` 目錄開啟 PowerShell 視窗，設定 API Key 並啟動服務：
-【首次啟動】（自動匯入權威文件與 72 筆日報，含 1 筆明確標示的虛構 MANAGER RBAC 測試資料）
+【首次啟動】（自動匯入權威文件與 162 筆日報；目前日報皆標示為 DEVELOPER，MANAGER 專屬報告需在來源資料另行標記）
 ```powershell
 $env:GOOGLE_API_KEY="你的_GEMINI_API_KEY"
 $env:JWT_ISSUER_URI="你的_OIDC_issuer_URL"
@@ -98,7 +100,7 @@ npm install
 npm run dev
 ```
 
-Vite 預設監聽 5173 埠，請開啟終端機顯示的前端網址（通常是 http://localhost:5173），輸入問題並按「送出」。前端會以 `POST` 呼叫 `http://localhost:8080/api/v1/chat/query`；Spring Boot 的 `ChatController` 已允許 `http://localhost:5173` 跨域存取。若瀏覽器使用不同的前端來源網址（例如 VS Code Port Forwarding 網址），請將該完整來源加入 `ChatController.java` 的 `@CrossOrigin`，不要使用 `*` 開放所有來源。
+Vite 預設監聽 5173 埠，請開啟終端機顯示的前端網址（通常是 http://localhost:5173），輸入問題並按「送出」。前端會以 `POST` 呼叫 `http://localhost:8080/api/v1/chat/query`；後端預設允許 `http://localhost:5173` 跨域存取。若瀏覽器使用不同的前端來源網址（例如 VS Code Port Forwarding 網址），請設定 `APP_CORS_ALLOWED_ORIGIN` 為該完整來源，不需要修改 `ChatController.java`，也不要使用 `*` 開放所有來源。
 
 聊天請求須附上已登入 Firebase 使用者的 ID Token；從驗證後的 JWT `sub` 取得使用者 UID，請勿在本文提供 UID 或 email。要延續同一段對話，請在每次請求沿用同一個 UUID `conversationId`。React UI 會自動產生並傳送；若省略，後端只建立單次請求的記憶 ID。`filters` 為選填；一般問答不需要傳入，省略時會依問題意圖檢索相應資料。可用以下命令獨立驗證後端 API：
 ```bash
@@ -116,11 +118,14 @@ curl -X POST http://localhost:8080/api/v1/chat/query \
 
 常見連線問題：
 - 瀏覽器無法開啟前端：確認 `npm run dev` 正在執行，使用終端機顯示的網址，並確認 VS Code 已轉發 5173 埠。
-- CORS 錯誤：確認前端頁面的來源與 `@CrossOrigin` 設定一致；若使用不同來源（含協定、網域或埠），需更新允許來源。
-- API 回應服務錯誤：確認 Spring Boot 正在 8080 埠執行、Qdrant 正在 6334 埠執行，且已設定有效的 `GOOGLE_API_KEY`。
+- CORS 錯誤：確認前端頁面來源與 `APP_CORS_ALLOWED_ORIGIN` 一致；若使用不同來源（含協定、網域或埠），需更新該環境變數並重啟後端。
+- API 回應服務錯誤：確認 Spring Boot 正在 8080 埠執行、Qdrant 正在 6334 埠執行，且已設定有效的 `GOOGLE_API_KEY`（使用 `local` profile 時則確認 Ollama 已啟動）。
 
 步驟 4：執行 Ground Truth 基準測試 (Benchmark Test)
-開啟第二個 PowerShell 視窗，執行自動化評測腳本：
+開啟第二個 PowerShell 視窗，評測腳本需要 `EVAL_TOKEN`（Firebase ID Token）。請先在同一個視窗設定：
+```powershell
+$env:EVAL_TOKEN="由已登入的 Firebase 使用者取得的 ID Token"
+```
 【單題驗證 (TC-001)】
 ```powershell
 & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File ".\scripts\evaluate-ground-truth.ps1" -TestIds TC-001
@@ -140,12 +145,12 @@ curl -X POST http://localhost:8080/api/v1/chat/query \
 ```
 
 測試集位於 `src/main/resources/Data/intent_testset.json`，包含 `ENVIRONMENT_DOC`、`DAILY_STATUS`、`GITHUB_SDLC` 與 `GENERAL_CHAT` 類別，並支援單標籤與多標籤案例。`DAILY_STATUS` 僅適用於查詢已記錄的歷史日報；一般工作建議屬於 `GENERAL_CHAT`。結果與整體準確率會儲存於 `target/intent-accuracy-*.json`。聊天 API 以 `intent` 回傳主要分類，並以 `intents` 回傳完整標籤。
-評測腳本可用 `-TestIds INT-001,INT-007` 挑選題目、用 `-ModelLabel gemini-3.1-flash-lite` 註記模型；預設每題間隔 20 秒以降低 RPM 壓力。切換模型時須先以新的 `GEMINI_CHAT_MODEL` 值重啟後端。
+評測腳本可用 `-TestIds INT-001,INT-007` 挑選題目、用 `-ModelLabel gemini-3.5-flash-lite` 註記模型；預設每題間隔 20 秒以降低 RPM 壓力。切換模型時須先以新的 `GEMINI_CHAT_MODEL` 值重啟後端。
 
 ## GitHub MCP 設定
 
 - Node.js 與可執行的 `npx` 必須安裝在啟動 Spring Boot 的環境中。預設以 `npx -y @modelcontextprotocol/server-github` 啟動 MCP Server。
-- `SdLcActionTools` 支援以 `GITHUB_TOKEN` 和 `GITHUB_REPO`（`owner/repository`）建立交接 Issue；也可使用 `GITHUB_PERSONAL_ACCESS_TOKEN`、`GITHUB_REPOSITORY_OWNER` 及 `GITHUB_REPOSITORY_NAME` 舊設定。PAT 建立 Issue 需具備目標 repository 的 Issues 寫入權限。
+- `SdLcActionTools` 支援以 `GITHUB_TOKEN` 和 `GITHUB_REPO`（`owner/repository`）建立交接 Issue；也可使用 `GITHUB_PERSONAL_ACCESS_TOKEN`、`GITHUB_REPOSITORY_OWNER` 及 `GITHUB_REPOSITORY_NAME`。PAT 建立 Issue 需具備目標 repository 的 Issues 寫入權限。
 - `application.yml` 會將 `GITHUB_TOKEN` 映射至 `app.github.token`，將 `GITHUB_REPO` 映射至 `app.github.repo`。若 GitHub 回覆 HTTP 401，表示 API 未接受執行中後端實際送出的 token；請確認 token 值已在啟動後端的同一個 shell 設定且未被撤銷，然後重新啟動。Issue 寫入權限不足通常會回覆 HTTP 403，而非 401。
 - 若要啟用 GitHub MCP 事件同步，仍需設定 `GITHUB_REPOSITORY_OWNER` 及 `GITHUB_REPOSITORY_NAME`。請勿將 token 寫入程式碼或提交至版本控制。
 - `GITHUB_MCP_COMMAND` 與 `GITHUB_MCP_PACKAGE` 可分別覆寫啟動命令及 MCP 套件名稱。
@@ -159,7 +164,7 @@ curl -X POST http://localhost:8080/api/v1/chat/query \
   curl -X POST http://localhost:8080/api/v1/chat/query \
     -H 'Content-Type: application/json' \
     -H "Authorization: Bearer $ACCESS_TOKEN" \
-    -d '{"message":"哪個 PR 修復登入問題？","role":"DEVELOPER","filters":{"eventType":"pull_request","state":"merged","label":"bug"}}'
+    -d '{"message":"哪個 PR 修復登入問題？","filters":{"eventType":"pull_request","state":"merged","label":"bug"}}'
   ```
 - `GITHUB_SYNC_ENABLED` 預設為 `false`，因此原有聊天與啟動流程不會在未設定 GitHub PAT 時嘗試同步。要查詢最新同步資料，先啟用同步並等待成功日誌。
 - `GITHUB_SDLC` 問題會同時檢索權威知識文件、日報與 GitHub 事件；對目前環境配置與 SOP 有衝突時，權威知識文件優先。提交、PR、Issue 與討論事實則以 GitHub 事件為依據。
@@ -195,18 +200,11 @@ PowerShell 請以 `$env:GITHUB_SYNC_ENABLED="true"` 啟用排程，並在啟動 
 
 ---
 
-📊 基準測試評測成果 (Benchmark Results)
-基於 20 題 Ground Truth 測試集（17 題支援案例 + 3 題進階擴充跳過案例）：
+## 📊 基準測試評測成果 (Benchmark Results)
 
-API 連線成功率：100%（17/17 題成功回傳，0 次 429/5xx 錯誤）
+目前 Ground Truth 測試集為 28 題（25 題支援 + 3 題未支援跳過：TC-005、TC-012、TC-013），意圖分類測試集為 28 題。舊版測試集的百分比已不適用，請重新執行 `scripts/evaluate-ground-truth.ps1` 與 `scripts/evaluate-intent-accuracy.ps1` 取得最新結果。
 
-嚴格語意完全符合：82.4% (14/17 題)
-
-折半計分合格率：85.3% (14.5/17 題)
-
-平均 API 響應時間：1.1 秒 ~ 1.7 秒
-
-意圖分類準確率 (Intent Accuracy)：100% (13/13 題精準路由)
+評測結果會依模型、資料與 API 狀態變動，因此不在此固定列出成功率或平均響應時間；請以 `target/` 下產生的 JSON 報告為準。
 
 ---
 ## 結構化統計資料庫 (SQL) 與交接摘要

@@ -8,7 +8,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
 import org.springframework.ai.vectorstore.VectorStore;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -47,6 +50,27 @@ class VectorIngestionServiceTests {
 
         assertThatCode(() -> service.run()).doesNotThrowAnyException();
         verifyNoInteractions(knowledgeDocsVectorStore, dailyReportsVectorStore);
+    }
+
+    @Test
+    void continuesStartupWhenEmbeddingQuotaIsExceeded() {
+        VectorStore knowledgeDocsVectorStore = mock(VectorStore.class);
+        VectorStore dailyReportsVectorStore = mock(VectorStore.class);
+        doThrow(org.springframework.web.client.HttpClientErrorException.create(
+                        HttpStatus.TOO_MANY_REQUESTS, "Too Many Requests", HttpHeaders.EMPTY,
+                        new byte[0], StandardCharsets.UTF_8))
+                .when(knowledgeDocsVectorStore).add(any());
+        VectorIngestionService service = new VectorIngestionService(
+                knowledgeDocsVectorStore,
+                dailyReportsVectorStore,
+                new ObjectMapper(),
+                chatClientBuilder(),
+                true,
+                0);
+
+        assertThatCode(() -> service.run()).doesNotThrowAnyException();
+        verify(knowledgeDocsVectorStore).add(any());
+        verifyNoInteractions(dailyReportsVectorStore);
     }
 
     @Test

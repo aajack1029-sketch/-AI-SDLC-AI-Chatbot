@@ -17,6 +17,7 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.web.client.HttpClientErrorException;
 
 import java.io.InputStream;
 import java.util.HashMap;
@@ -205,42 +206,48 @@ public class VectorIngestionService implements CommandLineRunner {
         log.info("開始匯入權威知識文件與模擬公司日報至不同 Qdrant collections...");
 
         List<Document> knowledgeDocuments = loadKnowledgeDocuments();
-        for (Document document : knowledgeDocuments) {
-            knowledgeDocsVectorStore.add(List.of(document));
-        }
-        log.info("成功寫入 {} 筆權威知識文件至 Qdrant", knowledgeDocuments.size());
-        
-        List<SimulatedCompanyReportDataset.Entry> reports;
-        try (InputStream inputStream = getClass().getResourceAsStream("/Data/simulated_company_reports.json")) {
-            if (inputStream == null) {
-                throw new IllegalStateException("未找到必要的 /Data/simulated_company_reports.json 日報資料");
+        try {
+            for (Document document : knowledgeDocuments) {
+                knowledgeDocsVectorStore.add(List.of(document));
             }
-            reports = SimulatedCompanyReportDataset.read(inputStream, objectMapper);
-        }
-        if (ingestionLimit > 0 && reports.size() > ingestionLimit) {
-            reports = reports.subList(0, ingestionLimit);
-            log.info("本次匯入限制為 {} 筆日報", ingestionLimit);
-        }
+            log.info("成功寫入 {} 筆權威知識文件至 Qdrant", knowledgeDocuments.size());
 
-        List<Document> documents = reports.stream().map(report -> {
-            Map<String, Object> metadata = new HashMap<>();
-            metadata.put("report_id", report.reportId());
-            metadata.put("date", report.date().format(DateTimeFormatter.ISO_LOCAL_DATE));
-            metadata.put("author", report.author());
-            metadata.put("author_uid", report.authorUid());
-            metadata.put("role", report.role());
-            metadata.put("project", report.projectId());
-            metadata.put("project_id", report.projectId());
-            metadata.put("project_name", report.projectName());
-            metadata.put("role_access", report.roleAccess());
-            metadata.put("simulated", true);
-            String documentUuid = UUID.nameUUIDFromBytes(
-                    report.reportId().getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
-            return new Document(documentUuid, report.searchableContent(), metadata);
-        }).collect(Collectors.toList());
+            List<SimulatedCompanyReportDataset.Entry> reports;
+            try (InputStream inputStream = getClass().getResourceAsStream("/Data/simulated_company_reports.json")) {
+                if (inputStream == null) {
+                    throw new IllegalStateException("未找到必要的 /Data/simulated_company_reports.json 日報資料");
+                }
+                reports = SimulatedCompanyReportDataset.read(inputStream, objectMapper);
+            }
+            if (ingestionLimit > 0 && reports.size() > ingestionLimit) {
+                reports = reports.subList(0, ingestionLimit);
+                log.info("本次匯入限制為 {} 筆日報", ingestionLimit);
+            }
 
-        dailyReportsVectorStore.add(documents);
-        log.info("成功寫入 {} 筆模擬公司日報至 Qdrant 向量資料庫", documents.size());
+            List<Document> documents = reports.stream().map(report -> {
+                Map<String, Object> metadata = new HashMap<>();
+                metadata.put("report_id", report.reportId());
+                metadata.put("date", report.date().format(DateTimeFormatter.ISO_LOCAL_DATE));
+                metadata.put("author", report.author());
+                metadata.put("author_uid", report.authorUid());
+                metadata.put("role", report.role());
+                metadata.put("project", report.projectId());
+                metadata.put("project_id", report.projectId());
+                metadata.put("project_name", report.projectName());
+                metadata.put("role_access", report.roleAccess());
+                metadata.put("simulated", true);
+                String documentUuid = UUID.nameUUIDFromBytes(
+                        report.reportId().getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+                return new Document(documentUuid, report.searchableContent(), metadata);
+            }).collect(Collectors.toList());
+
+            dailyReportsVectorStore.add(documents);
+            log.info("成功寫入 {} 筆模擬公司日報至 Qdrant 向量資料庫", documents.size());
+        } catch (HttpClientErrorException.TooManyRequests exception) {
+            log.warn(
+                    "Embedding quota reached during startup vector ingestion; remaining documents were skipped. "
+                            + "The backend will continue, but semantic search may be incomplete.");
+        }
     }
 
     private List<Document> loadKnowledgeDocuments() throws Exception {

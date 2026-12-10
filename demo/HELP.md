@@ -48,7 +48,7 @@ docker start qdrant-dev-v1-18
 The default `APP_INGESTION_ENABLED=true` imports reports on startup;
 `APP_INGESTION_LIMIT=0` imports all reports. Ingestion uses deterministic point
 IDs, so repeating it updates the same report points but still spends embedding
-API requests. To run the ground-truth queries against the existing 70 points
+API requests. To run the ground-truth queries against the existing 162 report points
 without re-embedding them, start the app in one PowerShell window with:
 
 ```powershell
@@ -58,7 +58,8 @@ $env:APP_INGESTION_ENABLED = "false"
 ```
 
 With the app running, open another PowerShell window in this directory and
-execute the 17 supported RAG/out-of-domain cases:
+execute the cases in the current 28-question Ground Truth set. The runner skips
+TC-005, TC-012, and TC-013:
 
 ```powershell
 .\scripts\evaluate-ground-truth.ps1
@@ -72,19 +73,17 @@ PoC. A rate-limit or server-error response stops the run to avoid consuming more
 requests; inspect the app log for the provider's exact status and message before
 deciding whether to try a different chat model.
 
-The chat model defaults to `gemini-3.8-flash`. If logs confirm that model's quota/rate limit and the Google AI Studio project
-has capacity on another supported model, set `GEMINI_CHAT_MODEL` before
-restarting. Confirm the current model ID in Google AI Studio/API model list; do
-not assume that a model ID is enabled for every account. For example, try
-`gemini-3.6-flash` only if it is listed as available to your project:
+The chat model defaults to `gemini-3.5-flash-lite`. If you need another model,
+confirm that its model ID is available to your Google AI Studio project, then
+set `GEMINI_CHAT_MODEL` before restarting. For example:
 
 ```powershell
-$env:GEMINI_CHAT_MODEL = "gemini-3.6-flash"
+$env:GEMINI_CHAT_MODEL = "your_available_model_id"
 ```
 
 Set this in the same PowerShell window used to launch Spring Boot, then restart
 the app. This changes only the chat model; the embedding model remains
-`gemini-embedding-001`. To switch back to `gemini-3.8-flash`, run
+`gemini-embedding-001`. To restore the default model, run
 `Remove-Item Env:GEMINI_CHAT_MODEL -ErrorAction SilentlyContinue` in that
 window before restarting; alternatively change the `GEMINI_CHAT_MODEL` value in
 `src/main/resources/application.properties`.
