@@ -61,3 +61,20 @@
 ![頻率限制](img/step5g-10-rate-limit.png)
 ![中文注入](img/step5g-11-injection.png)
 ![操作紀錄](img/step5g-12-audit-log.png)
+
+
+## 後續修正（2026-12-11）：JWT 缺少角色時不再預設授權
+
+原本 `SecurityConfig.jwtAuthenticationConverter()` 在 Firebase JWT 的 `roles` claim 缺少、空陣列或空白字串時，會補上 `ROLE_DEVELOPER`。這會把「已驗證身分」錯誤地等同於「已獲授予員工角色」。
+
+修正後直接使用 `JwtGrantedAuthoritiesConverter` 讀取已驗證 JWT 的 `roles` claim：
+- `roles` 缺少、空陣列或空白字串：不授予任何 `ROLE_*` 權限。
+- `roles: ["DEVELOPER"]`：只授予 `ROLE_DEVELOPER`。
+- `roles: ["MANAGER"]`：只授予 `ROLE_MANAGER`。
+- `roles: ["ADMIN"]`：只授予 `ROLE_ADMIN`。
+- `scope` 或 `role` 等其他 claim 不作為角色授權來源。
+- 已列出的 `/api/v1/**` 路由依明確角色規則授權；未來新增但尚未加入規則的 `/api/v1/**` 路由一律 `denyAll()`，避免新 API 因 `anyRequest().authenticated()` 而只要登入就能存取。非 `/api/v1/**` 路徑仍維持原本的 `.anyRequest().authenticated()`。
+
+有效簽章、issuer、audience 及有效時間的 JWT 即使沒有 `roles`，仍屬於已驗證身分；但存取受角色保護的 API 時應回 HTTP 403（Forbidden），而不是 HTTP 401（Unauthorized）。
+
+回歸測試：`PermissionMatrixTests` 驗證缺少、空陣列及空白 `roles` 都不產生角色權限，並確認 `CurrentUserIdentity` 拒絕這類身分；`DemoApplicationTests` 另以實際 SecurityFilterChain 測試缺少 `roles` 的已驗證 JWT 存取聊天 API 會得到 403。

@@ -9,6 +9,7 @@ import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.web.SpringJUnitWebConfig;
@@ -24,6 +25,7 @@ import java.time.Instant;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -114,9 +116,11 @@ class PermissionMatrixTests {
     }
 
     @Test
-    void anyOtherApiPathStillRequiresALogin() throws Exception {
+    void anyOtherApiPathIsDeniedByDefault() throws Exception {
         mvc.perform(get("/api/v1/unknown")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/v1/unknown").with(as("DEVELOPER"))).andExpect(status().isOk());
+        mvc.perform(get("/api/v1/unknown").with(as("DEVELOPER"))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/unknown").with(as())).andExpect(status().isForbidden());
+        mvc.perform(get("/api/v1/unknown").with(as("AUDITOR"))).andExpect(status().isForbidden());
     }
 
     @Test
@@ -128,24 +132,30 @@ class PermissionMatrixTests {
     }
 
     @Test
-    void aTokenWithoutARolesClaimGetsTheLeastPrivilegedRole() {
+    void aTokenWithoutARolesClaimGetsNoRoleAuthority() {
         AbstractAuthenticationToken token = converter.convert(jwtWith("scope", "admin"));
 
-        assertThat(roleAuthorities(token)).containsExactly("ROLE_DEVELOPER");
+        assertThat(roleAuthorities(token)).isEmpty();
+        assertThatThrownBy(() -> CurrentUserIdentity.from(token))
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
-    void anEmptyRolesClaimGetsTheLeastPrivilegedRole() {
+    void anEmptyRolesClaimGetsNoRoleAuthority() {
         AbstractAuthenticationToken token = converter.convert(jwtWith("roles", List.of()));
 
-        assertThat(roleAuthorities(token)).containsExactly("ROLE_DEVELOPER");
+        assertThat(roleAuthorities(token)).isEmpty();
+        assertThatThrownBy(() -> CurrentUserIdentity.from(token))
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test
-    void aBlankRolesClaimGetsTheLeastPrivilegedRole() {
+    void aBlankRolesClaimGetsNoRoleAuthority() {
         AbstractAuthenticationToken token = converter.convert(jwtWith("roles", " "));
 
-        assertThat(roleAuthorities(token)).containsExactly("ROLE_DEVELOPER");
+        assertThat(roleAuthorities(token)).isEmpty();
+        assertThatThrownBy(() -> CurrentUserIdentity.from(token))
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     @Test

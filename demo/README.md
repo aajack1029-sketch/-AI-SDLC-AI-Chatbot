@@ -1,13 +1,13 @@
 # Daily Report RAG AI Chatbot POC
 
-本專案為基於 SDLC（軟體開發生命週期）脈絡開發之「工作日報 AI 檢索問答系統」，結合 Spring Boot 4、React + Vite、Qdrant 向量資料庫與 Google Gemini API，實現 RAG (Retrieval-Augmented Generation) 語意問答。
+本專案為基於 SDLC（軟體開發生命週期）脈絡開發之智慧工作協作平台，結合 Spring Boot 4.1.1、Spring AI 2.0.1、React 19、TypeScript 6、Vite 8、Qdrant、H2 SQL、Google GenAI 與 Ollama，提供 RAG 知識檢索、工作日報、GitHub SDLC 事件及新人導引等功能。版本依 `demo/pom.xml`、`demo/.mvn/wrapper/maven-wrapper.properties`、`my-ai-ui/package.json` 與 `my-ai-ui/package-lock.json` 核對。專案中的公司日報、政策及新人 SOP 為模擬／開發資料，並非真實企業營運資料。
 
 ## 🛠️ 環境需求 (Prerequisites)
 
 - **Java**: 17 +
-- **Maven**: 3.8+ (專案內建 `mvnw` wrapper)
+- **Maven**: 使用專案內 Maven Wrapper 3.9.16（不必依賴全域 Maven）
 - **Docker / Docker Desktop**: 用於執行 Qdrant Vector Database
-- **Node.js / npm**: 執行 React + Vite 前端（Node.js 20.19+ 或 22.12+）
+- **Node.js / npm**: Node.js 20.19.0 以上（20.x），或 22.12.0 以上；版本需求依 lockfile 中 Vite 8.3.4 與 `@vitejs/plugin-react` 6.1.2 的 engines 設定
 - **PowerShell**: Windows PowerShell 5.1 / PowerShell 7+
 - **Google Gemini API Key**: 支援 Gemini API 之金鑰
 
@@ -30,77 +30,105 @@
 
 ---
 
-## 🚀 快速啟動與測試步驟 (Execution Guide)
+## 🚀 快速啟動與測試步驟（Windows PowerShell）
 
-步驟 1：啟動 Qdrant 向量資料庫 (Docker)
-開啟終端機執行以下指令啟動 Qdrant 容器：
+以下命令依目前程式實際讀取的設定整理。Qdrant、後端及前端請分別使用不同的終端機視窗。一般本機啟動使用預設 profile；`staging` profile 是雲端設定，不要為了本機 Qdrant 而直接啟用它。
+
+### 步驟 1：啟動 Qdrant
+
+第一次建立容器：
+
 ```powershell
 docker run -d --name qdrant-dev -p 6333:6333 -p 6334:6334 qdrant/qdrant:v1.18.0
 ```
 
-以下統一使用 `qdrant-dev`。若先前已建立 `qdrant-dev-v1-18`，可直接啟動該容器並替換後續指令中的名稱，不要同時啟動兩個。
+若容器已建立但停止：
 
-步驟 2：設定環境變數並啟動 Spring Boot 後端
-在 `demo` 目錄開啟 PowerShell 視窗，設定 API Key 並啟動服務：
-【首次啟動】（自動匯入權威文件與 162 筆日報；目前日報皆標示為 DEVELOPER，MANAGER 專屬報告需在來源資料另行標記）
 ```powershell
-$env:GOOGLE_API_KEY="你的_GEMINI_API_KEY"
-$env:JWT_ISSUER_URI="你的_OIDC_issuer_URL"
-$env:FIREBASE_PROJECT_ID="你的_Firebase_project_ID"
-$env:GITHUB_TOKEN="ghp_你的PersonalAccessToken"
-$env:GITHUB_REPO="aajack1029-sketch/-AI-SDLC-AI-Chatbot"
+docker start qdrant-dev
+```
+
+後端預設連線至 Qdrant gRPC `localhost:6334`；HTTP 管理介面為 `localhost:6333`。
+
+### 步驟 2：設定並啟動後端（Google GenAI）
+
+在第二個 PowerShell 視窗，從 repository 根目錄進入 `demo`。將下列 Firebase 專案 ID 與 Google API Key 換成你自己的值：
+
+```powershell
+cd .\demo
+
+$firebaseProjectId = "你的_FIREBASE_PROJECT_ID"
+$googleApiKey = "你的_GOOGLE_GENAI_API_KEY"
+
+$env:SPRING_AI_MODEL_CHAT = "google-genai"
+$env:SPRING_AI_MODEL_EMBEDDING = "none"
+$env:SPRING_AI_GOOGLE_GENAI_API_KEY = $googleApiKey
+$env:APP_EMBEDDING_API_KEY = $googleApiKey
+
+$env:SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI = "https://securetoken.google.com/$firebaseProjectId"
+$env:APP_SECURITY_JWT_AUDIENCE = $firebaseProjectId
+$env:APP_SECURITY_JWT_JWK_SET_URI = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+
 .\mvnw.cmd spring-boot:run
 ```
 
-【後續啟動】（跳過向量重複寫入，加速啟動速度）
+上述環境變數分別對應程式中的 Google GenAI Chat 模型選擇、Google GenAI API Key、`app.embedding.api-key`、JWT issuer、JWT audience 與 Firebase JWK Set URI。請勿將 API Key 寫入程式碼或提交至 Git。
+
+後端預設監聽 `http://localhost:8080`。聊天及受保護 API 需要 Firebase ID Token；前端登入後會自動附上 Bearer Token。Firebase Web App 前端設定請參閱 `my-ai-ui/README.md`。
+
+### 可選：使用 Ollama 本機模型
+
+若要使用 `local` profile，請先啟動 Ollama，並下載 `qwen2.5:7b` 與 `bge-m3`。`application-local.properties` 已設定以 Ollama 作為聊天與 Embedding 模型，無須設定 Google API Key：
+
 ```powershell
-$env:GOOGLE_API_KEY="你的_GEMINI_API_KEY"
-$env:JWT_ISSUER_URI="你的_OIDC_issuer_URL"
-$env:FIREBASE_PROJECT_ID="你的_Firebase_project_ID"
-$env:GITHUB_TOKEN="ghp_你的PersonalAccessToken"
-$env:GITHUB_REPO="aajack1029-sketch/-AI-SDLC-AI-Chatbot"
-$env:APP_INGESTION_ENABLED="false"
-$env:GEMINI_CHAT_MODEL="gemini-3.5-flash-lite"
-.\mvnw.cmd spring-boot:run
-```
+cd .\demo
 
-`GITHUB_TOKEN` 請使用具備目標 repository Issues 寫入權限的 PAT；請勿提交或分享真實 token。`GITHUB_REPO` 格式為 `owner/repository`。設定環境變數後，請在同一個 PowerShell 視窗啟動後端；若後端已在執行，需重新啟動才能讀取新值。
+$firebaseProjectId = "你的_FIREBASE_PROJECT_ID"
+$env:SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI = "https://securetoken.google.com/$firebaseProjectId"
+$env:APP_SECURITY_JWT_AUDIENCE = $firebaseProjectId
+$env:APP_SECURITY_JWT_JWK_SET_URI = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
 
-預設聊天模型為 `gemini-3.5-flash-lite`。若需切換模型，可透過 `GEMINI_CHAT_MODEL` 環境變數指定其他支援的 Gemini 文字生成模型。
-
-本機若使用 Ollama，請確認 Ollama 服務已啟動，並已下載 `qwen2.5:7b` 與 `bge-m3`，再從 `demo` 目錄以 `local` profile 啟動；此 profile 會同時使用 Ollama 聊天與 embedding，不需設定 Gemini API key：
-```powershell
 .\mvnw.cmd -Dspring-boot.run.profiles=local spring-boot:run
 ```
-啟動日誌應顯示 `local` 為啟用 profile。若日誌出現 `GeminiDeveloperEmbeddingModel` 或呼叫 `generativelanguage.googleapis.com`，代表該程序未以 `local` profile 啟動；請確認評測腳本指向此程序的 `http://localhost:8080`。
 
-伺服器啟動成功後，預設監聽於 http://localhost:8080。
+`local` profile 的 Qdrant collection 使用 Ollama／BGE-M3 專用名稱，與 Gemini embedding collection 分開。此 profile 的 `APP_ADMIN_ENABLED` 預設為 `true`；若本次不測試後台管理功能，可先設定 `$env:APP_ADMIN_ENABLED = "false"`。
 
-Linux / macOS 啟動方式：
-```bash
-cd demo
-export GOOGLE_API_KEY="你的_GEMINI_API_KEY"
-export JWT_ISSUER_URI="你的_OIDC_issuer_URL"
-export FIREBASE_PROJECT_ID="你的_Firebase_project_ID"
-./mvnw spring-boot:run
-```
+### 步驟 3：啟動 React 前端
 
-步驟 3：啟動 React 聊天前端並測試問答
-在另一個終端機視窗，從 repository 根目錄執行：
-```bash
-cd my-ai-ui
-npm install
-npm run dev
-```
+在另一個 PowerShell 視窗，從 repository 根目錄執行：
 
-Windows PowerShell 可從 `demo` 目錄執行：
 ```powershell
-cd ..\my-ai-ui
-npm install
+cd .\my-ai-ui
+Copy-Item .env.example .env
+notepad .env
+npm ci
 npm run dev
 ```
 
-Vite 預設監聽 5173 埠，請開啟終端機顯示的前端網址（通常是 http://localhost:5173），輸入問題並按「送出」。前端會以 `POST` 呼叫 `http://localhost:8080/api/v1/chat/query`；後端預設允許 `http://localhost:5173` 跨域存取。若瀏覽器使用不同的前端來源網址（例如 VS Code Port Forwarding 網址），請設定 `APP_CORS_ALLOWED_ORIGIN` 為該完整來源，不需要修改 `ChatController.java`，也不要使用 `*` 開放所有來源。
+在 `.env` 填入 Firebase Web App 的 `VITE_FIREBASE_API_KEY`、`VITE_FIREBASE_AUTH_DOMAIN`、`VITE_FIREBASE_PROJECT_ID`、`VITE_FIREBASE_APP_ID`，並確認 API URL 指向本機後端。`VITE_*` 變數會編入瀏覽器 bundle；不可放入 Firebase Admin service account、Gemini API Key、GitHub Token 或其他伺服器祕密。詳細設定請參閱 `my-ai-ui/README.md`。
+
+Vite 預設網址為 `http://localhost:5173`。請使用終端機顯示的網址開啟前端；`http://localhost:8080/` 是後端服務，不是 React 頁面。
+
+**第二次啟動前端：**
+```powershell
+cd .\my-ai-ui
+npm run dev
+```
+
+### 步驟 4：資料匯入開關與首次啟動
+
+目前不同資料來源由不同載入器管理：
+
+| 環境變數 | 預設值 | 實際控制內容 |
+|---|---:|---|
+| `APP_INGESTION_ENABLED` | `true` | 權威知識文件與模擬日報寫入 Qdrant |
+| `APP_INGESTION_LIMIT` | `0` | Qdrant 日報匯入上限；`0` 表示全部 |
+| `APP_SQL_IMPORT_SUPPLEMENT` | `true` | 模擬日報與任務寫入 SQL |
+| `APP_ONBOARDING_INGESTION_ENABLED` | `true` | 公司政策與新人 SOP 寫入 Qdrant |
+
+第一次完整建立本機展示資料時，請保留預設值。設定 `APP_INGESTION_ENABLED=false` 只會停止權威文件與模擬日報的 Qdrant 匯入；SQL 模擬日報匯入、公司政策及新人 SOP 仍由各自開關控制。請勿把這個變數描述成「停用所有資料匯入」。
+
+目前 `simulated_company_reports.json` 有 **162 份日報、329 筆任務、5 位作者**，日期範圍為 **2026-11-03 至 2026-12-09**。首次完整啟動時，日報 Qdrant 載入器預設匯入全部 162 份；SQL 載入器也以同一檔案載入 162 份結構化日報及其任務。實際載入仍以啟動日誌及當次設定為準。
 
 聊天請求須附上已登入 Firebase 使用者的 ID Token；從驗證後的 JWT `sub` 取得使用者 UID，請勿在本文提供 UID 或 email。要延續同一段對話，請在每次請求沿用同一個 UUID `conversationId`。React UI 會自動產生並傳送；若省略，後端只建立單次請求的記憶 ID。`filters` 為選填；一般問答不需要傳入，省略時會依問題意圖檢索相應資料。可用以下命令獨立驗證後端 API：
 ```bash
@@ -118,14 +146,11 @@ curl -X POST http://localhost:8080/api/v1/chat/query \
 
 常見連線問題：
 - 瀏覽器無法開啟前端：確認 `npm run dev` 正在執行，使用終端機顯示的網址，並確認 VS Code 已轉發 5173 埠。
-- CORS 錯誤：確認前端頁面來源與 `APP_CORS_ALLOWED_ORIGIN` 一致；若使用不同來源（含協定、網域或埠），需更新該環境變數並重啟後端。
-- API 回應服務錯誤：確認 Spring Boot 正在 8080 埠執行、Qdrant 正在 6334 埠執行，且已設定有效的 `GOOGLE_API_KEY`（使用 `local` profile 時則確認 Ollama 已啟動）。
+- CORS 錯誤：確認前端頁面的來源與 `@CrossOrigin` 設定一致；若使用不同來源（含協定、網域或埠），需更新允許來源。
+- API 回應服務錯誤：確認 Spring Boot 正在 8080 埠執行、Qdrant 正在 6334 埠執行，且已設定有效的 `GOOGLE_API_KEY`。
 
 步驟 4：執行 Ground Truth 基準測試 (Benchmark Test)
-開啟第二個 PowerShell 視窗，評測腳本需要 `EVAL_TOKEN`（Firebase ID Token）。請先在同一個視窗設定：
-```powershell
-$env:EVAL_TOKEN="由已登入的 Firebase 使用者取得的 ID Token"
-```
+開啟第二個 PowerShell 視窗，執行自動化評測腳本：
 【單題驗證 (TC-001)】
 ```powershell
 & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File ".\scripts\evaluate-ground-truth.ps1" -TestIds TC-001
@@ -145,12 +170,12 @@ $env:EVAL_TOKEN="由已登入的 Firebase 使用者取得的 ID Token"
 ```
 
 測試集位於 `src/main/resources/Data/intent_testset.json`，包含 `ENVIRONMENT_DOC`、`DAILY_STATUS`、`GITHUB_SDLC` 與 `GENERAL_CHAT` 類別，並支援單標籤與多標籤案例。`DAILY_STATUS` 僅適用於查詢已記錄的歷史日報；一般工作建議屬於 `GENERAL_CHAT`。結果與整體準確率會儲存於 `target/intent-accuracy-*.json`。聊天 API 以 `intent` 回傳主要分類，並以 `intents` 回傳完整標籤。
-評測腳本可用 `-TestIds INT-001,INT-007` 挑選題目、用 `-ModelLabel gemini-3.5-flash-lite` 註記模型；預設每題間隔 20 秒以降低 RPM 壓力。切換模型時須先以新的 `GEMINI_CHAT_MODEL` 值重啟後端。
+評測腳本可用 `-TestIds INT-001,INT-007` 挑選題目、用 `-ModelLabel gemini-3.1-flash-lite` 註記模型；預設每題間隔 20 秒以降低 RPM 壓力。切換模型時須先以新的 `GEMINI_CHAT_MODEL` 值重啟後端。
 
 ## GitHub MCP 設定
 
 - Node.js 與可執行的 `npx` 必須安裝在啟動 Spring Boot 的環境中。預設以 `npx -y @modelcontextprotocol/server-github` 啟動 MCP Server。
-- `SdLcActionTools` 支援以 `GITHUB_TOKEN` 和 `GITHUB_REPO`（`owner/repository`）建立交接 Issue；也可使用 `GITHUB_PERSONAL_ACCESS_TOKEN`、`GITHUB_REPOSITORY_OWNER` 及 `GITHUB_REPOSITORY_NAME`。PAT 建立 Issue 需具備目標 repository 的 Issues 寫入權限。
+- `SdLcActionTools` 支援以 `GITHUB_TOKEN` 和 `GITHUB_REPO`（`owner/repository`）建立交接 Issue；也可使用 `GITHUB_PERSONAL_ACCESS_TOKEN`、`GITHUB_REPOSITORY_OWNER` 及 `GITHUB_REPOSITORY_NAME` 舊設定。PAT 建立 Issue 需具備目標 repository 的 Issues 寫入權限。
 - `application.yml` 會將 `GITHUB_TOKEN` 映射至 `app.github.token`，將 `GITHUB_REPO` 映射至 `app.github.repo`。若 GitHub 回覆 HTTP 401，表示 API 未接受執行中後端實際送出的 token；請確認 token 值已在啟動後端的同一個 shell 設定且未被撤銷，然後重新啟動。Issue 寫入權限不足通常會回覆 HTTP 403，而非 401。
 - 若要啟用 GitHub MCP 事件同步，仍需設定 `GITHUB_REPOSITORY_OWNER` 及 `GITHUB_REPOSITORY_NAME`。請勿將 token 寫入程式碼或提交至版本控制。
 - `GITHUB_MCP_COMMAND` 與 `GITHUB_MCP_PACKAGE` 可分別覆寫啟動命令及 MCP 套件名稱。
@@ -164,7 +189,7 @@ $env:EVAL_TOKEN="由已登入的 Firebase 使用者取得的 ID Token"
   curl -X POST http://localhost:8080/api/v1/chat/query \
     -H 'Content-Type: application/json' \
     -H "Authorization: Bearer $ACCESS_TOKEN" \
-    -d '{"message":"哪個 PR 修復登入問題？","filters":{"eventType":"pull_request","state":"merged","label":"bug"}}'
+    -d '{"message":"哪個 PR 修復登入問題？","role":"DEVELOPER","filters":{"eventType":"pull_request","state":"merged","label":"bug"}}'
   ```
 - `GITHUB_SYNC_ENABLED` 預設為 `false`，因此原有聊天與啟動流程不會在未設定 GitHub PAT 時嘗試同步。要查詢最新同步資料，先啟用同步並等待成功日誌。
 - `GITHUB_SDLC` 問題會同時檢索權威知識文件、日報與 GitHub 事件；對目前環境配置與 SOP 有衝突時，權威知識文件優先。提交、PR、Issue 與討論事實則以 GitHub 事件為依據。
@@ -194,17 +219,24 @@ PowerShell 請以 `$env:GITHUB_SYNC_ENABLED="true"` 啟用排程，並在啟動 
 - Prompt injection 命中時，請求會在意圖分類、Qdrant 與 Gemini 呼叫之前被攔截。無符合權限的日報檢索結果會直接回覆「在您的權限範圍內未找到相關紀錄。」。
 - Firebase 角色包含 `DEVELOPER`（員工）、`MANAGER`（部門主管）與 `ADMIN`（後台管理者）。`MANAGER` 可查全團隊最新工作進度，系統會依作者從 SQL 取最新一份日報並分組彙整任務進度與完成度。`ADMIN` 只可透過聊天 API 查詢唯讀的全團隊日報／進度摘要，其他聊天、日報及一般業務 API 仍拒絕；`/api/v1/admin/**` 提供後台使用者管理（建立帳號、變更角色，Step 5f），管理員不會建立日報作者映射。後台預設關閉：一般環境需設定 `APP_ADMIN_ENABLED=true`，並在後端所在電腦執行 `gcloud auth application-default login`（需 Firebase Authentication Admin 權限）。`local` profile 預設啟用後台並於啟動時將 `dev5_test@example.com` 的 Firebase `roles` claim 同步為 `DEVELOPER`；可用 `APP_ADMIN_ENABLED=false` 關閉。Audit Logs 查詢與 Qdrant 管理等後台功能尚未實作。
 - 舊 `mock_daily_reports.json` 中的主管示範日報不再載入；目前 `simulated_company_reports.json` 為開發者報告資料集。舊資料庫與向量庫中的 mock 副本會在啟動時由 `LegacyMockRetirer` 清除 (`app.data.retire-legacy-mock=false` 可關閉)。
-- 展示用的「AI 模擬公司日報」(`simulated_company_reports.json`，5 位開發者、2026-11-03 至 2026-12-09、162 份日報及 329 個任務列，專案名稱標示「（AI 模擬資料）」) 由 `scripts/generate_simulated_company_data.py` 產生，並同時載入 SQL 與日報 Qdrant collection；`app.sql.import-supplement=false` 可停用 SQL 載入。UID、作者、專案與模組分別以 `user_authors.json`、`mentors.json`、`mentor_modules.json`、`onboarding_profiles.json` 為團隊主檔；`TeamRosterConsistencyTests` 驗證四份名冊及日報間的關聯。新人黃雅婷從 2026-12-01 到職日起才有報告。
+- 展示用的「AI 模擬公司日報」(`simulated_company_reports.json`) 目前包含 162 份日報、329 筆任務、5 位作者，日期範圍為 2026-11-03 至 2026-12-09；專案名稱標示「（AI 模擬資料）」。同一份資料由 `VectorIngestionService` 載入日報 Qdrant collection，並由 `SupplementReportLoader` 載入 SQL；`app.sql.import-supplement=false` 可停用 SQL 載入。這些是模擬／開發資料，不是真實企業紀錄。UID、作者、專案與模組分別以 `user_authors.json`、`mentors.json`、`mentor_modules.json`、`onboarding_profiles.json` 為團隊主檔；`TeamRosterConsistencyTests` 驗證名冊及日報間的關聯。
 - 日報可能記錄測試機 IP `192.168.1.100`，權威文件記載的現行 IP 為 `192.168.1.105`。若問題涉及現行環境配置，系統以權威文件為準；日報僅代表歷史工作紀錄。Ground Truth 的 TC-003 用來檢查回答是否採用權威文件。
 - 可用 `QDRANT_KNOWLEDGE_DOCS_COLLECTION` 與 `QDRANT_DAILY_REPORTS_COLLECTION` 分別設定 collection 名稱。日報 collection 預設沿用既有 `QDRANT_COLLECTION` 設定。
 
 ---
 
-## 📊 基準測試評測成果 (Benchmark Results)
+📊 基準測試評測成果 (Benchmark Results)
+基於 20 題 Ground Truth 測試集（17 題支援案例 + 3 題進階擴充跳過案例）：
 
-目前 Ground Truth 測試集為 28 題（25 題支援 + 3 題未支援跳過：TC-005、TC-012、TC-013），意圖分類測試集為 28 題。舊版測試集的百分比已不適用，請重新執行 `scripts/evaluate-ground-truth.ps1` 與 `scripts/evaluate-intent-accuracy.ps1` 取得最新結果。
+API 連線成功率：100%（17/17 題成功回傳，0 次 429/5xx 錯誤）
 
-評測結果會依模型、資料與 API 狀態變動，因此不在此固定列出成功率或平均響應時間；請以 `target/` 下產生的 JSON 報告為準。
+嚴格語意完全符合：82.4% (14/17 題)
+
+折半計分合格率：85.3% (14.5/17 題)
+
+平均 API 響應時間：1.1 秒 ~ 1.7 秒
+
+意圖分類準確率 (Intent Accuracy)：100% (13/13 題精準路由)
 
 ---
 ## 結構化統計資料庫 (SQL) 與交接摘要

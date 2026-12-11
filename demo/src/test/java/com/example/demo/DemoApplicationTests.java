@@ -216,6 +216,24 @@ class DemoApplicationTests {
 	}
 
 	@Test
+	void rejectsAuthenticatedFirebaseJwtWithoutRolesClaimForChatApi() throws Exception {
+		Instant now = Instant.now();
+		Jwt jwtWithoutRoles = Jwt.withTokenValue("token-without-roles")
+				.header("alg", "RS256")
+				.subject("user-without-roles")
+				.issuedAt(now)
+				.expiresAt(now.plusSeconds(60))
+				.build();
+		when(jwtDecoder.decode("token-without-roles")).thenReturn(jwtWithoutRoles);
+
+		mockMvc.perform(post("/api/v1/chat/query")
+				.header("Authorization", "Bearer token-without-roles")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"message\":\"問題\"}"))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
 	void acceptsOnlyIdTokensIssuedForThisFirebaseProject() {
 		Instant now = Instant.now();
 		Jwt validAudience = Jwt.withTokenValue("valid-audience")

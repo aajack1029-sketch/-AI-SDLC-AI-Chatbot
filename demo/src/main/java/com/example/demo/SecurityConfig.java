@@ -19,14 +19,11 @@ import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.util.Collection;
 import java.util.List;
 
 @Configuration
@@ -71,6 +68,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/alerts/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/actions/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        // Fail closed: new /api/v1 endpoints must receive an explicit role rule.
+                        .requestMatchers("/api/v1/**").denyAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter)))
@@ -84,23 +83,10 @@ public class SecurityConfig {
         authoritiesConverter.setAuthorityPrefix("ROLE_");
 
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(jwt -> {
-            Collection<GrantedAuthority> authorities = authoritiesConverter.convert(jwt);
-            if (authorities != null && !authorities.isEmpty()) {
-                return authorities;
-            }
-            return hasMissingOrEmptyRolesClaim(jwt)
-                    ? List.of(new SimpleGrantedAuthority("ROLE_DEVELOPER"))
-                    : List.of();
-        });
+        // Only roles explicitly present in the verified Firebase JWT may grant authorities.
+        // Missing, empty, or blank roles claims therefore produce no ROLE_* authority.
+        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
         return converter;
-    }
-
-    private static boolean hasMissingOrEmptyRolesClaim(Jwt jwt) {
-        Object roles = jwt.getClaims().get("roles");
-        return roles == null
-                || roles instanceof Collection<?> values && values.isEmpty()
-                || roles instanceof CharSequence value && value.toString().isBlank();
     }
 
     @Bean
