@@ -78,3 +78,12 @@
 有效簽章、issuer、audience 及有效時間的 JWT 即使沒有 `roles`，仍屬於已驗證身分；但存取受角色保護的 API 時應回 HTTP 403（Forbidden），而不是 HTTP 401（Unauthorized）。
 
 回歸測試：`PermissionMatrixTests` 驗證缺少、空陣列及空白 `roles` 都不產生角色權限，並確認 `CurrentUserIdentity` 拒絕這類身分；`DemoApplicationTests` 另以實際 SecurityFilterChain 測試缺少 `roles` 的已驗證 JWT 存取聊天 API 會得到 403。
+
+## ADMIN 不可使用聊天／RAG（職責分離）
+
+12/7 會後確認：ADMIN 只負責帳號與稽核管理，不可存取聊天與 RAG。先前版本曾開放 ADMIN 查詢唯讀的全團隊進度摘要，已移除：
+
+- `SecurityConfig`：`/api/v1/chat/**` 只允許 DEVELOPER、MANAGER。
+- `ChatController`：不再解析 ADMIN 角色，ADMIN 一律拒絕。
+- `ChatAssistantService`：全團隊進度與日報檢索不再接受 ADMIN。
+- 測試：`PermissionMatrixTests` 七個員工區段對 ADMIN 全部預期 403；`ChatControllerTests` 驗證 ADMIN 即使問全團隊進度也被拒絕且不會呼叫 AssistantService。

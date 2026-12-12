@@ -38,6 +38,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
 		"app.ingestion.enabled=true",
 		"app.ingestion.limit=1",
+		// local profile 預設啟用 Firebase 後台，啟動時需要 Google 憑證；測試不連外部服務。
+		"app.admin.enabled=false",
 		"spring.datasource.url=jdbc:h2:mem:demo-app-tests;DB_CLOSE_DELAY=-1",
 		"JWT_ISSUER_URI=https://issuer.example.test"
 })
@@ -80,6 +82,11 @@ class DemoApplicationTests {
 
 	@MockitoBean(name = "onboardingSopVectorStore")
 	private VectorStore onboardingSopVectorStore;
+
+	// Spring AI 的 Qdrant 自動設定會另外建立名為 vectorStore 的 bean，啟動時呼叫 Ollama 與 Qdrant；
+	// 測試不應依賴外部服務，所以一併換成 mock。
+	@MockitoBean(name = "vectorStore")
+	private VectorStore autoConfiguredVectorStore;
 
 	@MockitoBean
 	private JwtDecoder jwtDecoder;
