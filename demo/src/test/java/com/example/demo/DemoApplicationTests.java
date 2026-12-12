@@ -81,6 +81,11 @@ class DemoApplicationTests {
 	@MockitoBean(name = "onboardingSopVectorStore")
 	private VectorStore onboardingSopVectorStore;
 
+	// Spring AI 的 Qdrant 自動設定會另外建立名為 vectorStore 的 bean，啟動時呼叫 Ollama 與 Qdrant；
+	// 測試不應依賴外部服務，所以一併換成 mock。
+	@MockitoBean(name = "vectorStore")
+	private VectorStore autoConfiguredVectorStore;
+
 	@MockitoBean
 	private JwtDecoder jwtDecoder;
 
