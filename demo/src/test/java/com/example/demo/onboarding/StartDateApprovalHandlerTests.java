@@ -76,7 +76,7 @@ class StartDateApprovalHandlerTests {
         assertThat(reply.status()).isEqualTo(ChatStatus.RBAC_DENIED);
         assertThat(reply.card()).isNull();
         assertThat(proposalStatus()).isEqualTo(StartDateProposalRepository.PENDING);
-        assertThat(handler.hasPending(CONVERSATION)).isFalse();
+        assertThat(handler.hasPending(CONVERSATION, MANAGER)).isFalse();
     }
 
     @Test
@@ -101,7 +101,7 @@ class StartDateApprovalHandlerTests {
         assertThat(reply.card().confirmMessage()).isEqualTo("核准到職日");
         assertThat(reply.card().cancelMessage()).isEqualTo("駁回");
         assertThat(reply.answer()).contains(NEW_HIRE, "2026-11-30", "目前暫用：2026-11-28", "核准到職日");
-        assertThat(handler.hasPending(CONVERSATION)).isTrue();
+        assertThat(handler.hasPending(CONVERSATION, MANAGER)).isTrue();
         assertThat(startDateOfNewHire()).isEqualTo(LocalDate.parse("2026-11-28"));
         assertThat(proposalStatus()).isEqualTo(StartDateProposalRepository.PENDING);
         assertThat(log.list(MANAGER, 10)).extracting(ActionLogRepository.Entry::status)
@@ -122,7 +122,7 @@ class StartDateApprovalHandlerTests {
         assertThat(stored.finalDate()).isEqualTo(LocalDate.parse("2026-11-30"));
         assertThat(log.list(MANAGER, 10)).extracting(ActionLogRepository.Entry::status)
                 .containsExactly(ActionLogRepository.EXECUTED);
-        assertThat(handler.hasPending(CONVERSATION)).isFalse();
+        assertThat(handler.hasPending(CONVERSATION, MANAGER)).isFalse();
     }
 
     @Test
@@ -175,7 +175,7 @@ class StartDateApprovalHandlerTests {
         StartDateApprovalHandler.Reply reply = handler.handle(CONVERSATION, "取消", MANAGER, "MANAGER");
 
         assertThat(reply.answer()).contains("仍在待核准清單");
-        assertThat(handler.hasPending(CONVERSATION)).isFalse();
+        assertThat(handler.hasPending(CONVERSATION, MANAGER)).isFalse();
         assertThat(proposalStatus()).isEqualTo(StartDateProposalRepository.PENDING);
         assertThat(startDateOfNewHire()).isEqualTo(LocalDate.parse("2026-11-28"));
         assertThat(log.list(MANAGER, 10).get(0).status()).isEqualTo(ActionLogRepository.CANCELLED);
@@ -212,5 +212,20 @@ class StartDateApprovalHandlerTests {
         StartDateApprovalHandler.Reply reply = handler.handle(CONVERSATION, LIST, MANAGER, "MANAGER");
 
         assertThat(reply.answer()).contains(NEW_HIRE, "另有 1 筆待核准");
+    }
+
+    @Test
+    void anotherManagerCannotApproveOrCancelTheCardEvenWithTheSameConversationId() {
+        handler.handle(CONVERSATION, LIST, MANAGER, "MANAGER");
+
+        StartDateApprovalHandler.Reply approve =
+                handler.handle(CONVERSATION, "核准到職日", "other_mgr@example.com", "MANAGER");
+        handler.handle(CONVERSATION, "駁回", "other_mgr@example.com", "MANAGER");
+
+        assertThat(approve.status()).isEqualTo(ChatStatus.VALIDATION_ERROR);
+        assertThat(startDateOfNewHire()).isEqualTo(LocalDate.parse("2026-11-28"));
+        assertThat(proposalStatus()).isEqualTo(StartDateProposalRepository.PENDING);
+        assertThat(handler.hasPending(CONVERSATION, MANAGER)).isTrue();
+        assertThat(handler.hasPending(CONVERSATION, "other_mgr@example.com")).isFalse();
     }
 }

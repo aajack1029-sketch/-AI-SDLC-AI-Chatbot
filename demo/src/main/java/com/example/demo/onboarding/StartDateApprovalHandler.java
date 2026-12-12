@@ -72,9 +72,24 @@ public class StartDateApprovalHandler {
 
     /** 這個對話是否有尚未過期、等待核准的到職日卡片。 */
     public boolean hasPending(String conversationId) {
-        Draft draft = conversationId == null ? null : drafts.get(conversationId);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return hasPending(conversationId, authorResolver.resolveEmail(authentication).orElse(null));
+    }
+
+    /** 草稿以「登入者 + 對話識別碼」為索引，別人拿到同一個 conversationId 也看不到、動不了。 */
+    public boolean hasPending(String conversationId, String email) {
+        return StringUtils.hasText(email) && pending(draftKey(conversationId, email));
+    }
+
+    private static String draftKey(String conversationId, String email) {
+        return email.trim().toLowerCase(Locale.ROOT) + "|"
+                + (StringUtils.hasText(conversationId) ? conversationId : "-");
+    }
+
+    private boolean pending(String key) {
+        Draft draft = drafts.get(key);
         if (draft != null && !draft.expiresAt().isAfter(clock.instant())) {
-            drafts.remove(conversationId);
+            drafts.remove(key);
             logResolved(draft, ActionLogRepository.EXPIRED, "逾時未確認");
             return false;
         }
@@ -95,8 +110,8 @@ public class StartDateApprovalHandler {
         if (!StringUtils.hasText(email)) {
             return new Reply("無法辨識目前登入帳號的 email，無法核准到職日。", ChatStatus.VALIDATION_ERROR);
         }
-        String key = StringUtils.hasText(conversationId) ? conversationId : email;
-        boolean pending = hasPending(key);
+        String key = draftKey(conversationId, email);
+        boolean pending = pending(key);
 
         if (StartDateRules.isConfirmation(userQuery)) {
             return pending ? decide(key, email, true) : noPending();

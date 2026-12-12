@@ -66,7 +66,7 @@ class ActionShareHandlerTests {
         assertThat(reply.card().type()).isEqualTo("ACTION_LOG_SHARE");
         assertThat(reply.card().confirmMessage()).isEqualTo("確認分享");
         assertThat(reply.card().cancelMessage()).isEqualTo("取消");
-        assertThat(handler.hasPending(CONVERSATION)).isTrue();
+        assertThat(handler.hasPending(CONVERSATION, EMAIL)).isTrue();
         assertThat(shares.findActive(EMAIL, localNow())).isEmpty();
         assertThat(log.list(null, 10)).singleElement()
                 .satisfies(entry -> assertThat(entry.status()).isEqualTo(ActionLogRepository.PROPOSED));
@@ -84,7 +84,7 @@ class ActionShareHandlerTests {
                 .extracting(ActionLogShareRepository.Share::expiresAt).isEqualTo(localNow().plusDays(7));
         assertThat(log.list(null, 10)).singleElement()
                 .satisfies(entry -> assertThat(entry.status()).isEqualTo(ActionLogRepository.EXECUTED));
-        assertThat(handler.hasPending(CONVERSATION)).isFalse();
+        assertThat(handler.hasPending(CONVERSATION, EMAIL)).isFalse();
     }
 
     @Test
@@ -139,7 +139,7 @@ class ActionShareHandlerTests {
         ActionShareHandler.Reply reply = handler.handle(CONVERSATION, REQUEST, "boss@example.com", "MANAGER");
 
         assertThat(reply.card()).isNull();
-        assertThat(handler.hasPending(CONVERSATION)).isFalse();
+        assertThat(handler.hasPending(CONVERSATION, EMAIL)).isFalse();
         assertThat(log.list(null, 10)).isEmpty();
     }
 
@@ -152,5 +152,16 @@ class ActionShareHandlerTests {
         assertThat(reply.status()).isEqualTo(ChatStatus.VALIDATION_ERROR);
         assertThat(shares.findActive(EMAIL, localNow())).isEmpty();
         assertThat(shares.findActive("other@example.com", localNow())).isEmpty();
+        assertThat(handler.hasPending(CONVERSATION, EMAIL)).isTrue();
+    }
+
+    @Test
+    void anotherUserCannotCancelSomeoneElsesCardEvenWithTheSameConversationId() {
+        handler.handle(CONVERSATION, REQUEST, EMAIL, "DEVELOPER");
+
+        handler.handle(CONVERSATION, "取消", "other@example.com", "DEVELOPER");
+
+        assertThat(handler.hasPending(CONVERSATION, EMAIL)).isTrue();
+        assertThat(handler.hasPending(CONVERSATION, "other@example.com")).isFalse();
     }
 }

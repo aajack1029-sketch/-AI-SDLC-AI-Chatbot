@@ -17,6 +17,7 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -73,9 +74,24 @@ public class ActionShareHandler {
 
     /** 這個對話是否有尚未過期、等待確認的分享。 */
     public boolean hasPending(String conversationId) {
-        Draft draft = conversationId == null ? null : drafts.get(conversationId);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return hasPending(conversationId, authorResolver.resolveEmail(authentication).orElse(null));
+    }
+
+    /** 草稿以「登入者 + 對話識別碼」為索引，別人拿到同一個 conversationId 也看不到、動不了。 */
+    public boolean hasPending(String conversationId, String email) {
+        return StringUtils.hasText(email) && pending(draftKey(conversationId, email));
+    }
+
+    private static String draftKey(String conversationId, String email) {
+        return email.trim().toLowerCase(Locale.ROOT) + "|"
+                + (StringUtils.hasText(conversationId) ? conversationId : "-");
+    }
+
+    private boolean pending(String key) {
+        Draft draft = drafts.get(key);
         if (draft != null && !draft.expiresAt().isAfter(clock.instant())) {
-            drafts.remove(conversationId);
+            drafts.remove(key);
             logResolved(draft, ActionLogRepository.EXPIRED, "逾時未確認");
             return false;
         }
@@ -96,8 +112,8 @@ public class ActionShareHandler {
             return new Reply("主管不需要分享操作紀錄。員工主動分享後，你會在「🧾 操作紀錄」面板看到他們的紀錄。",
                     ChatStatus.SUCCESS);
         }
-        String key = StringUtils.hasText(conversationId) ? conversationId : email;
-        if (hasPending(key)) {
+        String key = draftKey(conversationId, email);
+        if (pending(key)) {
             if (ActionShareRules.isConfirmation(userQuery)) {
                 return confirm(key, email);
             }

@@ -106,7 +106,7 @@ class ItTicketAuditTests {
         handler.handle(CONVERSATION, REQUEST, EMAIL, "DEVELOPER");
         now = now.plus(ItTicketHandler.DRAFT_TTL).plus(Duration.ofSeconds(1));
 
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
 
         assertThat(onlyEntry().status()).isEqualTo(ActionLogRepository.EXPIRED);
     }

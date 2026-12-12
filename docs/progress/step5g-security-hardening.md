@@ -87,3 +87,11 @@
 - `ChatController`：不再解析 ADMIN 角色，ADMIN 一律拒絕。
 - `ChatAssistantService`：全團隊進度與日報檢索不再接受 ADMIN。
 - 測試：`PermissionMatrixTests` 七個員工區段對 ADMIN 全部預期 403；`ChatControllerTests` 驗證 ADMIN 即使問全團隊進度也被拒絕且不會呼叫 AssistantService。
+
+## HITL 草稿綁定登入者（審查待辦第 3 項）
+
+問題：分享操作紀錄、IT 工單、到職日核准三個處理器的待確認草稿，原本只用前端傳來的 `conversationId` 當索引。別人只要拿到同一個 conversationId，就能取消、或用「確認」把對方的草稿消耗掉（確認時先移除草稿才比對申請人）。
+
+修正：草稿索引改為「登入者 email + conversationId」。別人用同一個 conversationId 既看不到、也確認不了、取消不了你的草稿，你的草稿也不會被弄丟。`hasPending(conversationId)` 仍由目前登入者的 email 組索引；另提供 `hasPending(conversationId, email)` 供測試與內部使用。交接 Issue 草稿原本就以 email 為索引，不受影響。
+
+測試：三個處理器各新增「另一位使用者用同一個 conversationId 取消／確認／核准，原草稿仍在」的案例。
