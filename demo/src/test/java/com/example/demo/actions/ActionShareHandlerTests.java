@@ -161,7 +161,10 @@ class ActionShareHandlerTests {
 
         handler.handle(CONVERSATION, "取消", "other@example.com", "DEVELOPER");
 
+        // 對方的「取消」不會動到本人的草稿，本人仍可確認並完成分享。
         assertThat(handler.hasPending(CONVERSATION, EMAIL)).isTrue();
-        assertThat(handler.hasPending(CONVERSATION, "other@example.com")).isFalse();
+        ActionShareHandler.Reply done = handler.handle(CONVERSATION, "確認分享", EMAIL, "DEVELOPER");
+        assertThat(done.status()).isEqualTo(ChatStatus.SUCCESS);
+        assertThat(shares.findActive(EMAIL, localNow())).isPresent();
     }
 }
