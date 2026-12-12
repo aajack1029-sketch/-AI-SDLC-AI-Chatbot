@@ -60,7 +60,7 @@ public class SecurityConfig {
                 .cors(Customizer.withDefaults())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/api/v1/chat/**").hasAnyRole("DEVELOPER", "MANAGER", "ADMIN")
+                        .requestMatchers("/api/v1/chat/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/reports/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/handover/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/onboarding/**").hasAnyRole("DEVELOPER", "MANAGER")

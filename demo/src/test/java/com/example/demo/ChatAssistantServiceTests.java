@@ -326,9 +326,6 @@ class ChatAssistantServiceTests {
                     .doesNotContain("舊任務");
             assertThat(result.references()).hasSize(5);
 
-            ChatAssistantService.ChatResult adminResult =
-                    service.respond("各位同仁的工作進度", "ADMIN");
-            assertThat(adminResult.answer()).contains("林小華", "陳大明", "張威廉", "李哲宇", "黃雅婷");
             verifyNoInteractions(intentClassifier, knowledgeDocs, dailyReports, githubEvents, chatClient);
         } finally {
             database.shutdown();

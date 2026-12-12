@@ -131,26 +131,18 @@ class ChatControllerTests {
     }
 
     @Test
-    void adminCanOnlyUseTheTeamDailyStatusQuery() throws Exception {
+    void adminIsRejectedEvenForTheTeamDailyStatusQuery() throws Exception {
         ChatAssistantService assistantService = mockChatAssistantService();
-        String conversationId = UUID.randomUUID().toString();
-        String query = "各位同仁的工作進度";
-        doReturn(new ChatAssistantService.ChatResult(
-                        List.of(IntentCategory.DAILY_STATUS), "團隊摘要", List.of(), ChatStatus.SUCCESS))
-                .when(assistantService)
-                .respondForUser("firebase-test-uid", conversationId, query, "ADMIN");
 
         createMockMvcWithRoleClaims(assistantService, "ADMIN")
                 .perform(post("/api/v1/chat/query")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"message":"%s","conversationId":"%s"}
-                                """.formatted(query, conversationId)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.intent").value("DAILY_STATUS"));
+                                {"message":"各位同仁的工作進度","conversationId":"%s"}
+                                """.formatted(UUID.randomUUID())))
+                .andExpect(status().isForbidden());
 
-        verify(assistantService).respondForUser(
-                "firebase-test-uid", conversationId, query, "ADMIN");
+        verifyNoInteractions(assistantService);
     }
 
     @Test

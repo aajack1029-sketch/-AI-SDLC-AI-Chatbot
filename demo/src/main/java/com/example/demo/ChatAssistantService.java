@@ -652,7 +652,7 @@ public class ChatAssistantService {
     private SearchRequest buildDailyReportsSearchRequest(String query, String userRole) {
         List<String> accessibleRoles = switch (userRole == null ? "" : userRole.toUpperCase()) {
             case "DEVELOPER" -> List.of("DEVELOPER", "PUBLIC");
-            case "MANAGER", "ADMIN" -> List.of("MANAGER", "DEVELOPER", "PUBLIC");
+            case "MANAGER" -> List.of("MANAGER", "DEVELOPER", "PUBLIC");
             default -> throw new IllegalArgumentException("Unsupported user role for daily report search");
         };
 
@@ -729,7 +729,7 @@ public class ChatAssistantService {
     }
 
     private static boolean isPrivilegedRole(String role) {
-        return "MANAGER".equalsIgnoreCase(role) || "ADMIN".equalsIgnoreCase(role);
+        return "MANAGER".equalsIgnoreCase(role);
     }
 
     /**

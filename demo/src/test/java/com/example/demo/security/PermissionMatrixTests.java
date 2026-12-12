@@ -78,17 +78,13 @@ class PermissionMatrixTests {
     }
 
     @Test
-    void staffAreasRequireStaffRolesAndExposeAdminChatOnlyToTheControllerGuard() throws Exception {
+    void staffAreasRequireStaffRolesAndNeverAdmitAdmin() throws Exception {
         for (String area : STAFF_AREAS) {
             String url = "/api/v1/" + area + "/x";
             mvc.perform(get(url)).andExpect(status().isUnauthorized());
             mvc.perform(get(url).with(as("DEVELOPER"))).andExpect(status().isOk());
             mvc.perform(post(url).with(as("MANAGER"))).andExpect(status().isOk());
-            if ("chat".equals(area)) {
-                mvc.perform(get(url).with(as("ADMIN"))).andExpect(status().isOk());
-            } else {
-                mvc.perform(get(url).with(as("ADMIN"))).andExpect(status().isForbidden());
-            }
+            mvc.perform(get(url).with(as("ADMIN"))).andExpect(status().isForbidden());
             mvc.perform(get(url).with(as())).andExpect(status().isForbidden());
             mvc.perform(get(url).with(as("SOMETHING_ELSE"))).andExpect(status().isForbidden());
         }
