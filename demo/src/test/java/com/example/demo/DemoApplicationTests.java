@@ -38,6 +38,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(properties = {
 		"app.ingestion.enabled=true",
 		"app.ingestion.limit=1",
+		// local profile 預設啟用 Firebase 後台，啟動時需要 Google 憑證；測試不連外部服務。
+		"app.admin.enabled=false",
 		"spring.datasource.url=jdbc:h2:mem:demo-app-tests;DB_CLOSE_DELAY=-1",
 		"JWT_ISSUER_URI=https://issuer.example.test"
 })
