@@ -18,6 +18,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -77,9 +78,24 @@ public class ItTicketHandler {
 
     /** 這個對話是否有尚未過期、等待確認的草稿。 */
     public boolean hasPendingDraft(String conversationId) {
-        Draft draft = conversationId == null ? null : drafts.get(conversationId);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return hasPendingDraft(conversationId, authorResolver.resolveEmail(authentication).orElse(null));
+    }
+
+    /** 草稿以「登入者 + 對話識別碼」為索引，別人拿到同一個 conversationId 也看不到、動不了。 */
+    public boolean hasPendingDraft(String conversationId, String email) {
+        return StringUtils.hasText(email) && pending(draftKey(conversationId, email));
+    }
+
+    private static String draftKey(String conversationId, String email) {
+        return email.trim().toLowerCase(Locale.ROOT) + "|"
+                + (StringUtils.hasText(conversationId) ? conversationId : "-");
+    }
+
+    private boolean pending(String key) {
+        Draft draft = drafts.get(key);
         if (draft != null && !draft.expiresAt().isAfter(clock.instant())) {
-            drafts.remove(conversationId);
+            drafts.remove(key);
             logResolved(draft, ActionLogRepository.EXPIRED, "逾時未確認");
             return false;
         }
@@ -100,8 +116,8 @@ public class ItTicketHandler {
         if (!StringUtils.hasText(email)) {
             return new Reply("無法辨識目前登入帳號的 email，無法建立 IT 工單。", ChatStatus.VALIDATION_ERROR);
         }
-        String key = StringUtils.hasText(conversationId) ? conversationId : email;
-        if (hasPendingDraft(key)) {
+        String key = draftKey(conversationId, email);
+        if (pending(key)) {
             if (ItTicketRules.isConfirmation(userQuery)) {
                 return confirm(key, email);
             }

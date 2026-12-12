@@ -66,7 +66,7 @@ class ItTicketHandlerTests {
         assertThat(draft.status()).isEqualTo(ChatStatus.SUCCESS);
         assertThat(draft.answer()).contains("【IT 工單草稿】尚未建立", EMAIL, "網路與 VPN",
                 "筆電無法連上公司 VPN", "確認建立", "取消");
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isTrue();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isTrue();
         assertThat(repository.findByRequester(EMAIL)).isEmpty();
     }
 
@@ -78,13 +78,13 @@ class ItTicketHandlerTests {
 
         assertThat(done.answer()).contains("✅ 已建立 IT 工單 IT-", "網路與 VPN", "待處理（OPEN）");
         assertThat(repository.findByRequester(EMAIL)).hasSize(1);
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
 
         // 再說一次「確認建立」不會重複建立，也不會產生新草稿。
         ItTicketHandler.Reply again = handler.handle(CONVERSATION, "確認建立", EMAIL);
         assertThat(again.answer()).contains("沒有待確認");
         assertThat(repository.findByRequester(EMAIL)).hasSize(1);
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
     }
 
     @Test
@@ -94,7 +94,7 @@ class ItTicketHandlerTests {
         ItTicketHandler.Reply cancelled = handler.handle(CONVERSATION, "取消", EMAIL);
 
         assertThat(cancelled.answer()).contains("沒有建立任何 IT 工單");
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
         assertThat(repository.findByRequester(EMAIL)).isEmpty();
     }
 
@@ -113,10 +113,10 @@ class ItTicketHandlerTests {
         handler.handle(CONVERSATION, "開 IT 工單：螢幕壞了需要更換", EMAIL);
         now = now.plus(ItTicketHandler.DRAFT_TTL).plus(Duration.ofSeconds(1));
 
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
         assertThat(handler.handle(CONVERSATION, "確認建立", EMAIL).answer()).contains("沒有待確認");
         assertThat(repository.findByRequester(EMAIL)).isEmpty();
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
     }
 
     @Test
@@ -124,7 +124,7 @@ class ItTicketHandlerTests {
         ItTicketHandler.Reply reply = handler.handle(CONVERSATION, "開 IT 工單", EMAIL);
 
         assertThat(reply.answer()).contains("請描述問題");
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
     }
 
     @Test
@@ -136,14 +136,27 @@ class ItTicketHandlerTests {
         assertThat(reply.status()).isEqualTo(ChatStatus.VALIDATION_ERROR);
         assertThat(repository.findByRequester(EMAIL)).isEmpty();
         assertThat(repository.findByRequester("other@example.com")).isEmpty();
+        // 原本的草稿沒有被對方弄掉，本人仍可確認。
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isTrue();
+        assertThat(handler.hasPendingDraft(CONVERSATION, "other@example.com")).isFalse();
+    }
+
+    @Test
+    void anotherUserCannotCancelSomeoneElsesDraftEvenWithTheSameConversationId() {
+        handler.handle(CONVERSATION, "開 IT 工單：螢幕壞了需要更換", EMAIL);
+
+        handler.handle(CONVERSATION, "取消", "other@example.com");
+
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isTrue();
+        assertThat(handler.handle(CONVERSATION, "確認建立", EMAIL).answer()).contains("已建立");
     }
 
     @Test
     void draftsOfDifferentConversationsAreIndependent() {
         handler.handle("u1:a", "開 IT 工單：螢幕壞了需要更換", EMAIL);
 
-        assertThat(handler.hasPendingDraft("u1:a")).isTrue();
-        assertThat(handler.hasPendingDraft("u1:b")).isFalse();
+        assertThat(handler.hasPendingDraft("u1:a", EMAIL)).isTrue();
+        assertThat(handler.hasPendingDraft("u1:b", EMAIL)).isFalse();
     }
 
     @Test
@@ -152,7 +165,7 @@ class ItTicketHandlerTests {
                 .isEqualTo(ChatStatus.VALIDATION_ERROR);
         assertThat(handler.handle(CONVERSATION, "開 IT 工單：" + "字".repeat(600), EMAIL).status())
                 .isEqualTo(ChatStatus.VALIDATION_ERROR);
-        assertThat(handler.hasPendingDraft(CONVERSATION)).isFalse();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
     }
 
     // ---- Step 5e：同步 GitHub Issue ----
