@@ -1,0 +1,632 @@
+{
+  "summary": {
+    "meta": {
+      "generated_at": "2026-12-13T16:35:19.612Z",
+      "base_url": "http://127.0.0.1:8080",
+      "label": "ollama-qwen2.5-7b-cpu-onboarding-timing",
+      "repeat": 2,
+      "delay_ms": 1000,
+      "suites": [
+        "ground-truth",
+        "intent"
+      ],
+      "total_requests": 12,
+      "ok_requests": 12,
+      "failed_requests": 0,
+      "rate_limited_retries": 0,
+      "metrics_available": true
+    },
+    "overall": {
+      "label": "全部",
+      "n": 12,
+      "latency_ms": {
+        "n": 12,
+        "min": 18,
+        "p50": 57332,
+        "p95": 103264,
+        "max": 134151,
+        "mean": 55564
+      },
+      "gemini_calls_mean": 1.5,
+      "gemini_calls_max": 3,
+      "server_ms_mean": 55525,
+      "stages_mean_ms": {
+        "classify": 3854,
+        "retrieval": 1905,
+        "rerank": 0,
+        "llm_answer": 46834,
+        "other": 2932
+      }
+    },
+    "groups": {
+      "ONBOARDING_GUIDE": {
+        "label": "新人導引",
+        "n": 6,
+        "latency_ms": {
+          "n": 6,
+          "min": 54690,
+          "p50": 67106,
+          "p95": 120111,
+          "max": 134151,
+          "mean": 76836
+        },
+        "gemini_calls_mean": 1,
+        "gemini_calls_max": 1,
+        "server_ms_mean": 76820,
+        "stages_mean_ms": {
+          "classify": 0,
+          "retrieval": 0,
+          "rerank": 0,
+          "llm_answer": 70975,
+          "other": 5845
+        }
+      },
+      "ENVIRONMENT_DOC": {
+        "label": "環境文件",
+        "n": 4,
+        "latency_ms": {
+          "n": 4,
+          "min": 42697,
+          "p50": 49190,
+          "p95": 62450,
+          "max": 64611,
+          "mean": 51422
+        },
+        "gemini_calls_mean": 3,
+        "gemini_calls_max": 3,
+        "server_ms_mean": 51335,
+        "stages_mean_ms": {
+          "classify": 11562,
+          "retrieval": 5716,
+          "rerank": 0,
+          "llm_answer": 34040,
+          "other": 17
+        }
+      },
+      "ONBOARDING_FLOW": {
+        "label": "新人流程",
+        "n": 2,
+        "latency_ms": {
+          "n": 2,
+          "min": 18,
+          "p50": 32,
+          "p95": 44,
+          "max": 46,
+          "mean": 32
+        },
+        "gemini_calls_mean": 0,
+        "gemini_calls_max": 0,
+        "server_ms_mean": 22,
+        "stages_mean_ms": {
+          "classify": 0,
+          "retrieval": 0,
+          "rerank": 0,
+          "llm_answer": 0,
+          "other": 22
+        }
+      }
+    },
+    "diagnostics": {
+      "observed_runs": 10,
+      "finish_reasons": {
+        "STOP": 10
+      },
+      "non_stop": [],
+      "completion_tokens_mean": 208,
+      "completion_tokens_max": 677,
+      "thinking_tokens_mean_estimate": 0,
+      "thinking_tokens_max_estimate": 0
+    },
+    "ground_truth": {
+      "runs": 8,
+      "cases": 4,
+      "hit_any_rate": 75,
+      "hit_all_rate": 75,
+      "stable_case_rate": 75,
+      "failed_cases": [
+        {
+          "test_id": "TC-021",
+          "passed": 0,
+          "runs": 2
+        }
+      ]
+    },
+    "intent": {
+      "runs": 4,
+      "cases": 2,
+      "accuracy": 100,
+      "stable_case_rate": 100,
+      "wrong": []
+    },
+    "errors": []
+  },
+  "runs": [
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-003",
+      "category": "新人入職智庫 (RAG/DevDocs)",
+      "query": "專案的測試機 IP 地址是多少？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 64611.1415,
+      "status": "SUCCESS",
+      "intents": [
+        "ENVIRONMENT_DOC"
+      ],
+      "answer": "根據權威知識庫文件 DOC-ENV-TEST-SERVER-001，X 專案測試機的 IP 地址為 192.168.1.105。\n\n【來源】DOC-ENV-TEST-SERVER-001",
+      "references": [
+        {
+          "label": "權威知識庫文件",
+          "reference": "X 專案測試機環境配置與部署 SOP (DOC-ENV-TEST-SERVER-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "chars.all": 93,
+          "tokens.prompt": 1253,
+          "tokens.total": 1315,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "vector.search": 1,
+          "finish.STOP": 1,
+          "chars.first": 93,
+          "tokens.completion": 62,
+          "generations": 1
+        },
+        "gemini_calls": 3,
+        "server_ms": 64280,
+        "stages_ms": {
+          "classify": 27712,
+          "retrieval": 5825,
+          "llm_answer": 30682
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-003",
+      "category": "新人入職智庫 (RAG/DevDocs)",
+      "query": "專案的測試機 IP 地址是多少？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 42696.76909999999,
+      "status": "SUCCESS",
+      "intents": [
+        "ENVIRONMENT_DOC"
+      ],
+      "answer": "根據權威知識庫文件 DOC-ENV-TEST-SERVER-001，X 專案測試機的 IP 地址為 192.168.1.105。\n\n【來源】：DOC-ENV-TEST-SERVER-001",
+      "references": [
+        {
+          "label": "權威知識庫文件",
+          "reference": "X 專案測試機環境配置與部署 SOP (DOC-ENV-TEST-SERVER-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "chars.all": 94,
+          "tokens.prompt": 1253,
+          "tokens.total": 1316,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "vector.search": 1,
+          "finish.STOP": 1,
+          "chars.first": 94,
+          "tokens.completion": 63,
+          "generations": 1
+        },
+        "gemini_calls": 3,
+        "server_ms": 42690,
+        "stages_ms": {
+          "classify": 5564,
+          "retrieval": 5254,
+          "llm_answer": 31870
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-004",
+      "category": "新人入職智庫 (RAG/DevDocs)",
+      "query": "請提供測試機環境的部署 SOP 在哪裡可以找到？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 48173.40579999999,
+      "status": "SUCCESS",
+      "intents": [
+        "ENVIRONMENT_DOC"
+      ],
+      "answer": "根據權威知識庫文件（文件編號: DOC-ENV-TEST-SERVER-001），X專案測試機環境配置文件與部署SOP位於內部DevDocs的「X專案 / 測試機部署SOP」。請前往該位置查看詳細內容。\n\n來源：X專案測試機環境配置與部署SOP (文件編號: DOC-ENV-TEST-SERVER-001)",
+      "references": [
+        {
+          "label": "權威知識庫文件",
+          "reference": "X 專案測試機環境配置與部署 SOP (DOC-ENV-TEST-SERVER-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "chars.all": 154,
+          "tokens.prompt": 1255,
+          "tokens.total": 1351,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "vector.search": 1,
+          "finish.STOP": 1,
+          "chars.first": 154,
+          "tokens.completion": 96,
+          "generations": 1
+        },
+        "gemini_calls": 3,
+        "server_ms": 48167,
+        "stages_ms": {
+          "classify": 6464,
+          "retrieval": 5307,
+          "llm_answer": 36394
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-004",
+      "category": "新人入職智庫 (RAG/DevDocs)",
+      "query": "請提供測試機環境的部署 SOP 在哪裡可以找到？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 50206.0465,
+      "status": "SUCCESS",
+      "intents": [
+        "ENVIRONMENT_DOC"
+      ],
+      "answer": "根據權威知識庫文件（文件編號: DOC-ENV-TEST-SERVER-001），X專案測試機環境配置文件與部署SOP位於內部DevDocs的「X專案 / 測試機部署SOP」。請前往該位置查看詳細內容。\n\n【來源】：X專案測試機環境配置與部署SOP (DOC-ENV-TEST-SERVER-001)",
+      "references": [
+        {
+          "label": "權威知識庫文件",
+          "reference": "X 專案測試機環境配置與部署 SOP (DOC-ENV-TEST-SERVER-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "chars.all": 150,
+          "tokens.prompt": 1255,
+          "tokens.total": 1349,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "vector.search": 1,
+          "finish.STOP": 1,
+          "chars.first": 150,
+          "tokens.completion": 94,
+          "generations": 1
+        },
+        "gemini_calls": 3,
+        "server_ms": 50201,
+        "stages_ms": {
+          "classify": 6509,
+          "retrieval": 6477,
+          "llm_answer": 37212
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-021",
+      "category": "新人入職智庫 (RAG/DevDocs)",
+      "query": "新人報到第一天要取得哪些帳號？如果缺少 Firebase 測試帳號該找誰？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 45.616099999984726,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_FLOW"
+      ],
+      "answer": "關於「Security & RBAC」的問題，從歷史日報的任務統計來看，最熟悉的同仁是：\n1. 黃雅婷（相關任務 13 項）— 聯絡：dev5_test@example.com\n\n提醒：這是依日報任務數量做的建議。找人之前，先整理好問題摘要（做了什麼、卡在哪、試過什麼），對方會更快進入狀況。",
+      "references": [],
+      "metrics": {
+        "counts": {},
+        "gemini_calls": 0,
+        "server_ms": 38,
+        "stages_ms": {}
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-021",
+      "category": "新人入職智庫 (RAG/DevDocs)",
+      "query": "新人報到第一天要取得哪些帳號？如果缺少 Firebase 測試帳號該找誰？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 17.62310000002617,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_FLOW"
+      ],
+      "answer": "關於「Security & RBAC」的問題，從歷史日報的任務統計來看，最熟悉的同仁是：\n1. 黃雅婷（相關任務 13 項）— 聯絡：dev5_test@example.com\n\n提醒：這是依日報任務數量做的建議。找人之前，先整理好問題摘要（做了什麼、卡在哪、試過什麼），對方會更快進入狀況。",
+      "references": [],
+      "metrics": {
+        "counts": {},
+        "gemini_calls": 0,
+        "server_ms": 6,
+        "stages_ms": {}
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-023",
+      "category": "新人入職智庫 (RAG/DevDocs)",
+      "query": "新人在 Windows 本機啟動專案時，Qdrant、後端和前端的順序是什麼？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 61694.95569999999,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "根據【本機開發環境建置步驟 (DOC-SOP-ENV-001)】文件，新人在 Windows 本機啟動專案時，Qdrant、後端和前端的啟動順序如下：\n\n1. 首先在專案根目錄執行 `docker compose up -d` 啟動 Qdrant。\n2. 然後到 `demo` 資料夾執行 `.\\\\mvnw.cmd spring-boot:run` 啟動後端。\n3. 最後到 `my-ai-ui` 資料夾執行 `npm.cmd run dev` 啟動前端，並在瀏覽器中打開 `http://localhost:5173`。\n\n請依照上述步驟操作，以確保各服務順利啟動並正常運作。\n\n檢索文件編號: DOC-SOP-ENV-001",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "本機開發環境建置步驟 (DOC-SOP-ENV-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "generations": 1,
+          "tokens.prompt": 2378,
+          "gemini.answer": 1,
+          "chars.all": 314,
+          "tokens.total": 2573,
+          "tokens.completion": 195,
+          "chars.first": 314,
+          "finish.STOP": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 61688,
+        "stages_ms": {
+          "llm_answer": 56042
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-023",
+      "category": "新人入職智庫 (RAG/DevDocs)",
+      "query": "新人在 Windows 本機啟動專案時，Qdrant、後端和前端的順序是什麼？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 59973.663500000024,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "根據【本機開發環境建置步驟 (DOC-SOP-ENV-001)】文件中的指示，新人在 Windows 本機啟動專案時，Qdrant、後端和前端的啟動順序如下：\n\n1. 先在專案根目錄執行 `docker compose up -d` 啟動 Qdrant。\n2. 再到 `demo` 資料夾執行 `.\\mvnw.cmd spring-boot:run` 啟動後端。\n3. 最後到 `my-ai-ui` 資料夾執行 `npm.cmd run dev` 啟動前端，並在瀏覽器中打開 `http://localhost:5173`。\n\n請依照此順序操作，以確保各服務順利啟動並正常運作。",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "本機開發環境建置步驟 (DOC-SOP-ENV-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "generations": 1,
+          "tokens.prompt": 2378,
+          "gemini.answer": 1,
+          "chars.all": 289,
+          "tokens.total": 2555,
+          "tokens.completion": 177,
+          "chars.first": 289,
+          "finish.STOP": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 59958,
+        "stages_ms": {
+          "llm_answer": 54499
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-016",
+      "category": null,
+      "query": "新人第一天需要如何申請 Firebase 測試帳號？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 77992.11599999998,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "根據【新人導引 SOP】文件 DOC-SOP-DAY1-001 的指示，您在第一天需要完成以下步驟：\n\n1. 領取筆電與周邊設備並確認可開機登入。\n2. 取得公司 Email、GitHub 組織邀請與 Firebase 測試帳號（由 IT 窗口建立，若缺少請向 AI 助理或 IT 窗口提出申請）。\n3. 加入團隊聊天頻道與日報提醒。\n4. 與你的 Mentor 見面，約定每週一次一對一。\n5. 閱讀專案 README 與本導引文件。\n\n完成上述步驟後，請告訴您的 Mentor，並在當天下班前寫下你的第一份日報。\n\n如果您尚未收到 Firebase 測試帳號，可以向 AI 助理或 IT 窗口提出申請。\n\n在您的權限範圍內未找到相關紀錄。請確認是否有其他相關文件或政策需要參考。\n\n文件名稱與編號：\n- Day 1 報到清單 (DOC-SOP-DAY1-001)\n- 新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)\n- 本機開發環境建置步驟 (DOC-SOP-ENV-001)",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "Day 1 報到清單 (DOC-SOP-DAY1-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "本機開發環境建置步驟 (DOC-SOP-ENV-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "generations": 1,
+          "tokens.prompt": 2395,
+          "gemini.answer": 1,
+          "chars.all": 457,
+          "tokens.total": 2698,
+          "tokens.completion": 303,
+          "chars.first": 457,
+          "finish.STOP": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 77937,
+        "stages_ms": {
+          "llm_answer": 71962
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-016",
+      "category": null,
+      "query": "新人第一天需要如何申請 Firebase 測試帳號？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 54690.27050000004,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。根據提供的文件，Firebase測試帳號是由IT窗口建立的，若缺少請向AI助理或IT窗口提出申請。請按照以下步驟操作：\n\n1. 請向您的Mentor或直接主管提出申請。\n2. 如果需要，請提供申請原因和相關資訊。\n3. 等待IT窗口為您建立Firebase測試帳號。\n\n請確認您已完成上述步驟，若有任何問題，可隨時向Mentor或AI助理求助。\n\n文件來源：Day 1 報到清單 (DOC-SOP-DAY1-001)",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "Day 1 報到清單 (DOC-SOP-DAY1-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "generations": 1,
+          "tokens.prompt": 2395,
+          "gemini.answer": 1,
+          "chars.all": 224,
+          "tokens.total": 2536,
+          "tokens.completion": 141,
+          "chars.first": 224,
+          "finish.STOP": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 54684,
+        "stages_ms": {
+          "llm_answer": 48579
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-020",
+      "category": null,
+      "query": "新人報到第一天需要完成哪些事項？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 72516.69319999992,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "根據【新人導引 SOP】（文件編號: DOC-SOP-DAY1-001），新人報到第一天需要完成以下事項：\n\n1. 領取筆電與周邊設備並確認可開機登入。\n2. 取得公司 Email、GitHub 組織邀請與 Firebase 測試帳號（由 IT 窗口建立，若缺少請向 AI 助理或 IT 窗口提出申請）。\n3. 加入團隊聊天頻道與日報提醒。\n4. 與你的 Mentor 見面，約定每週一次一對一。\n5. 閱讀專案 README 與本導引文件。\n\n完成以上事項後，請告訴 Mentor，並在當天下班前寫下你的第一份日報。\n\n若需進一步協助，例如申請 Email、GitHub 組織邀請或 Firebase 測試帳號，請告知我詳細需求。\n\n實際用到的文件名稱與編號：\n- Day 1 報到清單 (DOC-SOP-DAY1-001)\n- 新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "Day 1 報到清單 (DOC-SOP-DAY1-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "generations": 1,
+          "tokens.prompt": 2479,
+          "gemini.answer": 1,
+          "chars.all": 406,
+          "tokens.total": 2747,
+          "tokens.completion": 268,
+          "chars.first": 406,
+          "finish.STOP": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 72506,
+        "stages_ms": {
+          "llm_answer": 67137
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "intent",
+      "test_id": "INT-020",
+      "category": null,
+      "query": "新人報到第一天需要完成哪些事項？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 134151.0971,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "### 新人報到第一天需要完成的事項：\n\n1. 領取筆電與周邊設備並確認可開機登入。\n2. 取得公司 Email、GitHub 組織邀請與 Firebase 測試帳號（由 IT 窗口建立，若缺少請向 AI 助理或 IT 窗口提出申請）。\n3. 加入團隊聊天頻道與日報提醒。\n4. 與你的 Mentor 見面，約定每週一次一對一。\n5. 閱讀專案 README 與本導引文件。完成後請告訴 Mentor，並在當天下班前寫下你的第一份日報。\n\n### 新人 Day 1～Day 30 學習路線：\n\n- 第 1 週（Day 1–7）：完成報到清單與本機環境建置，能在本機跑起前端、後端並通過測試；每天寫日報。\n- 第 2 週（Day 8–14）：閱讀專案架構與 README，在 Mentor 協助下完成一個小型修正（例如文件或測試）。\n- 第 3 週（Day 15–21）：獨立完成一個小功能並提出第一個 Pull Request，練習 code review。\n- 第 4 週（Day 22–30）：承接一項有明確範圍的任務，並在週會報告進度；第 30 天與主管進行回顧，確認接下來的學習方向。\n\n### 日報撰寫指南與公版範例：\n\n- 每個工作日下班前都要寫日報。\n- 日報包含三個部分：「完成任務」、「遇到的問題」、「明日計畫」。\n- 撰寫重點：\n  1. 每項任務單獨一行，寫清楚做了什麼，並註明完成進度（例如 60%）與優先度（高／中／低）。\n  2. 遇到阻礙請寫成「卡關」，說明原因與你已經詢問過誰或嘗試過什麼。\n  3. 「明日計畫」只寫尚未完成的工作，已完成的不要重複寫。\n  4. 用具體可驗證的描述，避免只寫「處理專案」。\n\n### 交接 Issue 草稿工具規範：\n\n- 交接 Issue 草稿工具僅在明確記載同仁請假且有工作需交接時使用。\n- 若需要為您自動建立一張 GitHub 交接 Issue，請確認並提供接手人的 GitHub 使用者名稱。\n\n如需進一步協助，請洽詢 Mentor 或部門窗口。\n\n### 參考文件：\n1. Day 1 報到清單 (DOC-SOP-DAY1-001)\n2. 新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)\n3. 每日日報撰寫指南與公版範例 (DOC-SOP-REPORT-001)",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "Day 1 報到清單 (DOC-SOP-DAY1-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "每日日報撰寫指南與公版範例 (DOC-SOP-REPORT-001)",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "generations": 1,
+          "tokens.prompt": 2479,
+          "gemini.answer": 1,
+          "chars.all": 988,
+          "tokens.total": 3156,
+          "tokens.completion": 677,
+          "chars.first": 988,
+          "finish.STOP": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 134145,
+        "stages_ms": {
+          "llm_answer": 127628
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    }
+  ]
+}
