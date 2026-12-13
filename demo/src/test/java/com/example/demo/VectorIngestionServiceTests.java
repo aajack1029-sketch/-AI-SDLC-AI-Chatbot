@@ -36,6 +36,35 @@ import static org.mockito.Mockito.when;
 class VectorIngestionServiceTests {
 
     @Test
+    void knowledgeDocumentsWithoutRoleAccessAreManagerOnly() {
+        assertThat(VectorIngestionService.resolveKnowledgeRoleAccess("DOC-1", null)).isEqualTo("MANAGER");
+        assertThat(VectorIngestionService.resolveKnowledgeRoleAccess("DOC-1", " ")).isEqualTo("MANAGER");
+        assertThat(VectorIngestionService.resolveKnowledgeRoleAccess("DOC-1", " developer ")).isEqualTo("DEVELOPER");
+        assertThat(VectorIngestionService.resolveKnowledgeRoleAccess("DOC-1", "PUBLIC")).isEqualTo("PUBLIC");
+    }
+
+    @Test
+    void invalidKnowledgeRoleAccessStopsIngestionInsteadOfBeingIgnored() {
+        assertThatThrownBy(() -> VectorIngestionService.resolveKnowledgeRoleAccess("DOC-1", "EVERYONE"))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("DOC-1");
+    }
+
+    @Test
+    void everyBundledKnowledgeDocumentDeclaresAValidRoleAccess() throws Exception {
+        try (java.io.InputStream in = getClass().getResourceAsStream("/Data/knowledge_docs.json")) {
+            java.util.List<java.util.Map<String, Object>> documents = new ObjectMapper().readValue(
+                    in, new com.fasterxml.jackson.core.type.TypeReference<>() {});
+            assertThat(documents).isNotEmpty();
+            for (java.util.Map<String, Object> document : documents) {
+                assertThat(document.get("role_access"))
+                        .as("role_access of %s", document.get("document_id"))
+                        .isIn("PUBLIC", "DEVELOPER", "MANAGER");
+            }
+        }
+    }
+
+    @Test
     void skipsIngestionWhenDisabled() {
         VectorStore knowledgeDocsVectorStore = mock(VectorStore.class);
         VectorStore dailyReportsVectorStore = mock(VectorStore.class);

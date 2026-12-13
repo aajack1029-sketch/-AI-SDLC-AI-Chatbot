@@ -222,6 +222,41 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void environmentQuestionsSearchOnlyDocumentsTheRoleMayRead() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.ENVIRONMENT_DOC, knowledgeDocs, dailyReports, githubEvents);
+
+        service.respond("測試機 IP 是多少？", "DEVELOPER");
+
+        ArgumentCaptor<SearchRequest> request = ArgumentCaptor.forClass(SearchRequest.class);
+        verify(knowledgeDocs).similaritySearch(request.capture());
+        String filter = String.valueOf(request.getValue().getFilterExpression());
+        assertThat(filter).contains("role_access", "PUBLIC", "DEVELOPER").doesNotContain("MANAGER");
+    }
+
+    @Test
+    void knowledgeDocumentFilterGrowsWithTheRoleAndRejectsOthers() {
+        SearchRequest base = SearchRequest.builder().query("測試機").topK(3).build();
+
+        String developer = String.valueOf(
+                ChatAssistantService.knowledgeDocsSearchRequest(base, "DEVELOPER").getFilterExpression());
+        String manager = String.valueOf(
+                ChatAssistantService.knowledgeDocsSearchRequest(base, "manager").getFilterExpression());
+
+        assertThat(developer).doesNotContain("MANAGER");
+        assertThat(manager).contains("PUBLIC", "DEVELOPER", "MANAGER");
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> ChatAssistantService.knowledgeDocsSearchRequest(base, "ADMIN"))
+                .isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> ChatAssistantService.knowledgeDocsSearchRequest(base, null))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
     void doesNotUseEnvironmentDocumentsThatDoNotMatchAnExplicitProjectId() {
         VectorStore knowledgeDocs = mock(VectorStore.class);
         VectorStore dailyReports = mock(VectorStore.class);

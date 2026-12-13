@@ -267,11 +267,25 @@ public class VectorIngestionService implements CommandLineRunner {
                 metadata.put("document_id", documentId);
                 metadata.put("title", getOrDefault(document, "title"));
                 metadata.put("source_type", "knowledge_doc");
+                metadata.put("role_access", resolveKnowledgeRoleAccess(documentId, document.get("role_access")));
                 String uuid = java.util.UUID.nameUUIDFromBytes(
                         documentId.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
                 return new Document(uuid, content, metadata);
             }).collect(Collectors.toList());
         }
+    }
+
+    /** 權威文件可見範圍：PUBLIC 所有員工、DEVELOPER 開發者與主管、MANAGER 僅主管。缺少時採最嚴格的 MANAGER。 */
+    static String resolveKnowledgeRoleAccess(String documentId, Object value) {
+        if (value == null || value.toString().isBlank()) {
+            return "MANAGER";
+        }
+        String roleAccess = value.toString().trim().toUpperCase(java.util.Locale.ROOT);
+        if (!java.util.Set.of("PUBLIC", "DEVELOPER", "MANAGER").contains(roleAccess)) {
+            throw new IllegalStateException(
+                    "權威文件 " + documentId + " 的 role_access 不合法：" + value + "（只能是 PUBLIC、DEVELOPER、MANAGER）");
+        }
+        return roleAccess;
     }
 
     private String getOrDefault(Map<String, Object> map, String key) {
