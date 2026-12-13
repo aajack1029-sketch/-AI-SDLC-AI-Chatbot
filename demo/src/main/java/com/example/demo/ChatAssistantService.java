@@ -416,7 +416,7 @@ public class ChatAssistantService {
                 .build();
 
         SearchRequest dailyReportsSearchRequest = buildDailyReportsSearchRequest(userQuery, userRole);
-        ContextResult context = buildContext(intents, searchRequest, dailyReportsSearchRequest);
+        ContextResult context = buildContext(intents, searchRequest, dailyReportsSearchRequest, userRole);
         if (context.text().isBlank()) {
             String noResults = intents.contains(IntentCategory.ENVIRONMENT_DOC)
                     ? "在權威知識文件中未找到與您的問題相關的紀錄。"
@@ -508,14 +508,17 @@ public class ChatAssistantService {
     private ContextResult buildContext(
             List<IntentCategory> intents,
             SearchRequest searchRequest,
-            SearchRequest dailyReportsSearchRequest) {
+            SearchRequest dailyReportsSearchRequest,
+            String userRole) {
         StringBuilder context = new StringBuilder();
         List<ChatSource> sources = new ArrayList<>();
         boolean githubQuestion = intents.contains(IntentCategory.GITHUB_SDLC);
         if (githubQuestion || intents.contains(IntentCategory.ENVIRONMENT_DOC)) {
             appendDocuments(context, sources, "權威知識庫文件",
                     filterKnowledgeDocumentsByProject(
-                            searchRequest.getQuery(), search(knowledgeDocsVectorStore, searchRequest)));
+                            searchRequest.getQuery(),
+                            search(knowledgeDocsVectorStore,
+                                    knowledgeDocsSearchRequest(searchRequest, userRole))));
         }
         if (githubQuestion || intents.contains(IntentCategory.DAILY_STATUS)) {
             appendDocuments(context, sources, "同仁日報",
@@ -528,6 +531,21 @@ public class ChatAssistantService {
                     search(githubEventsVectorStore, searchRequest));
         }
         return new ContextResult(context.toString(), List.copyOf(new LinkedHashSet<>(sources)));
+    }
+
+    /** 權威文件依角色過濾：員工看 PUBLIC 與 DEVELOPER；主管再加上 MANAGER。其他角色（含 ADMIN）一律查不到。 */
+    static SearchRequest knowledgeDocsSearchRequest(SearchRequest base, String userRole) {
+        List<String> accessibleRoles = switch (userRole == null ? "" : userRole.toUpperCase(Locale.ROOT)) {
+            case "DEVELOPER" -> List.of("PUBLIC", "DEVELOPER");
+            case "MANAGER" -> List.of("PUBLIC", "DEVELOPER", "MANAGER");
+            default -> throw new IllegalArgumentException("Unsupported user role for knowledge document search");
+        };
+        FilterExpressionBuilder expressions = new FilterExpressionBuilder();
+        FilterExpressionBuilder.Op accessFilter = expressions.eq("role_access", accessibleRoles.get(0));
+        for (int index = 1; index < accessibleRoles.size(); index++) {
+            accessFilter = expressions.or(accessFilter, expressions.eq("role_access", accessibleRoles.get(index)));
+        }
+        return SearchRequest.from(base).filterExpression(accessFilter.build()).build();
     }
 
     private List<Document> filterKnowledgeDocumentsByProject(String query, List<Document> documents) {
