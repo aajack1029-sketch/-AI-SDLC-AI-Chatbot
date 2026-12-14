@@ -149,18 +149,19 @@ $env:APP_SECURITY_JWT_JWK_SET_URI = "https://www.googleapis.com/service_accounts
 
 | 資料檔 | 實際筆數／內容 | 用途及備註 |
 |---|---:|---|
-| `simulated_company_reports.json` | 162 份日報 | 目前正式種子／展示日報資料來源；5 位作者，日期 2026-11-03 至 2026-12-09 |
-| 同一檔案中的 `tasks` | 329 筆任務 | 每份日報內任務陣列加總；與日報共用資料來源 |
-| `knowledge_docs.json` | 1 份文件 | 權威知識文件種子 |
-| `company_policy.json` | 4 份文件 | 模擬公司政策 |
-| `onboarding_sop.json` | 5 份文件 | 新人 SOP |
-| `mentors.json` | 5 位 Mentor | 專題資料檔中的 Mentor 名單 |
-| `mentor_modules.json` | 9 個模組 | Mentor／技術模組對應資料 |
-| `onboarding_profiles.json` | 1 份新人檔案 | 新人導引資料 |
-| `onboarding_steps.json` | 10 個步驟 | 新人導引步驟定義 |
-| `user_authors.json` | 7 筆對應資料 | Firebase UID／作者等對應資料 |
-| `ground_truth_testset.json` | 28 題 | Ground Truth 評測資料 |
-| `intent_testset.json` | 28 題 | 意圖分類評測資料 |
+| `simulated_company_reports.json` | 162 份日報 | 模擬資料：AI 產生的展示日報；5 位虛構作者，日期 2026-11-03 至 2026-12-09 |
+| 同一檔案中的 `tasks` | 329 筆任務 | 模擬資料：每份日報內任務陣列加總；與日報共用資料來源 |
+| `knowledge_docs.json` | 1 份文件 | 模擬資料：權威知識文件（測試機 IP 為內網示範位址）；含 `role_access` |
+| `company_policy.json` | 4 份文件 | 模擬資料：虛構的公司政策 |
+| `onboarding_sop.json` | 5 份文件 | 模擬資料：虛構的新人 SOP |
+| `mentors.json` | 5 位 Mentor | 模擬資料：虛構人物，信箱為 example.com 測試信箱 |
+| `mentor_modules.json` | 9 個模組 | 模擬資料：Mentor／技術模組對應 |
+| `onboarding_profiles.json` | 1 份新人檔案 | 模擬資料：新人導引示範資料 |
+| `onboarding_steps.json` | 10 個步驟 | 模擬資料：新人導引步驟定義 |
+| `user_authors.json` | 7 筆對應資料 | 測試資料：Firebase 測試帳號與作者對應（非真實員工） |
+| `handover_delegations.json` | 2 筆 | 測試資料：請假交接授權示範 |
+| `ground_truth_testset.json` | 28 題 | 評測資料：Ground Truth |
+| `intent_testset.json` | 28 題 | 評測資料：意圖分類 |
 
 `mock_daily_reports.json` 與 `mock_daily_tasks.json` 各有 71 筆，是舊版／工具用途資料，不是目前一般啟動時使用的主要日報種子來源。`mock_daily_reports.json` 仍被一次性 `MockTaskExtractionRunner` 工具讀取；不要將它的筆數加到目前 162 份日報之上。
 
