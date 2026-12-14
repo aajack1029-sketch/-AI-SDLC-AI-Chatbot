@@ -43,7 +43,7 @@ flowchart LR
 |---|---|---|
 | `knowledgeDocsVectorStore` | 權威知識文件（環境配置、部署 SOP） | `role_access`：員工看 PUBLIC／DEVELOPER，主管再加 MANAGER |
 | `dailyReportsVectorStore` | 日報 | `role_access` ＋ 員工只能查自己 |
-| `handoverTaskVectorStore` | 交接任務投影 | 代理人查詢時限定在已核准的委託範圍（專案、日期）內 |
+| `handoverTaskVectorStore` | 交接任務投影 | 限定被委託人本人、`role_access` 為 DEVELOPER／PUBLIC，且在已核准的委託範圍（專案、日期）內 |
 | `githubEventsVectorStore` | GitHub commit／Issue／PR 事件 | 無（全員可看，同事可直接交接） |
 | `companyPolicyVectorStore` | 公司政策 | 不過濾（內容皆為 PUBLIC，所有員工可看） |
 | `onboardingSopVectorStore` | 新人導引 SOP | 不過濾（內容皆為 PUBLIC，所有員工可看） |
@@ -174,7 +174,7 @@ flowchart LR
     E -- "是：統計、提醒、停滯、<br/>趨勢、新人流程" --> V["SQL 與程式計算<br/>不呼叫語言模型"]
     E -- "是：交接摘要" --> W["SQL 取資料<br/>語言模型產生交接建議"]
     E -- "是：新人導引" --> R
-    E -- "否" --> G["語言模型<br/>意圖分類"] --> R["RAG 檢索<br/>依意圖選向量庫<br/>套用角色過濾"]
+    E -- "否" --> G["語言模型<br/>意圖分類"] --> R["RAG 檢索<br/>依意圖選向量庫<br/>權威文件、日報依角色過濾"]
     R --> T["語言模型依檢索內容回答<br/>附上引用來源"]
     H --> U["回傳結果與確認卡片"]
     V --> U
