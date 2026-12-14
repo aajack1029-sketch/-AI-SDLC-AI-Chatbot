@@ -26,6 +26,7 @@
 - 請假期間的代理交接任務清單屬於 HANDOVER_SUMMARY；詢問如何設定或申請請假代理流程屬於 ONBOARDING_GUIDE。
 - 「模組負責人是誰」、「誰負責後端」、「前端問題找誰問」及「Mentor／導師／窗口是誰」屬於 ONBOARDING_FLOW，不可分類為 GENERAL_CHAT；模組負責人查詢要列出模組、負責人與聯絡方式。
 - 明確查詢停滯預警清單屬於 ALERT_LIST；分析任務為何停滯或卡關屬於 ANALYTICS_STAGNATION。
+- 詢問某位同仁在某一天做了什麼、驗證了多少、平均時間或成果數字，屬於 DAILY_STATUS（數字出自日報內容）；只有明確要求「每週」「趨勢」「折線圖」這類跨週變化，才是 ANALYTICS_TREND。
 - 一般工作建議不是歷史日報查詢，應分類為 GENERAL_CHAT。
 - HANDOVER_SUMMARY、ONBOARDING_GUIDE、ONBOARDING_FLOW、ACTION_LOG_SHARE、ONBOARDING_START_DATE 與 GENERAL_CHAT 必須各自單獨輸出，不可與其他類別並列。
 
@@ -46,6 +47,9 @@
 輸出：ALERT_LIST
 
 輸入：請整理本週團隊的工作日報摘要。
+輸出：DAILY_STATUS
+
+輸入：王小明 11/05 測試了多少筆資料？平均處理時間是多少？
 輸出：DAILY_STATUS
 
 輸入：最近 21 天有哪些符合停滯條件的未完成任務？

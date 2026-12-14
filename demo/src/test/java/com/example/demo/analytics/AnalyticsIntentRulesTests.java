@@ -39,4 +39,12 @@ class AnalyticsIntentRulesTests {
         assertThat(AnalyticsIntentRules.isTrendRequest("幫我整理我的交接")).isFalse();
         assertThat(AnalyticsIntentRules.isTrendRequest(null)).isFalse();
     }
+
+    /** INT-026：問某天的數字與平均時間是日報查詢，不可被趨勢或停滯規則搶走（12/9 Ollama 曾判成趨勢分析）。 */
+    @Test
+    void doesNotHijackDailyReportQuestionsThatMentionAveragesAndCounts() {
+        String query = "李哲宇 10/21 驗證了多少筆日報向量資料？平均檢索時間是多少？";
+        assertThat(AnalyticsIntentRules.isTrendRequest(query)).isFalse();
+        assertThat(AnalyticsIntentRules.isStagnationRequest(query)).isFalse();
+    }
 }
