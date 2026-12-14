@@ -9,6 +9,14 @@ app:
       name: ${GITHUB_REPOSITORY_NAME:}
 
 spring:
+  ai:
+    google:
+      genai:
+        # 預設聊天模型寫在有追蹤的設定檔：application.properties 被 gitignore，
+        # 沒有它時 Spring AI 會退回 gemini-2.5-flash，而該模型已不開放給新使用者（404）。
+        chat:
+          model: ${GEMINI_CHAT_MODEL:gemini-3.5-flash-lite}
+          temperature: 0.2
   datasource:
     # 日報結構化資料 (SQL)。預設為本機 H2 檔案；測試或雲端可用環境變數覆寫。
     url: ${APP_DB_URL:jdbc:h2:file:./data/daily_reports;DB_CLOSE_ON_EXIT=FALSE}
