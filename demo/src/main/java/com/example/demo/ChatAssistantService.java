@@ -322,7 +322,7 @@ public class ChatAssistantService {
             rememberTurn(conversationId, userQuery, noResults);
             return new ChatResult(intents, noResults, List.of(), ChatStatus.SUCCESS);
         }
-        if (isPrivilegedRole(userRole) && DailyStatusIntentRules.isTeamProgressRequest(userQuery)) {
+        if (isPrivilegedRole(userRole) && !trendRequest && DailyStatusIntentRules.isTeamProgressRequest(userQuery)) {
             if (dailyReportRepository == null) {
                 throw new IllegalStateException("Daily report SQL repository is required for team progress summaries.");
             }
