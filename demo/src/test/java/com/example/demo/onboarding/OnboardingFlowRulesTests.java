@@ -50,6 +50,16 @@ class OnboardingFlowRulesTests {
     }
 
     @Test
+    void aWhoToAskClauseAfterAnotherQuestionIsLeftToDocumentSearch() {
+        String compound = "新人報到第一天要取得哪些帳號？如果缺少 Firebase 測試帳號該找誰？";
+
+        assertThat(OnboardingFlowRules.parse(compound)).isEmpty();
+        assertThat(OnboardingIntentRules.isOnboardingRequest(compound)).isTrue();
+        // 單純的「該問誰」仍然是推薦窗口指令
+        assertThat(parse("Docker 部署的問題要找誰").kind()).isEqualTo(OnboardingFlowRules.Kind.MENTOR_RECOMMEND);
+    }
+
+    @Test
     void ignoresEverythingElse() {
         assertThat(OnboardingFlowRules.parse("日報要怎麼寫？請給我範例")).isEmpty();
         assertThat(OnboardingFlowRules.parse("特休有幾天？")).isEmpty();
