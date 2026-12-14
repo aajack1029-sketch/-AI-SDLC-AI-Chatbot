@@ -30,6 +30,7 @@
 - `demo/`：Spring Boot 後端、聊天 API、RAG 與 SQL 功能。
 - `demo/src/main/resources/Data/`：知識文件、模擬日報、新人導引及評測資料。
 - `demo/scripts/`：Ground Truth 與意圖分類評測腳本。
+- `docs/architecture.md`：系統架構圖、資料庫關聯圖（ERD）與聊天請求流程圖（圖片在 `docs/img/`）。
 - `docs/`：開發進度、評測及部署文件。
 - [後端詳細文件](./demo/README.md)
 - [前端 Firebase 設定說明](./my-ai-ui/README.md)
