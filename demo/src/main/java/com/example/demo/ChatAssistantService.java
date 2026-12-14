@@ -290,7 +290,8 @@ public class ChatAssistantService {
             return new ChatResult(List.of(IntentCategory.GENERAL_CHAT), reply.answer(), List.of(), reply.status());
         }
 
-        List<IntentCategory> intents = DailyStatusIntentRules.isTeamDailyStatusRequest(userQuery)
+        boolean trendRequest = performanceChatHandler != null && AnalyticsIntentRules.isTrendRequest(userQuery);
+        List<IntentCategory> intents = DailyStatusIntentRules.isTeamDailyStatusRequest(userQuery) && !trendRequest
                 ? List.of(IntentCategory.DAILY_STATUS)
                 : HandoverIntentRules.isHandoverSummaryRequest(userQuery)
                     || ("DEVELOPER".equalsIgnoreCase(userRole)
@@ -321,7 +322,7 @@ public class ChatAssistantService {
             rememberTurn(conversationId, userQuery, noResults);
             return new ChatResult(intents, noResults, List.of(), ChatStatus.SUCCESS);
         }
-        if (isPrivilegedRole(userRole) && DailyStatusIntentRules.isTeamProgressRequest(userQuery)) {
+        if (isPrivilegedRole(userRole) && !trendRequest && DailyStatusIntentRules.isTeamProgressRequest(userQuery)) {
             if (dailyReportRepository == null) {
                 throw new IllegalStateException("Daily report SQL repository is required for team progress summaries.");
             }
@@ -619,11 +620,11 @@ public class ChatAssistantService {
         }
 
         RequestMetrics.count("gemini.rerank");
-        String rerankResponse = RequestMetrics.time("rerank", () -> rerankerChatClient.prompt()
+        String rerankResponse = RequestMetrics.time("rerank", () -> ModelText.join(rerankerChatClient.prompt()
                 .system(PromptLibrary.load("rerank-system"))
                 .user(PromptLibrary.load("rerank-user").formatted(userQuery, candidateList))
                 .call()
-                .content());
+                .chatResponse()));
 
         try {
             return parseRerankerResponse(rerankResponse, usableCandidates);
