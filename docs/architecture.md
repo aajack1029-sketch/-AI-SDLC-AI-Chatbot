@@ -35,7 +35,7 @@ flowchart LR
 - 角色只來自 Firebase ID Token 的 `roles`，由後端驗證；缺少角色時一律拒絕。
 - 聊天與 RAG 只開放 `DEVELOPER`、`MANAGER`；`ADMIN` 只能管理使用者。
 - 有副作用的操作（建立 IT 工單、分享操作紀錄、建立 GitHub Issue、核准到職日）都先產生草稿，使用者確認後才會執行。
-- 統計數字（進度、停滯、趨勢）由 SQL 與程式計算，不經過語言模型。
+- 統計數字（進度、停滯、趨勢）由 SQL 與程式計算，不經過語言模型。例外：在聊天中新增日報時，若日報沒有寫進度百分比，由語言模型估算後才寫入 SQL；預先匯入的模擬日報則是事先結構化的資料。
 
 ### Qdrant 的 6 個 collection
 
@@ -43,10 +43,10 @@ flowchart LR
 |---|---|---|
 | `knowledgeDocsVectorStore` | 權威知識文件（環境配置、部署 SOP） | `role_access`：員工看 PUBLIC／DEVELOPER，主管再加 MANAGER |
 | `dailyReportsVectorStore` | 日報 | `role_access` ＋ 員工只能查自己 |
-| `handoverTaskVectorStore` | 交接任務投影 | 依委託授權 |
+| `handoverTaskVectorStore` | 交接任務投影 | 代理人查詢時限定在已核准的委託範圍（專案、日期）內 |
 | `githubEventsVectorStore` | GitHub commit／Issue／PR 事件 | 無（全員可看，同事可直接交接） |
-| `companyPolicyVectorStore` | 公司政策 | PUBLIC |
-| `onboardingSopVectorStore` | 新人導引 SOP | PUBLIC |
+| `companyPolicyVectorStore` | 公司政策 | 不過濾（內容皆為 PUBLIC，所有員工可看） |
+| `onboardingSopVectorStore` | 新人導引 SOP | 不過濾（內容皆為 PUBLIC，所有員工可看） |
 
 ## 2. 資料庫關聯（ERD）
 
@@ -171,16 +171,18 @@ flowchart LR
     C -- "否" --> D{"受控操作？<br/>分享紀錄 / 到職日 /<br/>IT 工單 / 交接 Issue"}
     D -- "是" --> H["提出草稿 → 使用者確認 → 才執行<br/>草稿只屬於登入者本人"]
     D -- "否" --> E{"規則可直接判斷？"}
-    E -- "是：統計、交接、提醒、<br/>停滯、趨勢、新人流程" --> V["SQL 與程式計算<br/>不呼叫語言模型"]
+    E -- "是：統計、提醒、停滯、<br/>趨勢、新人流程" --> V["SQL 與程式計算<br/>不呼叫語言模型"]
+    E -- "是：交接摘要" --> W["SQL 取資料<br/>語言模型產生交接建議"]
     E -- "是：新人導引" --> R
     E -- "否" --> G["語言模型<br/>意圖分類"] --> R["RAG 檢索<br/>依意圖選向量庫<br/>套用角色過濾"]
     R --> T["語言模型依檢索內容回答<br/>附上引用來源"]
     H --> U["回傳結果與確認卡片"]
     V --> U
+    W --> U
     T --> U
 ```
 
 說明：
-- 統計、交接、提醒、停滯、趨勢、新人流程由規則與 SQL 處理，不呼叫語言模型，回應在 0.1 秒內（12/13 實測）。新人導引由規則判定意圖，但回答仍需檢索文件並呼叫語言模型。其餘問題才需要語言模型分類。
+- 統計、提醒、停滯、趨勢、新人流程由規則與 SQL 處理，不呼叫語言模型，回應在 0.1 秒內（12/9、12/13 實測）。交接摘要的資料來自 SQL，但「交接建議」由語言模型產生，所以需要數秒。新人導引由規則判定意圖，但回答仍需檢索文件並呼叫語言模型。其餘問題才需要語言模型分類。
 - 受控操作（建立工單、分享紀錄、建立 GitHub Issue、核准到職日）一律「提出草稿 → 使用者確認 → 才執行」，並寫入操作紀錄。
 - 這張圖是高階流程；處理順序以 `ChatAssistantService.respondInternal` 為準。
