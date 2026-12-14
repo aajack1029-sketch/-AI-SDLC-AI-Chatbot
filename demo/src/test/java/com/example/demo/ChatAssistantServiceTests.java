@@ -666,7 +666,7 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec rerankerResponse = mock(ChatClient.CallResponseSpec.class);
         when(rerankerChatClient.prompt()).thenReturn(rerankerPrompt);
         when(rerankerPrompt.call()).thenReturn(rerankerResponse);
-        when(rerankerResponse.content()).thenReturn("4, 1, 2");
+        when(rerankerResponse.chatResponse()).thenReturn(textResponse("4, 1", ", 2"));
 
         ChatClient answerChatClient = mock(ChatClient.class);
         ChatClient.ChatClientRequestSpec answerPrompt =
@@ -723,7 +723,7 @@ class ChatAssistantServiceTests {
         ChatClient.CallResponseSpec rerankerResponse = mock(ChatClient.CallResponseSpec.class);
         when(rerankerChatClient.prompt()).thenReturn(rerankerPrompt);
         when(rerankerPrompt.call()).thenReturn(rerankerResponse);
-        when(rerankerResponse.content()).thenReturn("1, 1, 2");
+        when(rerankerResponse.chatResponse()).thenReturn(textResponse("1, 1, 2"));
 
         ChatClient answerChatClient = mock(ChatClient.class);
         ChatClient.ChatClientRequestSpec answerPrompt =
@@ -1540,6 +1540,27 @@ class ChatAssistantServiceTests {
 
         assertThat(result.intents()).containsExactly(IntentCategory.ANALYTICS_TREND);
         assertThat(result.answer()).contains("每週進度與績效");
+        verifyNoInteractions(intentClassifier, chatClient);
+    }
+
+    @Test
+    void aTeamTrendChartRequestGoesToTheTrendHandlerNotTheTeamDailyStatus() {
+        ChatClient chatClient = mock(ChatClient.class);
+        ChatClient.Builder chatClientBuilder = createChatClientBuilder();
+        when(chatClientBuilder.build()).thenReturn(chatClient);
+        IntentClassifier intentClassifier = mock(IntentClassifier.class);
+        ChatAssistantService service = new ChatAssistantService(
+                chatClientBuilder, MessageWindowChatMemory.builder().build(), intentClassifier,
+                new InputSanitizer(), mock(VectorStore.class), mock(VectorStore.class),
+                mock(VectorStore.class), mock(SdLcActionTools.class));
+        PerformanceChatHandler handler = mock(PerformanceChatHandler.class);
+        when(handler.handle("畫出本週團隊的進度趨勢圖。", "MANAGER")).thenReturn(
+                new PerformanceChatHandler.Reply("【每週進度與績效】", ChatStatus.SUCCESS));
+        service.setPerformanceChatHandler(handler);
+
+        ChatAssistantService.ChatResult result = service.respond("c1", "畫出本週團隊的進度趨勢圖。", "MANAGER");
+
+        assertThat(result.intents()).containsExactly(IntentCategory.ANALYTICS_TREND);
         verifyNoInteractions(intentClassifier, chatClient);
     }
 

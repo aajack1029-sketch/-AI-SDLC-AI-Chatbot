@@ -29,11 +29,12 @@ public class LlmIntentClassifier implements IntentClassifier {
     @Override
     public List<IntentCategory> classify(String userQuery) {
         RequestMetrics.count("gemini.intent");
-        String result = chatClient.prompt()
+        // Gemini 可能把很短的標籤也拆成多段（例如 "GENERAL_" + "CHAT"），只讀第一段會變成無效標籤而回 500。
+        String result = ModelText.join(chatClient.prompt()
                 .system(CLASSIFICATION_PROMPT)
                 .user(userQuery)
                 .call()
-                .content();
+                .chatResponse());
         return parseCategories(result);
     }
 

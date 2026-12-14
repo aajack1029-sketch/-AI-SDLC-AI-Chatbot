@@ -77,11 +77,11 @@ public class HandoverChatHandler {
     private static Function<String, String> adviceGeneratorOf(ChatClient client) {
         return summaryText -> {
             RequestMetrics.count("gemini.advice");
-            return RequestMetrics.time("llm_answer", () -> client.prompt()
+            return RequestMetrics.time("llm_answer", () -> com.example.demo.ModelText.join(client.prompt()
                     .system(ADVICE_PROMPT)
                     .user(summaryText)
                     .call()
-                    .content());
+                    .chatResponse()));
         };
     }
 
