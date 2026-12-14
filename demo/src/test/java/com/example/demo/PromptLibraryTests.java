@@ -43,7 +43,8 @@ class PromptLibraryTests {
         assertThat(PromptLibrary.load("intent-classification"))
                 .contains("ENVIRONMENT_DOC", "HANDOVER_SUMMARY", "GENERAL_CHAT",
                         "JSON 字串陣列", "輸入：小王請假了", "輸出：ALERT_LIST",
-                        "模組負責人是誰", "輸出：ONBOARDING_FLOW");
+                        "模組負責人是誰", "輸出：ONBOARDING_FLOW",
+                        "平均處理時間是多少", "屬於 DAILY_STATUS（數字出自日報內容）");
         assertThat(PromptLibrary.load("rerank-system"))
                 .contains("0 到 10 分", "8 分以上", "日期不在明確要求的區間內時，最高 2 分");
         assertThat(PromptLibrary.load("handover-tool-guidance")).contains("proposeHandoverIssue");
