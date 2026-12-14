@@ -626,6 +626,9 @@ function App() {
           <p style={{ fontSize: '13px', color: '#666' }}>
             帳號由管理員在 Firebase Authentication 建立；此介面不提供註冊。
           </p>
+          <p style={{ fontSize: '13px', color: '#666' }}>
+            示範系統：系統內的日報、公司政策、新人 SOP 與測試機資訊皆為模擬資料。
+          </p>
         </form>
       ) : !selectedRole ? (
         <div style={{ margin: '32px auto', maxWidth: '520px' }}>
@@ -672,6 +675,9 @@ function App() {
         </>
       ) : (
       <>
+      <p role="note" style={{ margin: '0 0 10px', fontSize: '13px', color: '#666' }}>
+        示範系統：日報、公司政策、新人 SOP 與測試機資訊皆為模擬資料，並非真實企業資料。
+      </p>
       <div
         style={{
           marginBottom: '14px',
