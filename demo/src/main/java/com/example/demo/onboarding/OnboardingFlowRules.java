@@ -55,7 +55,8 @@ public final class OnboardingFlowRules {
         if (MENTOR_DIRECTORY.matcher(normalized).find()) {
             return Optional.of(new Command(Kind.MENTOR_DIRECTORY, 0));
         }
-        if (RECOMMEND.matcher(normalized).find()) {
+        Matcher recommend = RECOMMEND.matcher(normalized);
+        if (recommend.find() && !followsAnotherQuestion(normalized, recommend.start())) {
             return Optional.of(new Command(Kind.MENTOR_RECOMMEND, 0));
         }
         if (ASSIGNED.matcher(normalized).find()) {
@@ -65,6 +66,15 @@ public final class OnboardingFlowRules {
             return Optional.of(new Command(Kind.STATUS, 0));
         }
         return Optional.empty();
+    }
+
+    /**
+     * 「問誰／找誰」前面已經有另一個問句時（例如「第一天要取得哪些帳號？缺少的話該找誰？」），
+     * 這是在問文件內容，後半只是補充，不是單純的「推薦窗口」指令，交給文件檢索回答。
+     */
+    private static boolean followsAnotherQuestion(String normalized, int recommendStart) {
+        String before = normalized.substring(0, recommendStart);
+        return before.indexOf('？') >= 0 || before.indexOf('?') >= 0;
     }
 
     /** "3"、"三"、"十"、"十二"、"兩" → 數字；無法解析時回傳 0。 */
