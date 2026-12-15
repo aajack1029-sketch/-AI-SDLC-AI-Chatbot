@@ -538,6 +538,24 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void yesterdayQuestionFiltersByThatDayAndReturnsNoDataInsteadOfOtherDays() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        org.mockito.ArgumentCaptor<SearchRequest> searchRequest = forClass(SearchRequest.class);
+        when(dailyReports.similaritySearch(searchRequest.capture())).thenReturn(List.of());
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+
+        ChatAssistantService.ChatResult result = service.respond("陳大明昨天完成了哪些工作？", "MANAGER");
+
+        String yesterday = LocalDate.now().minusDays(1).format(java.time.format.DateTimeFormatter.ISO_LOCAL_DATE);
+        assertThat(result.status()).isEqualTo(ChatStatus.NO_DATA);
+        assertThat(searchRequest.getAllValues()).isNotEmpty().allSatisfy(request -> {
+            assertThat(request.getSimilarityThreshold()).isZero();
+            assertThat(request.getFilterExpression().toString()).contains("date").contains(yesterday);
+        });
+    }
+
+    @Test
     void developerWithNoMatchingDailyReportsKeepsTheVagueReplyAndDeniedStatus() {
         ChatAssistantService service = createService(
                 IntentCategory.DAILY_STATUS, mock(VectorStore.class), mock(VectorStore.class), mock(VectorStore.class));

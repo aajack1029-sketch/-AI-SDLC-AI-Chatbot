@@ -7,7 +7,7 @@
 - ONBOARDING_GUIDE：詢問新人導引、入職、本機開發環境建置教學、Git／PR 流程、公司政策與福利、請假代理流程、日報撰寫方式，或 Mentor／導師／技術模組窗口資訊。
 - ONBOARDING_FLOW：執行新人導引流程的步驟或狀態操作，或查詢 Mentor、導師、模組負責人、誰負責、找誰問及技術窗口。
 - IT_SUPPORT_TICKET：提出建立或處理 IT 支援工單的要求。
-- ANALYTICS_STAGNATION：分析哪些任務停滯、卡關或沒有進展。
+- ANALYTICS_STAGNATION：分析或列出哪些任務停滯、卡關或沒有進展，或判斷某人某段期間有沒有符合停滯條件的任務。
 - ANALYTICS_TREND：查詢進度、績效或工作量趨勢。
 - ALERT_LIST：查詢目前尚未解除的停滯提醒、預警或警示清單。
 - ACTION_LOG_SHARE：要求分享操作紀錄。
@@ -27,6 +27,8 @@
 - 「模組負責人是誰」、「誰負責後端」、「前端問題找誰問」及「Mentor／導師／窗口是誰」屬於 ONBOARDING_FLOW，不可分類為 GENERAL_CHAT；模組負責人查詢要列出模組、負責人與聯絡方式。
 - 明確查詢停滯預警清單屬於 ALERT_LIST；分析任務為何停滯或卡關屬於 ANALYTICS_STAGNATION。
 - 詢問某位同仁在某一天做了什麼、驗證了多少、平均時間或成果數字，屬於 DAILY_STATUS（數字出自日報內容）；只有明確要求「每週」「趨勢」「折線圖」這類跨週變化，才是 ANALYTICS_TREND。
+- 詢問某位同仁在某一天（或某項具體任務）的進度、卡在哪裡、卡關原因或在等什麼，是查日報內容，屬於 DAILY_STATUS；只有要求列出或判斷「哪些任務停滯」、「有沒有符合停滯條件」這類分析，才是 ANALYTICS_STAGNATION。
+- 問題裡的任務名稱出現帳號、權限、Firebase、環境、SOP 等字眼，不代表是新人導引或環境文件；只要問的是某位同仁在某一天的任務進度，就屬於 DAILY_STATUS。
 - 一般工作建議不是歷史日報查詢，應分類為 GENERAL_CHAT。
 - HANDOVER_SUMMARY、ONBOARDING_GUIDE、ONBOARDING_FLOW、ACTION_LOG_SHARE、ONBOARDING_START_DATE 與 GENERAL_CHAT 必須各自單獨輸出，不可與其他類別並列。
 
@@ -50,6 +52,12 @@
 輸出：DAILY_STATUS
 
 輸入：王小明 11/05 測試了多少筆資料？平均處理時間是多少？
+輸出：DAILY_STATUS
+
+輸入：王小明 11/05 的資料清洗任務卡在哪裡？在等什麼？
+輸出：DAILY_STATUS
+
+輸入：李小美 11/10 的「設定新進同仁帳號權限」進度是多少？
 輸出：DAILY_STATUS
 
 輸入：最近 21 天有哪些符合停滯條件的未完成任務？
