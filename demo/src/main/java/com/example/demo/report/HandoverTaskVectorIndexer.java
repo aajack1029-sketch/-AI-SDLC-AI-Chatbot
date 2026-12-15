@@ -18,9 +18,11 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /** Maintains a separate Qdrant index containing only delegated handover task fields. */
@@ -48,7 +50,13 @@ public class HandoverTaskVectorIndexer implements CommandLineRunner {
         for (DailyReportSqlRepository.TaskRow row : repository.findAllTaskRows()) {
             reports.computeIfAbsent(row.reportId(), ignored -> new ArrayList<>()).add(row);
         }
+        Set<String> alreadyIndexed = alreadyIndexedReportIds(reports.size());
+        int skipped = 0;
         for (List<DailyReportSqlRepository.TaskRow> report : reports.values()) {
+            if (alreadyIndexed.contains(report.get(0).reportId())) {
+                skipped++;
+                continue;
+            }
             try {
                 replaceReportProjection(report);
             } catch (HttpClientErrorException.TooManyRequests exception) {
@@ -58,6 +66,35 @@ public class HandoverTaskVectorIndexer implements CommandLineRunner {
                         report.get(0).reportId());
                 break;
             }
+        }
+        if (skipped > 0) {
+            log.info("交接任務向量索引：{} 份日報已存在，啟動時略過重新嵌入。", skipped);
+        }
+    }
+
+    /**
+     * One search finds the projections already in Qdrant so a restart does not re-embed every report
+     * and burn the daily embedding quota. Any failure falls back to indexing everything.
+     */
+    private Set<String> alreadyIndexedReportIds(int reportCount) {
+        try {
+            List<Document> existing = vectorStore.similaritySearch(SearchRequest.builder()
+                    .query("project_id task_name")
+                    .topK(reportCount + SEARCH_LIMIT)
+                    .similarityThreshold(0.0)
+                    .build());
+            Set<String> ids = new HashSet<>();
+            if (existing != null) {
+                for (Document document : existing) {
+                    if (document != null && document.getMetadata().get("report_id") instanceof String id) {
+                        ids.add(id);
+                    }
+                }
+            }
+            return ids;
+        } catch (RuntimeException exception) {
+            log.warn("無法查詢既有的交接任務向量，將重新索引全部日報：{}", exception.getMessage());
+            return Set.of();
         }
     }
 
