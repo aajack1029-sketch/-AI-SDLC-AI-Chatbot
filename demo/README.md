@@ -147,7 +147,7 @@ curl -X POST http://localhost:8080/api/v1/chat/query \
 常見連線問題：
 - 瀏覽器無法開啟前端：確認 `npm run dev` 正在執行，使用終端機顯示的網址，並確認 VS Code 已轉發 5173 埠。
 - CORS 錯誤：確認前端頁面的來源與 `@CrossOrigin` 設定一致；若使用不同來源（含協定、網域或埠），需更新允許來源。
-- API 回應服務錯誤：確認 Spring Boot 正在 8080 埠執行、Qdrant 正在 6334 埠執行，且已設定有效的 `GOOGLE_API_KEY`。
+- API 回應服務錯誤：確認 Spring Boot 正在 8080 埠執行、Qdrant 正在 6334 埠執行，且已設定有效的 Gemini API Key（步驟 2 的 `SPRING_AI_GOOGLE_GENAI_API_KEY` 與 `APP_EMBEDDING_API_KEY`；若使用自己建立的 `application.properties`，也可用 `GOOGLE_API_KEY`）。
 
 步驟 4：執行 Ground Truth 基準測試 (Benchmark Test)
 開啟第二個 PowerShell 視窗，執行自動化評測腳本：
