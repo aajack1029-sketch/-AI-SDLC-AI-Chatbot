@@ -419,15 +419,22 @@ public class ChatAssistantService {
         SearchRequest dailyReportsSearchRequest = buildDailyReportsSearchRequest(userQuery, userRole);
         ContextResult context = buildContext(intents, searchRequest, dailyReportsSearchRequest, userRole);
         if (context.text().isBlank()) {
+            boolean dailyReportsOnly = intents.contains(IntentCategory.DAILY_STATUS)
+                    && !intents.contains(IntentCategory.ENVIRONMENT_DOC)
+                    && !intents.contains(IntentCategory.GITHUB_SDLC);
+            // 主管看得到所有層級的日報，查不到就是真的沒有資料，直接說明（NO_DATA）；
+            // 員工維持模糊說法與 RBAC_DENIED，避免透露「有資料但你看不到」或「沒有這筆資料」。
+            if (dailyReportsOnly && "MANAGER".equalsIgnoreCase(userRole)) {
+                String noData = "資料庫中查無符合條件的日報紀錄，請確認日期、人名或專案名稱是否正確。";
+                rememberTurn(conversationId, userQuery, noData);
+                return new ChatResult(intents, noData, List.of(), ChatStatus.NO_DATA);
+            }
             String noResults = intents.contains(IntentCategory.ENVIRONMENT_DOC)
                     ? "在權威知識文件中未找到與您的問題相關的紀錄。"
                     : intents.contains(IntentCategory.GITHUB_SDLC)
                     ? "在 GitHub 紀錄中未找到與您的問題相關的資料。"
                     : "在您的權限範圍內未找到相關紀錄。";
             rememberTurn(conversationId, userQuery, noResults);
-            boolean dailyReportsOnly = intents.contains(IntentCategory.DAILY_STATUS)
-                    && !intents.contains(IntentCategory.ENVIRONMENT_DOC)
-                    && !intents.contains(IntentCategory.GITHUB_SDLC);
             return new ChatResult(intents, noResults,
                     dailyReportsOnly ? ChatStatus.RBAC_DENIED : ChatStatus.SUCCESS);
         }

@@ -35,6 +35,7 @@ type ChatStatus =
   | 'SUCCESS'
   | 'GUARDRAIL_BLOCKED'
   | 'RBAC_DENIED'
+  | 'NO_DATA'
   | 'VALIDATION_ERROR'
   | 'ERROR'
 
@@ -157,6 +158,11 @@ const chatStatusBadges: Record<
   RBAC_DENIED: {
     icon: '🔒',
     label: 'RBAC 權限不足（Layer 2 資料隔離）',
+    variant: 'warning',
+  },
+  NO_DATA: {
+    icon: 'ℹ️',
+    label: '查無符合條件的紀錄（非權限問題）',
     variant: 'warning',
   },
   VALIDATION_ERROR: {
