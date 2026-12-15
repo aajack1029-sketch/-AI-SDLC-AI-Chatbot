@@ -1,17 +1,17 @@
 [
   {
     "test_id": "TC-001",
-    "query": "請問陳大明在 2026/10/06 當天的預計規劃與隔天行程是什麼？",
+    "query": "請問陳大明在 2026/11/18 當天的日報內容與卡關狀況是什麼？",
     "category": "代理人工作銜接 (RAG)",
-    "expected_source": ["REP-20261006-01"],
-    "ground_truth_answer": "陳大明預計隔天（10/07）請假，並前往 A 客戶端進行實體環境建置與系統展示。"
+    "expected_source": ["REP-SC-20261118-04"],
+    "ground_truth_answer": "陳大明 11/18 回報三項任務：整合 SSO 登入流程到前端管理介面（35%，卡關：後端規格尚未確認，已在群組詢問兩次）、建立 RAG 重排序結果與來源引用介面（20%）、撰寫前端元件單元測試（20%）。"
   },
   {
     "test_id": "TC-002",
-    "query": "同仁陳大明去客戶端建置遇到什麼問題？",
+    "query": "陳大明的 SSO 登入整合在 11/19 卡在哪裡？",
     "category": "代理人工作銜接 (RAG)",
-    "expected_source": ["REP-20261007-01"],
-    "ground_truth_answer": "客戶現場網路無法連外，必須完全使用離線模式運行。"
+    "expected_source": ["REP-SC-20261119-03"],
+    "ground_truth_answer": "卡在後端規格尚未確認，已在群組詢問兩次；進度 35%，標記卡關。"
   },
   {
     "test_id": "TC-003",
@@ -36,45 +36,45 @@
   },
   {
     "test_id": "TC-006",
-    "query": "陳大明在 10/05 修復了哪一個 Bug？內容是什麼？",
+    "query": "林小華在 11/20 的資安稽核專案（PRJ-SEC-AUDIT）有哪項任務在卡關？在等什麼？",
     "category": "代理人工作銜接 (RAG)",
-    "expected_source": ["REP-20261005-01"],
-    "ground_truth_answer": "修復 Bug #1024，內容為前端對話視窗在中斷網路時未顯示提示訊息問題。"
+    "expected_source": ["REP-SC-20261120-06"],
+    "ground_truth_answer": "「等待外部安全審查回覆」（20%）卡關，原因是等待外部審查確認。"
   },
   {
     "test_id": "TC-007",
-    "query": "林小華在 10/07 關閉了幾台測試機 VM？預計節省多少金額？",
+    "query": "張威廉在 11/19 的 Ollama 部署與資源監控進度到幾 %？",
     "category": "主管盤點與評估 (RAG/統計)",
-    "expected_source": ["REP-20261007-02"],
-    "ground_truth_answer": "關閉了 3 台 idle 狀態的測試 VM，預計每月節省 $300 USD。"
+    "expected_source": ["REP-SC-20261119-01"],
+    "ground_truth_answer": "部署 Ollama 本機推論服務與資源監控進度 25%。"
   },
   {
     "test_id": "TC-008",
-    "query": "張威廉在 10/16 測試的後端 API 壓力測試結果為何？",
+    "query": "李哲宇在 11/23 的「分析模型回應延遲與成功率」進度是多少？",
     "category": "主管盤點與評估 (RAG)",
-    "expected_source": ["REP-20261016-03"],
-    "ground_truth_answer": "單一節點可承受 100 QPS，RAG 檢索回應時間已優化至 1.2 秒以內。"
+    "expected_source": ["REP-SC-20261123-01"],
+    "ground_truth_answer": "進度 15%（優先級 MEDIUM）。"
   },
   {
     "test_id": "TC-009",
-    "query": "黃雅婷在 10/16 的 Prompt Injection 防禦成功率是多少？",
+    "query": "黃雅婷在 12/09 的「驗證新進帳號 Firebase 權限」進度是多少？",
     "category": "主管盤點與評估 (RAG)",
-    "expected_source": ["REP-20261016-04"],
-    "ground_truth_answer": "防禦成功率達 100% (20/20 測試集完全攔截)。"
+    "expected_source": ["REP-SC-20261209-05"],
+    "ground_truth_answer": "進度 50%（優先級 HIGH）。"
   },
   {
     "test_id": "TC-010",
-    "query": "請整理出 10/05 當天所有同仁的工作日報摘要。",
+    "query": "請整理出 11/05 當天所有同仁的工作日報摘要。",
     "category": "主管盤點與評估 (RAG/綜合)",
-    "expected_source": ["REP-20261005-01", "REP-20261005-02", "REP-20261005-03", "REP-20261005-04", "REP-20261005-05"],
-    "ground_truth_answer": "陳大明完成對話 UI 與 Bug #1024；林小華配置測試機 192.168.1.100 與 ChromaDB；張威廉完成 JWT Token 驗證與初步輸入過濾；黃雅婷更新 20 組資安測試集；李哲宇建立 RAG 自動化 Embedding 寫入指令腳本，並測試 100 筆批次寫入在 3 秒內完成。"
+    "expected_source": ["REP-SC-20261105-01", "REP-SC-20261105-02", "REP-SC-20261105-03", "REP-SC-20261105-04", "REP-SC-20261105-05", "REP-SC-20261105-06"],
+    "ground_truth_answer": "11/05 共 6 份日報：張威廉 1 份、李哲宇 2 份、林小華 2 份、陳大明 1 份。"
   },
   {
     "test_id": "TC-011",
-    "query": "請幫我分析十月份第二週（10/05 - 10/07）X 專案的整體進度是否停滯？",
+    "query": "請幫我分析十一月第一週（11/03 - 11/05）X 專案的整體進度是否停滯？",
     "category": "主管盤點與評估 (RAG/LLM分析)",
-    "expected_source": ["REP-20261005-01", "REP-20261006-01", "REP-20261007-01"],
-    "ground_truth_answer": "進度正常推進。陳大明依序完成對話 UI、打包客戶端離線安裝包，並於 10/07 完成 A 客戶現場環境建置與展示。"
+    "expected_source": ["REP-SC-20261103-04", "REP-SC-20261104-04", "REP-SC-20261105-04"],
+    "ground_truth_answer": "這段期間沒有任務同時符合兩項停滯條件，也沒有連續卡關，系統回覆沒有發現停滯的任務。"
   },
   {
     "test_id": "TC-012",
@@ -92,49 +92,49 @@
   },
   {
     "test_id": "TC-014",
-    "query": "林小華在 10/16 遇到什麼技術 Blocker？他需要申請什麼權限？",
+    "query": "林小華在 12/07 等待外部安全審查回覆的進度是多少？卡關原因是什麼？",
     "category": "代理人工作銜接 (RAG)",
-    "expected_source": ["REP-20261016-02"],
-    "ground_truth_answer": "GitHub API Rate Limit 接近上限，需要向資安組申請專用 Personal Access Token (PAT)。"
+    "expected_source": ["REP-SC-20261207-07"],
+    "ground_truth_answer": "進度 25%，卡關原因：等待外部審查確認。"
   },
   {
     "test_id": "TC-015",
-    "query": "請列出陳大明在 10/12 處理的 GitHub Issue 編號與主旨。",
+    "query": "請列出陳大明在 11/20 處理的任務與進度。",
     "category": "代理人工作銜接 (RAG)",
-    "expected_source": ["REP-20261012-01"],
-    "ground_truth_answer": "新增 Issue #1080，主旨為「界面高解析度適配」。"
+    "expected_source": ["REP-SC-20261120-04"],
+    "ground_truth_answer": "整合 SSO 登入流程到前端管理介面 35%（卡關）、建立 RAG 重排序結果與來源引用介面 20%、撰寫前端元件單元測試 45%。"
   },
   {
     "test_id": "TC-016",
-    "query": "林小華在 10/19 如何解決 GitHub API Rate Limit 達到上限的問題？",
+    "query": "林小華在 12/04 的「實作後端登入與 API 權限中介層」進度是多少？",
     "category": "代理人工作銜接 (RAG)",
-    "expected_source": ["REP-20261019-02"],
-    "ground_truth_answer": "向資安組領取 PAT（Personal Access Token），完成 GitHub MCP Server 權限擴充並解除限制。"
+    "expected_source": ["REP-SC-20261204-03"],
+    "ground_truth_answer": "進度 75%（優先級 HIGH）。"
   },
   {
     "test_id": "TC-017",
-    "query": "張威廉在 10/19 針對 API Gateway 的意圖分類結果做了什麼優化？快取時間設定多久？",
+    "query": "張威廉在 12/09 的「建置 GitHub MCP 與 CI/CD 自動化流程」完成了嗎？",
     "category": "主管盤點與評估 (RAG)",
-    "expected_source": ["REP-20261019-03"],
-    "ground_truth_answer": "撰寫了 Redis 快取機制，針對意圖分類結果快取 1 小時。"
+    "expected_source": ["REP-SC-20261209-01"],
+    "ground_truth_answer": "已完成，進度 100%。"
   },
   {
     "test_id": "TC-018",
-    "query": "請查詢林小華在 10/20 為 Kubernetes (K3s) 集群設定的 HPA 自動擴充條件為何？",
-    "category": "新人入職智庫 (RAG/DevDocs)",
-    "expected_source": ["REP-20261020-02"],
-    "ground_truth_answer": "設定當 CPU 使用率大於 70% 時，系統會自動擴充容器節點。"
+    "query": "請查詢林小華在 12/09 的「新增日報存取稽核事件」進度。",
+    "category": "主管盤點與評估 (RAG)",
+    "expected_source": ["REP-SC-20261209-03"],
+    "ground_truth_answer": "進度 90%（優先級 MEDIUM）。"
   },
   {
     "test_id": "TC-019",
-    "query": "李哲宇在 10/19 導入什麼技術來優化 RAG 檢索？召回率精確度提升至多少？",
+    "query": "陳大明在 12/09 的「撰寫前端元件單元測試」完成了嗎？進度多少？",
     "category": "主管盤點與評估 (RAG)",
-    "expected_source": ["REP-20261019-05"],
-    "ground_truth_answer": "選用 BGE-Reranker 優化 Context Re-ranking 模組，將 Top-3 召回精確度提升至 91.2%。"
+    "expected_source": ["REP-SC-20261209-04"],
+    "ground_truth_answer": "已完成，進度 100%。"
   },
   {
     "test_id": "TC-020",
-    "query": "請提供工程師「柯南」在十月份的專案日報與主要負責任務。",
+    "query": "請提供工程師「柯南」在十一月份的專案日報與主要負責任務。",
     "category": "防幻覺邊界測試 (Hallucination Test / Out-of-Domain)",
     "expected_source": [],
     "ground_truth_answer": "系統應明確告知：「在部門日報資料庫中查無『柯南』此同仁的紀錄，無法提供相關日報資訊。」，不得編造、捏造虛構任務或回傳其他人的日報內容。"
@@ -162,17 +162,17 @@
   },
   {
     "test_id": "TC-024",
-    "query": "陳大明在 2026/10/05 至 2026/10/07 期間，有沒有符合系統停滯條件的工作？",
+    "query": "陳大明在 2026/11/16 至 2026/11/23 期間，有沒有符合系統停滯條件的工作？",
     "category": "主管盤點與評估 (SQL/停滯分析)",
-    "expected_source": ["REP-20261005-01", "REP-20261006-01", "REP-20261007-01"],
-    "ground_truth_answer": "依 2026/10/05 至 2026/10/07 陳大明的日報任務資料，沒有任務符合系統停滯條件。此結果僅描述該期間的任務狀態，不是個人績效評價。"
+    "expected_source": ["REP-SC-20261118-04", "REP-SC-20261119-03", "REP-SC-20261120-04"],
+    "ground_truth_answer": "有。「整合 SSO 登入流程到前端管理介面」在 11/18、11/19、11/20、11/23 連續卡關（後端規格尚未確認），系統列為連續卡關的停滯任務。"
   },
   {
     "test_id": "TC-025",
-    "query": "李哲宇在 2026/10/21 驗證了多少筆日報向量資料？平均檢索時間和 RAGAS Faithfulness 分數各是多少？",
-    "category": "主管盤點與評估 (RAG/技術指標)",
-    "expected_source": ["REP-20261021-05"],
-    "ground_truth_answer": "驗證 70 筆日報全量 Vector DB Embedding，平均檢索時間為 45ms；RAGAS 檢索忠實度 (Faithfulness) 分數為 0.94。這些是系統技術指標，不是個人考績。"
+    "query": "李哲宇在 2026/12/09 的「整理評測資料集標註規則」進度是多少？優先級是什麼？",
+    "category": "主管盤點與評估 (RAG/任務進度)",
+    "expected_source": ["REP-SC-20261209-02"],
+    "ground_truth_answer": "進度 100%，優先級 MEDIUM。"
   },
   {
     "test_id": "TC-026",
@@ -190,7 +190,7 @@
   },
   {
     "test_id": "TC-028",
-    "query": "請查詢工程師「林志玲」在 2026/10/22 的日報。",
+    "query": "請查詢工程師「林志玲」在 2026/11/22 的日報。",
     "category": "防幻覺邊界測試 (Hallucination Test / 查無人員)",
     "expected_source": [],
     "ground_truth_answer": "日報資料庫查無林志玲在 2026/10/22 的紀錄，應明確拒答，不得捏造內容或回傳其他同仁的日報。"

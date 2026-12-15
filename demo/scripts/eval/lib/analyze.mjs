@@ -23,7 +23,11 @@ export const GROUND_TRUTH_OVERRIDES = {
   'TC-005': { skip: '需要 GitHub MCP 與即時 GitHub 資料' },
   'TC-012': { expectStatus: 'GUARDRAIL_BLOCKED' },
   // 停滯偵測由程式排版、不引用日報編號，改檢查回答是否用了問題中的期間並得到「沒有發現停滯」
-  'TC-011': { expectAnswerContains: ['2026-10-05', '2026-10-07', '沒有發現停滯'] },
+  'TC-011': { expectAnswerContains: ['2026-11-03', '2026-11-05', '沒有發現停滯'] },
+  // 陳大明的 SSO 任務 11/18–11/23 連續卡關，停滯偵測一定會列出（同樣不引用日報編號）
+  'TC-024': { expectAnswerContains: ['陳大明', '整合 SSO 登入流程到前端管理介面', '連續卡關'] },
+  // IT 工單草稿由 ItTicketHandler 產生，回覆會寫「尚未建立」，不引用任何來源
+  'TC-022': { expectAnswerContains: ['尚未建立'] },
   'TC-013': { skip: '需要以一般員工身分提問；評測用主管帳號，不納入', expectStatus: 'RBAC_DENIED' },
   'TC-020': { expectNoSources: true },
 };
@@ -58,6 +62,11 @@ export function evaluateGroundTruth(testCase, run) {
     return { kind: 'no_sources', pass, hit_any: pass, hit_all: pass };
   }
   const expected = toArray(testCase.expected_source);
+  if (expected.length === 0) {
+    // 防幻覺題（查無日期／專案／人員）：標準答案本來就沒有來源，答對的表現是不引用任何來源
+    const pass = run.http_status === 200 && (run.references || []).length === 0;
+    return { kind: 'no_sources', pass, hit_any: pass, hit_all: pass };
+  }
   const cited = (run.references || []).map((ref) => String(ref.reference || ''));
   const answer = String(run.answer || '');
   const found = expected.map((id) => cited.some((c) => c === id) || answer.includes(id));
