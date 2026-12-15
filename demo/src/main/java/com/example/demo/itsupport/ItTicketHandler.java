@@ -42,6 +42,11 @@ public class ItTicketHandler {
     static final String ACTION_TYPE = "IT_TICKET";
     private static final Logger LOG = LoggerFactory.getLogger(ItTicketHandler.class);
 
+    static final String PROCESS_ANSWER = """
+            不會立刻建立。我會先整理成「IT 工單草稿」，畫面標示「尚未建立」，只有你在同一個對話中回覆「確認建立」（或按確認卡片）才會正式建立；\
+            回覆「取消」或超過 10 分鐘沒有確認，都不會建立任何工單。每次提出、確認、取消、逾時都會寫入操作紀錄。
+            要開工單請直接說，例如：「開 IT 工單：筆電無法連上公司 VPN」。""";
+
     static final Duration DRAFT_TTL = Duration.ofMinutes(10);
     private static final int MIN_DESCRIPTION_LENGTH = 4;
 
@@ -130,6 +135,9 @@ public class ItTicketHandler {
         if (ItTicketRules.isConfirmation(userQuery) || ItTicketRules.isCancellation(userQuery)) {
             return new Reply("目前沒有待確認的 IT 工單（草稿可能已過期）。需要的話請重新說明問題。",
                     ChatStatus.VALIDATION_ERROR);
+        }
+        if (ItTicketRules.isProcessQuestion(userQuery)) {
+            return new Reply(PROCESS_ANSWER, ChatStatus.SUCCESS);
         }
         return propose(key, email, role, userQuery);
     }

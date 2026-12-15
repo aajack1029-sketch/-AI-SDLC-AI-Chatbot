@@ -11,6 +11,9 @@ public final class ItTicketRules {
             "(?:開|建立|提交|申請|新增|送出?|填|提)\\s*.{0,4}?(?:it|資訊)\\s*(?:支援|報修)?\\s*(?:工單|ticket)"
                     + "|(?:it|資訊)\\s*(?:工單|ticket)\\s*(?:一張|申請)?"
                     + "|(?:報修|找\\s*it\\s*(?:協助|幫忙)|聯絡\\s*it)");
+    private static final Pattern QUESTION = Pattern.compile("[?？]|嗎|是否|會不會|能不能|怎麼|如何|什麼|何時|多久|為什麼");
+    private static final Pattern ACTION_LEAD = Pattern.compile(
+            "^(?:請|麻煩|幫我|幫忙|我要|我想|我需要|想要|可以)?\\s*(?:開|建立|提交|申請|新增|送出?|填|提)");
     private static final Pattern CONFIRM = Pattern.compile("^(?:確認建立|確定建立|確認送出|確認)$");
     private static final Pattern CANCEL = Pattern.compile("^(?:取消建立|取消|不用了|算了|不要建立)$");
 
@@ -24,6 +27,21 @@ public final class ItTicketRules {
         String normalized = userQuery.toLowerCase(Locale.ROOT);
         // 「交接工單」是 GitHub 交接 Issue 流程，不是 IT 工單。
         return !normalized.contains("交接") && REQUEST.matcher(normalized).find();
+    }
+
+    /**
+     * 詢問工單流程的問句（例如「IT 工單草稿會立刻建立嗎？」）：有疑問字眼、沒有「冒號 + 問題描述」，
+     * 也不是以「開／建立／申請…」這類動作開頭。這種句子要回答流程，不能直接產生工單草稿。
+     */
+    public static boolean isProcessQuestion(String userQuery) {
+        if (userQuery == null) {
+            return false;
+        }
+        String text = userQuery.trim();
+        if (text.contains("：") || text.contains(":")) {
+            return false;
+        }
+        return QUESTION.matcher(text).find() && !ACTION_LEAD.matcher(text).find();
     }
 
     public static boolean isConfirmation(String userQuery) {
