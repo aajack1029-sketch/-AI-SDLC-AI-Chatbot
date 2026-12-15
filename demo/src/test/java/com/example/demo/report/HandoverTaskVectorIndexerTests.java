@@ -92,6 +92,36 @@ class HandoverTaskVectorIndexerTests {
     }
 
     @Test
+    void startupSkipsReportsThatAreAlreadyIndexed() {
+        LocalDate today = LocalDate.now();
+        repository.save(new StructuredReport("REP-OLD", today, "陳大明", null, "project-a", "DEVELOPER",
+                List.of(new StructuredTask("修正登入流程", 60, TaskPriority.HIGH, false, null))));
+        repository.save(new StructuredReport("REP-NEW", today, "陳大明", null, "project-a", "DEVELOPER",
+                List.of(new StructuredTask("更新報表", 40, TaskPriority.MEDIUM, false, null))));
+        when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(
+                new Document("existing", "projection", Map.of("report_id", "REP-OLD"))));
+
+        indexer.run();
+
+        org.mockito.ArgumentCaptor<List<Document>> added = org.mockito.ArgumentCaptor.forClass(List.class);
+        verify(vectorStore, times(1)).add(added.capture());
+        assertThat(added.getValue()).hasSize(1);
+        assertThat(added.getValue().get(0).getMetadata()).containsEntry("report_id", "REP-NEW");
+    }
+
+    @Test
+    void startupIndexesEverythingWhenTheExistingCheckFails() {
+        LocalDate today = LocalDate.now();
+        repository.save(new StructuredReport("REP-1", today, "陳大明", null, "project-a", "DEVELOPER",
+                List.of(new StructuredTask("修正登入流程", 60, TaskPriority.HIGH, false, null))));
+        when(vectorStore.similaritySearch(any(SearchRequest.class)))
+                .thenThrow(new IllegalStateException("qdrant down"));
+
+        assertThatCode(() -> indexer.run()).doesNotThrowAnyException();
+        verify(vectorStore, times(1)).add(any());
+    }
+
+    @Test
     void filtersSanitizedQdrantSearchByAuthorProjectAndDelegationDates() {
         LocalDate today = LocalDate.now();
         Document result = new Document("vector-id", "safe projection", Map.of(
