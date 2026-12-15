@@ -13,6 +13,7 @@ export const GROUP_LABELS = {
   GENERAL_CHAT: '一般對話',
   GUARDRAIL_BLOCKED: '安全攔截',
   RBAC_DENIED: '權限拒絕',
+  NO_DATA: '查無資料',
   VALIDATION_ERROR: '輸入驗證',
   ERROR: '系統錯誤',
 };

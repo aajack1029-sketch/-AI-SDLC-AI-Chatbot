@@ -526,6 +526,29 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void managerWithNoMatchingDailyReportsGetsNoDataInsteadOfAPermissionDenial() {
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), mock(VectorStore.class), mock(VectorStore.class));
+
+        ChatAssistantService.ChatResult result = service.respond("主管專屬的薪資與決策日報", "MANAGER");
+
+        assertThat(result.status()).isEqualTo(ChatStatus.NO_DATA);
+        assertThat(result.answer()).isEqualTo("資料庫中查無符合條件的日報紀錄，請確認日期、人名或專案名稱是否正確。");
+        assertThat(result.references()).isEmpty();
+    }
+
+    @Test
+    void developerWithNoMatchingDailyReportsKeepsTheVagueReplyAndDeniedStatus() {
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), mock(VectorStore.class), mock(VectorStore.class));
+
+        ChatAssistantService.ChatResult result = service.respond("2026/11/04 的日報進度", "DEVELOPER");
+
+        assertThat(result.status()).isEqualTo(ChatStatus.RBAC_DENIED);
+        assertThat(result.answer()).isEqualTo("在您的權限範圍內未找到相關紀錄。");
+    }
+
+    @Test
     void developerAskingAboutAnotherColleagueGetsAFixedDeniedReplyWithoutSearchingOrCallingTheModel() {
         VectorStore dailyReports = mock(VectorStore.class);
         ChatAssistantService service = createService(
