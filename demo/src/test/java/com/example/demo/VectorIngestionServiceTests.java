@@ -349,6 +349,41 @@ class VectorIngestionServiceTests {
                 "林小華".equals(documents.get(0).getMetadata().get("author"))));
     }
 
+    private static org.springframework.web.client.HttpClientErrorException tooManyRequests() {
+        return org.springframework.web.client.HttpClientErrorException.create(
+                HttpStatus.TOO_MANY_REQUESTS, "Too Many Requests", HttpHeaders.EMPTY,
+                new byte[0], StandardCharsets.UTF_8);
+    }
+
+    @Test
+    void writesSimulatedReportsInSmallBatchesAndRetriesWhenRateLimited() {
+        VectorStore reports = mock(VectorStore.class);
+        doThrow(tooManyRequests()).doNothing().when(reports).add(any());
+        VectorIngestionService service = new VectorIngestionService(
+                mock(VectorStore.class), reports, new ObjectMapper().findAndRegisterModules(),
+                chatClientBuilder(), true, 0);
+        service.setPacingMillis(0, 0);
+
+        assertThatCode(() -> service.run()).doesNotThrowAnyException();
+
+        // 162 筆、每批 10 筆 = 17 批；第一批被限流重試一次，所以共 18 次呼叫
+        verify(reports, times(18)).add(argThat(documents -> documents.size() <= 10));
+    }
+
+    @Test
+    void givesUpAfterRepeatedRateLimitsWithoutFailingStartup() {
+        VectorStore reports = mock(VectorStore.class);
+        doThrow(tooManyRequests()).when(reports).add(any());
+        VectorIngestionService service = new VectorIngestionService(
+                mock(VectorStore.class), reports, new ObjectMapper().findAndRegisterModules(),
+                chatClientBuilder(), true, 0);
+        service.setPacingMillis(0, 0);
+
+        assertThatCode(() -> service.run()).doesNotThrowAnyException();
+
+        verify(reports, times(6)).add(any());
+    }
+
     private static ChatClient.Builder chatClientBuilder() {
         return chatClientBuilder(mock(ChatClient.class));
     }

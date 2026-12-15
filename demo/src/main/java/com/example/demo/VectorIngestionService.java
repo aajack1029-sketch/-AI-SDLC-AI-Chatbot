@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.document.Document;
+import org.springframework.ai.vectorstore.SearchRequest;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,6 +27,7 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -41,6 +43,12 @@ public class VectorIngestionService implements CommandLineRunner {
     private final int ingestionLimit;
     private ReportTaskRecorder taskRecorder;
 
+    /** Gemini 免費額度約每分鐘 100 次 Embedding：日報分小批寫入，每批之間停一下，被限流時等待後重試。 */
+    private static final int EMBEDDING_BATCH_SIZE = 10;
+    private static final int MAX_ATTEMPTS_PER_BATCH = 6;
+    private long retryWaitMillis = 20_000;
+    private long batchPauseMillis = 6_000;
+
     public VectorIngestionService(
             @Qualifier("knowledgeDocsVectorStore") VectorStore knowledgeDocsVectorStore,
             @Qualifier("dailyReportsVectorStore") VectorStore dailyReportsVectorStore,
@@ -54,6 +62,12 @@ public class VectorIngestionService implements CommandLineRunner {
         this.chatClient = chatClientBuilder.build();
         this.ingestionEnabled = ingestionEnabled;
         this.ingestionLimit = ingestionLimit;
+    }
+
+    /** 測試用：把等待時間縮短 (正式環境使用預設值)。 */
+    void setPacingMillis(long retryWaitMillis, long batchPauseMillis) {
+        this.retryWaitMillis = retryWaitMillis;
+        this.batchPauseMillis = batchPauseMillis;
     }
 
     /** 選擇性注入：有的話，新增日報時會同步把任務寫入 SQL。 */
@@ -241,12 +255,84 @@ public class VectorIngestionService implements CommandLineRunner {
                 return new Document(documentUuid, report.searchableContent(), metadata);
             }).collect(Collectors.toList());
 
-            dailyReportsVectorStore.add(documents);
-            log.info("成功寫入 {} 筆模擬公司日報至 Qdrant 向量資料庫", documents.size());
+            List<Document> missing = withoutExistingDocuments(documents);
+            if (missing.isEmpty()) {
+                log.info("Qdrant 已有全部 {} 筆模擬公司日報，略過匯入", documents.size());
+            } else {
+                int written = addInBatches(missing);
+                if (written == missing.size()) {
+                    log.info("成功寫入 {} 筆模擬公司日報至 Qdrant 向量資料庫 (共 {} 筆)",
+                            written, documents.size());
+                } else {
+                    log.error("模擬公司日報只寫入 {}/{} 筆：Embedding 額度持續不足，語意檢索會缺資料。"
+                            + "請稍等一分鐘後重新啟動後端再匯入剩下的。", written, missing.size());
+                }
+            }
         } catch (HttpClientErrorException.TooManyRequests exception) {
             log.warn(
                     "Embedding quota reached during startup vector ingestion; remaining documents were skipped. "
                             + "The backend will continue, but semantic search may be incomplete.");
+        }
+    }
+
+    /** 只回傳 Qdrant 裡還沒有的日報 (以固定的文件 ID 比對)；查詢本身失敗時視為全部都沒有。 */
+    private List<Document> withoutExistingDocuments(List<Document> documents) {
+        try {
+            Set<String> existing = dailyReportsVectorStore.similaritySearch(SearchRequest.builder()
+                            .query("日報")
+                            .topK(documents.size() + 50)
+                            .similarityThreshold(0.0)
+                            .build())
+                    .stream()
+                    .map(Document::getId)
+                    .collect(Collectors.toSet());
+            return documents.stream().filter(document -> !existing.contains(document.getId())).toList();
+        } catch (RuntimeException exception) {
+            log.warn("無法確認 Qdrant 已有哪些日報，將全部重新寫入：{}", exception.getMessage());
+            return documents;
+        }
+    }
+
+    /** 小批寫入；某批被限流 (429) 就等一下重試，超過次數才放棄。回傳實際寫入的筆數。 */
+    private int addInBatches(List<Document> documents) {
+        int written = 0;
+        for (int from = 0; from < documents.size(); from += EMBEDDING_BATCH_SIZE) {
+            List<Document> batch = documents.subList(from, Math.min(from + EMBEDDING_BATCH_SIZE, documents.size()));
+            boolean added = false;
+            for (int attempt = 1; attempt <= MAX_ATTEMPTS_PER_BATCH && !added; attempt++) {
+                try {
+                    dailyReportsVectorStore.add(batch);
+                    added = true;
+                } catch (HttpClientErrorException.TooManyRequests exception) {
+                    log.warn("寫入日報時 Embedding 被限流 (第 {}/{} 次)，等待後重試",
+                            attempt, MAX_ATTEMPTS_PER_BATCH);
+                    if (attempt < MAX_ATTEMPTS_PER_BATCH && !pause(retryWaitMillis)) {
+                        return written;
+                    }
+                }
+            }
+            if (!added) {
+                return written;
+            }
+            written += batch.size();
+            if (from + EMBEDDING_BATCH_SIZE < documents.size() && !pause(batchPauseMillis)) {
+                return written;
+            }
+        }
+        return written;
+    }
+
+    /** 等待指定毫秒；被中斷時回傳 false，呼叫端應停止。 */
+    private static boolean pause(long millis) {
+        if (millis <= 0) {
+            return true;
+        }
+        try {
+            Thread.sleep(millis);
+            return true;
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
         }
     }
 
