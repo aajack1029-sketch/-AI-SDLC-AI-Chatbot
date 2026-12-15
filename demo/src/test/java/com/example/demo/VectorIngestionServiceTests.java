@@ -135,14 +135,17 @@ class VectorIngestionServiceTests {
                 chatClientBuilder(),
                 true,
                 0);
+        service.setPacingMillis(0, 0);
 
         service.run();
 
+        // 日報分小批寫入，所以把每一批收集起來再合併檢查
         org.mockito.ArgumentCaptor<List<Document>> added =
                 org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(dailyReportsVectorStore).add(added.capture());
-        assertThat(added.getValue()).hasSize(162);
-        Document dailyReport = added.getValue().stream()
+        verify(dailyReportsVectorStore, atLeastOnce()).add(added.capture());
+        List<Document> allAdded = added.getAllValues().stream().flatMap(List::stream).toList();
+        assertThat(allAdded).hasSize(162);
+        Document dailyReport = allAdded.stream()
                 .filter(document -> "REP-SC-20261209-07"
                         .equals(document.getMetadata().get("report_id")))
                 .findFirst().orElseThrow();
