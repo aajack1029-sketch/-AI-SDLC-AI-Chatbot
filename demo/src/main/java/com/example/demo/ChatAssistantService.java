@@ -709,10 +709,21 @@ public class ChatAssistantService {
             // 不能退回語意檢索，否則會拿別天的日報冒充「昨天」。
             day = QueryDates.relativeDay(query, today);
         }
+        // 「所有同仁」類問題不能只留一位；其餘問題只在問句恰好指名一位同仁時才加作者條件
+        String namedAuthor = broad ? null : singleNamedAuthor(query);
+        if (day.isEmpty() && namedAuthor != null) {
+            // 指名同仁 + 一個明確日期 (例如「林小華 12/04 的進度」)：同一人同一天最多兩份日報，
+            // 用作者與日期精確篩選，不能靠語意相似度，否則同一人別天的日報會混進來
+            day = QueryDates.singleDate(query, today);
+        }
         if (day.isPresent()) {
             // 「某一天」：直接用日期篩選，不再靠語意相似度 (日報內容跟問句不像也要拿到)
             accessFilter = expressions.and(accessFilter,
                     expressions.eq("date", day.get().format(DateTimeFormatter.ISO_LOCAL_DATE)));
+            if (namedAuthor != null && !"DEVELOPER".equalsIgnoreCase(userRole)) {
+                // 員工的檢索已限定只能看自己的日報 (上面的 author 條件)，這裡只處理主管
+                accessFilter = expressions.and(accessFilter, expressions.eq("author", namedAuthor));
+            }
             threshold = 0.0;
         }
         return SearchRequest.builder()
@@ -721,6 +732,19 @@ public class ChatAssistantService {
                 .similarityThreshold(threshold)
                 .filterExpression(accessFilter.build())
                 .build();
+    }
+
+    /** 問句裡恰好出現一位已知同仁的名字時回傳那位；沒有、或同時指名多位 (或查不到作者清單) 回傳 null。 */
+    private String singleNamedAuthor(String query) {
+        if (dailyReportRepository == null || !StringUtils.hasText(query)) {
+            return null;
+        }
+        List<String> mentioned = dailyReportRepository.findAuthors().stream()
+                .filter(StringUtils::hasText)
+                .filter(query::contains)
+                .distinct()
+                .toList();
+        return mentioned.size() == 1 ? mentioned.get(0) : null;
     }
 
     private ChatResult summarizeLatestTeamProgress() {

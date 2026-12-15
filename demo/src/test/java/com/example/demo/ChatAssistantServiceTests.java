@@ -555,6 +555,83 @@ class ChatAssistantServiceTests {
         });
     }
 
+    private ChatAssistantService serviceWithAuthors(VectorStore dailyReports, String... authors) {
+        ChatAssistantService service = createService(
+                IntentCategory.DAILY_STATUS, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+        com.example.demo.report.DailyReportSqlRepository reports =
+                mock(com.example.demo.report.DailyReportSqlRepository.class);
+        when(reports.findAuthors()).thenReturn(java.util.List.of(authors));
+        service.setDailyReportRepository(reports);
+        return service;
+    }
+
+    @Test
+    void namedPersonWithOneExplicitDateFiltersByThatAuthorAndDayAndReturnsNoDataWhenMissing() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        org.mockito.ArgumentCaptor<SearchRequest> searchRequest = forClass(SearchRequest.class);
+        when(dailyReports.similaritySearch(searchRequest.capture())).thenReturn(List.of());
+        ChatAssistantService service = serviceWithAuthors(dailyReports, "陳大明", "林小華");
+
+        ChatAssistantService.ChatResult result =
+                service.respond("請提供陳大明 2026/09/01 的日報與當日任務進度。", "MANAGER");
+
+        assertThat(result.status()).isEqualTo(ChatStatus.NO_DATA);
+        assertThat(searchRequest.getAllValues()).isNotEmpty().allSatisfy(request -> {
+            assertThat(request.getSimilarityThreshold()).isZero();
+            assertThat(request.getFilterExpression().toString())
+                    .contains("date", "2026-09-01", "author", "陳大明");
+        });
+    }
+
+    @Test
+    void namedPersonWithoutADateKeepsTheSemanticSearch() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        org.mockito.ArgumentCaptor<SearchRequest> searchRequest = forClass(SearchRequest.class);
+        when(dailyReports.similaritySearch(searchRequest.capture())).thenReturn(List.of());
+        ChatAssistantService service = serviceWithAuthors(dailyReports, "陳大明", "林小華");
+
+        service.respond("陳大明最近的 SSO 登入整合進度如何？", "MANAGER");
+
+        assertThat(searchRequest.getAllValues()).isNotEmpty().allSatisfy(request -> {
+            assertThat(request.getSimilarityThreshold()).isEqualTo(0.55);
+            assertThat(request.getFilterExpression().toString()).doesNotContain("date", "陳大明");
+        });
+    }
+
+    @Test
+    void twoNamedPeopleWithOneDateAreNotNarrowedToASingleAuthor() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        org.mockito.ArgumentCaptor<SearchRequest> searchRequest = forClass(SearchRequest.class);
+        when(dailyReports.similaritySearch(searchRequest.capture())).thenReturn(List.of());
+        ChatAssistantService service = serviceWithAuthors(dailyReports, "陳大明", "林小華");
+
+        service.respond("陳大明和林小華在 2026/11/18 的進度分別是多少？", "MANAGER");
+
+        assertThat(searchRequest.getAllValues()).isNotEmpty().allSatisfy(request -> {
+            assertThat(request.getSimilarityThreshold()).isEqualTo(0.55);
+            assertThat(request.getFilterExpression().toString()).doesNotContain("陳大明", "林小華", "2026-11-18");
+        });
+    }
+
+    @Test
+    void developerAskingAboutThemselvesOnADayStaysLimitedToTheirOwnAuthor() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        org.mockito.ArgumentCaptor<SearchRequest> searchRequest = forClass(SearchRequest.class);
+        when(dailyReports.similaritySearch(searchRequest.capture())).thenReturn(List.of());
+        ChatAssistantService service = serviceWithAuthors(dailyReports, "陳大明", "林小華");
+        AuthorResolver authorResolver = mock(AuthorResolver.class);
+        when(authorResolver.resolve(any())).thenReturn(java.util.Optional.of("林小華"));
+        service.setAuthorResolver(authorResolver);
+
+        service.respond("林小華在 2026/12/04 的進度是多少？", "DEVELOPER");
+
+        assertThat(searchRequest.getAllValues()).isNotEmpty().allSatisfy(request -> {
+            String filter = request.getFilterExpression().toString();
+            assertThat(request.getSimilarityThreshold()).isZero();
+            assertThat(filter).contains("date", "2026-12-04", "林小華").doesNotContain("陳大明");
+        });
+    }
+
     @Test
     void personDayProgressQuestionGoesToDailyReportsEvenWhenTheClassifierWouldSayOnboarding() {
         VectorStore dailyReports = mock(VectorStore.class);
