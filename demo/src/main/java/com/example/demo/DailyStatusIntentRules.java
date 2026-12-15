@@ -1,5 +1,7 @@
 package com.example.demo;
 
+import java.time.LocalDate;
+import java.util.List;
 import java.util.regex.Pattern;
 
 /** Unambiguous team-wide daily-report and progress requests do not need LLM classification. */
@@ -14,7 +16,26 @@ public final class DailyStatusIntentRules {
                     + "|(?:工作|任務)?(?:進度|完成度).{0,16}"
                     + "(?:各位|同仁|全員|全體|所有|團隊|部門|大家)");
 
+    private static final Pattern PROGRESS_WORDS = Pattern.compile(
+            "進度|完成了嗎|完成了沒|做完了嗎|卡在|卡關|優先級|做了什麼|完成什麼|完成了哪些");
+
     private DailyStatusIntentRules() {}
+
+    /**
+     * 「某位已知同仁 + 明確日期（含昨天／今天／前天）+ 進度或卡關」：問的是日報裡記錄的任務進度，
+     * 不論任務名稱裡有沒有帳號、權限、Firebase 這類字眼，都直接當作日報查詢，不交給關鍵字或 LLM 猜。
+     */
+    public static boolean isPersonDayProgressRequest(String query, List<String> authors, LocalDate today) {
+        if (query == null || authors == null || !PROGRESS_WORDS.matcher(query).find()) {
+            return false;
+        }
+        boolean knownAuthor = authors.stream().anyMatch(author -> author != null && !author.isBlank()
+                && query.contains(author));
+        if (!knownAuthor) {
+            return false;
+        }
+        return !QueryDates.dates(query, today).isEmpty() || QueryDates.relativeDay(query, today).isPresent();
+    }
 
     public static boolean isTeamReportSummaryRequest(String query) {
         return query != null && TEAM_REPORT_SUMMARY.matcher(query).find();

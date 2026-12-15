@@ -308,7 +308,7 @@ class ChatAssistantServiceTests {
         ChatAssistantService.ChatResult result =
                 service.respond("請整理本週團隊的工作日報摘要。", "MANAGER");
 
-        assertThat(result.intents()).containsExactly(IntentCategory.DAILY_STATUS);
+        assertThat(result.intent()).isEqualTo(IntentCategory.DAILY_STATUS);
         verify(dailyReports).similaritySearch(any(SearchRequest.class));
         verifyNoInteractions(intentClassifier, knowledgeDocs, githubEvents, chatClient);
     }
@@ -352,7 +352,7 @@ class ChatAssistantServiceTests {
             ChatAssistantService.ChatResult result =
                     service.respond("各位同仁的工作進度", "MANAGER");
 
-            assertThat(result.intents()).containsExactly(IntentCategory.DAILY_STATUS);
+            assertThat(result.intent()).isEqualTo(IntentCategory.DAILY_STATUS);
             assertThat(result.status()).isEqualTo(ChatStatus.SUCCESS);
             assertThat(result.answer())
                     .contains("林小華", "陳大明", "張威廉", "李哲宇", "黃雅婷")
@@ -553,6 +553,23 @@ class ChatAssistantServiceTests {
             assertThat(request.getSimilarityThreshold()).isZero();
             assertThat(request.getFilterExpression().toString()).contains("date").contains(yesterday);
         });
+    }
+
+    @Test
+    void personDayProgressQuestionGoesToDailyReportsEvenWhenTheClassifierWouldSayOnboarding() {
+        VectorStore dailyReports = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.ONBOARDING_GUIDE, mock(VectorStore.class), dailyReports, mock(VectorStore.class));
+        com.example.demo.report.DailyReportSqlRepository reports =
+                mock(com.example.demo.report.DailyReportSqlRepository.class);
+        when(reports.findAuthors()).thenReturn(java.util.List.of("黃雅婷", "林小華"));
+        service.setDailyReportRepository(reports);
+
+        ChatAssistantService.ChatResult result =
+                service.respond("黃雅婷在 12/09 的「驗證新進帳號 Firebase 權限」進度是多少？", "MANAGER");
+
+        assertThat(result.intent()).isEqualTo(IntentCategory.DAILY_STATUS);
+        verify(dailyReports, org.mockito.Mockito.atLeastOnce()).similaritySearch(any(SearchRequest.class));
     }
 
     @Test
