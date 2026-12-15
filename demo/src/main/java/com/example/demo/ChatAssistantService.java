@@ -305,6 +305,10 @@ public class ChatAssistantService {
                 ? List.of(IntentCategory.ANALYTICS_STAGNATION)
                 : performanceChatHandler != null && AnalyticsIntentRules.isTrendRequest(userQuery)
                 ? List.of(IntentCategory.ANALYTICS_TREND)
+                : dailyReportRepository != null
+                    && DailyStatusIntentRules.isPersonDayProgressRequest(
+                            userQuery, dailyReportRepository.findAuthors(), LocalDate.now())
+                ? List.of(IntentCategory.DAILY_STATUS)
                 : OnboardingFlowRules.parse(userQuery).isPresent()
                 ? List.of(IntentCategory.ONBOARDING_FLOW)
                 : OnboardingIntentRules.isOnboardingRequest(userQuery)
