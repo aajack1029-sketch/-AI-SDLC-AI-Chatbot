@@ -1,0 +1,1211 @@
+{
+  "summary": {
+    "meta": {
+      "generated_at": "2026-12-15T13:54:09.691Z",
+      "base_url": "http://127.0.0.1:8080",
+      "label": "ollama-datefilter-1215",
+      "repeat": 3,
+      "delay_ms": 3500,
+      "suites": [
+        "ground-truth",
+        "intent"
+      ],
+      "total_requests": 27,
+      "ok_requests": 27,
+      "failed_requests": 0,
+      "rate_limited_retries": 0,
+      "metrics_available": true
+    },
+    "overall": {
+      "label": "全部",
+      "n": 27,
+      "latency_ms": {
+        "n": 27,
+        "min": 195,
+        "p50": 56281,
+        "p95": 77162,
+        "max": 85812,
+        "mean": 53340
+      },
+      "gemini_calls_mean": 1.89,
+      "gemini_calls_max": 2,
+      "server_ms_mean": 53327,
+      "stages_mean_ms": {
+        "classify": 0,
+        "retrieval": 6042,
+        "rerank": 0,
+        "llm_answer": 47283,
+        "other": 3
+      }
+    },
+    "groups": {
+      "DAILY_STATUS": {
+        "label": "日報查詢",
+        "n": 24,
+        "latency_ms": {
+          "n": 24,
+          "min": 42690,
+          "p50": 57125,
+          "p95": 77335,
+          "max": 85812,
+          "mean": 59712
+        },
+        "gemini_calls_mean": 2,
+        "gemini_calls_max": 2,
+        "server_ms_mean": 59698,
+        "stages_mean_ms": {
+          "classify": 0,
+          "retrieval": 6502,
+          "rerank": 0,
+          "llm_answer": 53193,
+          "other": 3
+        }
+      },
+      "NO_DATA": {
+        "label": "查無資料",
+        "n": 3,
+        "latency_ms": {
+          "n": 3,
+          "min": 195,
+          "p50": 324,
+          "p95": 5952,
+          "max": 6577,
+          "mean": 2365
+        },
+        "gemini_calls_mean": 1,
+        "gemini_calls_max": 1,
+        "server_ms_mean": 2360,
+        "stages_mean_ms": {
+          "classify": 0,
+          "retrieval": 2359,
+          "rerank": 0,
+          "llm_answer": 0,
+          "other": 1
+        }
+      }
+    },
+    "diagnostics": {
+      "observed_runs": 24,
+      "finish_reasons": {
+        "STOP": 24
+      },
+      "non_stop": [],
+      "completion_tokens_mean": 102,
+      "completion_tokens_max": 211,
+      "thinking_tokens_mean_estimate": 0,
+      "thinking_tokens_max_estimate": 0
+    },
+    "ground_truth": {
+      "runs": 27,
+      "cases": 9,
+      "hit_any_rate": 100,
+      "hit_all_rate": 100,
+      "stable_case_rate": 100,
+      "failed_cases": []
+    },
+    "intent": {
+      "runs": 0,
+      "cases": 0,
+      "accuracy": null,
+      "stable_case_rate": null,
+      "wrong": []
+    },
+    "errors": []
+  },
+  "runs": [
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-001",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "請問陳大明在 2026/11/18 當天的日報內容與卡關狀況是什麼？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 57763.3399,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 2026/11/18 的日報內容為：\n- 整合 SSO 登入流程到前端管理介面（35%， HIGH，卡關：後端規格尚未確認，已在群組詢問兩次）\n- 建立 RAG 重排序結果與來源引用介面（20%， HIGH）\n- 撰寫前端元件單元測試（20%， MEDIUM）\n\n在您的權限範圍內未找到相關紀錄。  \n【來源：REP-SC-20261118-04】",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261118-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 134,
+          "tokens.prompt": 1293,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 179,
+          "chars.first": 179,
+          "finish.STOP": 1,
+          "tokens.total": 1427,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 57752,
+        "stages_ms": {
+          "retrieval": 6513,
+          "llm_answer": 51207
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-001",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "請問陳大明在 2026/11/18 當天的日報內容與卡關狀況是什麼？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 59992.0239,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 2026/11/18 的日報內容如下：\n- 整合 SSO 登入流程到前端管理介面（35%，HIGH，卡關：後端規格尚未確認，已在群組詢問兩次）\n- 建立 RAG 重排序結果與來源引用介面（20%，HIGH）\n- 撰寫前端元件單元測試（20%，MEDIUM）\n\n在您的權限範圍內未找到相關紀錄。若需要進一步確認卡關狀況，請提供具體問題或詳細資訊。\n\n【來源】：【同仁日報】REP-SC-20261118-04",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261118-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 155,
+          "tokens.prompt": 1293,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 208,
+          "chars.first": 208,
+          "finish.STOP": 1,
+          "tokens.total": 1448,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 59983,
+        "stages_ms": {
+          "retrieval": 6480,
+          "llm_answer": 53502
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-001",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "請問陳大明在 2026/11/18 當天的日報內容與卡關狀況是什麼？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 56235.82440000001,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 2026/11/18 的日報內容為：\n- 整合 SSO 登入流程到前端管理介面：35%，卡關原因為後端規格尚未確認，已在群組詢問兩次。\n- 建立 RAG 重排序結果與來源引用介面：20%。\n- 撰寫前端元件單元測試：20%。\n\n在您的權限範圍內未找到相關紀錄。  \n【來源：REP-SC-20261118-04】",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261118-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 130,
+          "tokens.prompt": 1293,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 161,
+          "chars.first": 161,
+          "finish.STOP": 1,
+          "tokens.total": 1423,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 56226,
+        "stages_ms": {
+          "retrieval": 6397,
+          "llm_answer": 49828
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "陳大明的 SSO 登入整合在 11/19 卡在哪裡？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 42848.595,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。\n\n【來源】：【同仁日報】REP-SC-20261119-03",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261119-03",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 38,
+          "tokens.prompt": 1283,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 47,
+          "chars.first": 47,
+          "finish.STOP": 1,
+          "tokens.total": 1321,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 42841,
+        "stages_ms": {
+          "retrieval": 6472,
+          "llm_answer": 36368
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "陳大明的 SSO 登入整合在 11/19 卡在哪裡？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 85811.8455,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。\n\n【來源】：【同仁日報】REP-SC-20261119-03",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261119-03",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 38,
+          "tokens.prompt": 1283,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 47,
+          "chars.first": 47,
+          "finish.STOP": 1,
+          "tokens.total": 1321,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 85806,
+        "stages_ms": {
+          "retrieval": 6434,
+          "llm_answer": 79371
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-002",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "陳大明的 SSO 登入整合在 11/19 卡在哪裡？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 42690.17360000004,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。\n\n【來源】：【同仁日報】REP-SC-20261119-03",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261119-03",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 38,
+          "tokens.prompt": 1283,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 47,
+          "chars.first": 47,
+          "finish.STOP": 1,
+          "tokens.total": 1321,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 42643,
+        "stages_ms": {
+          "retrieval": 6482,
+          "llm_answer": 36159
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "張威廉在 11/19 的 Ollama 部署與資源監控進度到幾 %？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 49173.17579999997,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-SC-20261119-01），張威廉在 2026-11-19 的 Ollama 部署與資源監控進度為 25%。\n\n【同仁日報】REP-SC-20261119-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261119-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 81,
+          "tokens.prompt": 1283,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 98,
+          "chars.first": 98,
+          "finish.STOP": 1,
+          "tokens.total": 1364,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 49168,
+        "stages_ms": {
+          "retrieval": 6440,
+          "llm_answer": 42727
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "張威廉在 11/19 的 Ollama 部署與資源監控進度到幾 %？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 47107.269900000014,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據日報 REP-SC-20261119-01，張威廉在 11/19 的 Ollama 部署與資源監控進度為 25%。\n\n【同仁日報】REP-SC-20261119-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261119-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 69,
+          "tokens.prompt": 1283,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 85,
+          "chars.first": 85,
+          "finish.STOP": 1,
+          "tokens.total": 1352,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 47099,
+        "stages_ms": {
+          "retrieval": 6428,
+          "llm_answer": 40670
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-007",
+      "category": "主管盤點與評估 (RAG/統計)",
+      "query": "張威廉在 11/19 的 Ollama 部署與資源監控進度到幾 %？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 65093.26180000004,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據日報 REP-SC-20261119-01，張威廉在 11/19 的 Ollama 部署與資源監控進度為 25%。\n\n【同仁日報】REP-SC-20261119-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261119-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 69,
+          "tokens.prompt": 1283,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 85,
+          "chars.first": 85,
+          "finish.STOP": 1,
+          "tokens.total": 1352,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 65088,
+        "stages_ms": {
+          "retrieval": 6627,
+          "llm_answer": 58459
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-008",
+      "category": "主管盤點與評估 (RAG)",
+      "query": "李哲宇在 11/23 的「分析模型回應延遲與成功率」進度是多少？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 49276.59859999991,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據李哲宇在 2026-11-23 的日報記載，他在「分析模型回應延遲與成功率」任務的進度為 15%，等級為 MEDIUM。\n\n【來源】：\n- 【同仁日報】REP-SC-20261123-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261123-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 75,
+          "tokens.prompt": 1384,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 96,
+          "chars.first": 96,
+          "finish.STOP": 1,
+          "tokens.total": 1459,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 49268,
+        "stages_ms": {
+          "retrieval": 6557,
+          "llm_answer": 42710
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-008",
+      "category": "主管盤點與評估 (RAG)",
+      "query": "李哲宇在 11/23 的「分析模型回應延遲與成功率」進度是多少？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 68078.07319999998,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據李哲宇在 2026-11-23 的日報記載，他在「分析模型回應延遲與成功率」任務的進度為 15%，等級為 MEDIUM。\n\n【來源】：【同仁日報】（REP-SC-20261123-01）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261123-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 76,
+          "tokens.prompt": 1384,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 95,
+          "chars.first": 95,
+          "finish.STOP": 1,
+          "tokens.total": 1460,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 68068,
+        "stages_ms": {
+          "retrieval": 6448,
+          "llm_answer": 61616
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-008",
+      "category": "主管盤點與評估 (RAG)",
+      "query": "李哲宇在 11/23 的「分析模型回應延遲與成功率」進度是多少？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 67538.3641,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據李哲宇在 2026-11-23 的日報記載，他在「分析模型回應延遲與成功率」任務的進度為 15%，等級為 MEDIUM。\n\n【來源】：【同仁日報】REP-SC-20261123-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261123-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 74,
+          "tokens.prompt": 1384,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 93,
+          "chars.first": 93,
+          "finish.STOP": 1,
+          "tokens.total": 1458,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 67493,
+        "stages_ms": {
+          "retrieval": 6403,
+          "llm_answer": 61089
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-015",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "請列出陳大明在 11/20 處理的任務與進度。",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 56280.922499999986,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 2026-11-20 处理的任务与进度如下：\n\n1. 整合 SSO 登入流程到前端管理介面：35%，优先级 HIGH，当前卡关原因：后端规格尚未确认，已在群组询问两次。\n2. 建立 RAG 重排序结果与来源引用介面：20%，优先级 HIGH。\n3. 撰寫前端元件單元測試：45%，优先级 MEDIUM。\n\n【來源】：【同仁日報】REP-SC-20261120-04",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261120-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 135,
+          "tokens.prompt": 1284,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 187,
+          "chars.first": 187,
+          "finish.STOP": 1,
+          "tokens.total": 1419,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 56276,
+        "stages_ms": {
+          "retrieval": 6561,
+          "llm_answer": 49714
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-015",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "請列出陳大明在 11/20 處理的任務與進度。",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 77509.22450000001,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 2026-11-20 处理的任务与进度如下：\n\n1. 整合 SSO 登入流程到前端管理介面：35%，优先级 HIGH，当前卡关点为后端规格尚未确认，已在群组询问两次。\n2. 建立 RAG 重排序结果与来源引用介面：20%，优先级 HIGH。\n3. 撰寫前端元件單元測試：45%，优先级 MEDIUM。\n\n【來源】：【同仁日報】（來源編號：REP-SC-20261120-04）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261120-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 142,
+          "tokens.prompt": 1284,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 193,
+          "chars.first": 193,
+          "finish.STOP": 1,
+          "tokens.total": 1426,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 77504,
+        "stages_ms": {
+          "retrieval": 6517,
+          "llm_answer": 70986
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-015",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "請列出陳大明在 11/20 處理的任務與進度。",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 76350.22689999989,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 2026-11-20 的任務與進度如下：\n\n1. 整合 SSO 登入流程到前端管理介面：35%，優先級 HIGH，目前卡關：後端規格尚未確認，已在群組詢問兩次。\n2. 建立 RAG 重排序結果與來源引用介面：20%，優先級 HIGH。\n3. 撰寫前端元件單元測試：45%，優先級 MEDIUM。\n\n【來源】：【同仁日報】REP-SC-20261120-04",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261120-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 140,
+          "tokens.prompt": 1284,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 183,
+          "chars.first": 183,
+          "finish.STOP": 1,
+          "tokens.total": 1424,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 76342,
+        "stages_ms": {
+          "retrieval": 6427,
+          "llm_answer": 69912
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-016",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 12/04 的「實作後端登入與 API 權限中介層」進度是多少？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 69680.59030000004,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-SC-20261204-03），林小華在 12/04 的「實作後端登入與 API 權限中介層」任務進度為 75%。\n\n【同仁日報】（來源：REP-SC-20261204-03）\n日報編號: REP-SC-20261204-03\n日期: 2026-12-04\n撰寫人: 林小華\n職稱: 後端與資安工程師\n專案代碼: PRJ-SDLC-CORE\n專案: 團隊核心開發專案（AI 模擬資料）\n任務進度:\n實作後端登入與 API 權限中介層（75%，HIGH）\n新增日報存取稽核事件（65%，MEDIUM）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261204-03",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 211,
+          "tokens.prompt": 1429,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 265,
+          "chars.first": 265,
+          "finish.STOP": 1,
+          "tokens.total": 1640,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 69676,
+        "stages_ms": {
+          "retrieval": 6436,
+          "llm_answer": 63239
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-016",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 12/04 的「實作後端登入與 API 權限中介層」進度是多少？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 53717.252099999925,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-SC-20261204-03），林小華在 12/04 的「實作後端登入與 API 權限中介層」任務進度為 75%。\n\n【同仁日報】文件編號：REP-SC-20261204-03\n\n若還有其他問題或需要進一步資訊，請告知。",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261204-03",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 99,
+          "tokens.prompt": 1429,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 126,
+          "chars.first": 126,
+          "finish.STOP": 1,
+          "tokens.total": 1528,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 53687,
+        "stages_ms": {
+          "retrieval": 6490,
+          "llm_answer": 47196
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-016",
+      "category": "代理人工作銜接 (RAG)",
+      "query": "林小華在 12/04 的「實作後端登入與 API 權限中介層」進度是多少？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 69731.40600000019,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-SC-20261204-03），林小華在 12/04 的「實作後端登入與 API 權限中介層」任務進度為 75%。\n\n【同仁日報】（來源：REP-SC-20261204-03）\n日報編號: REP-SC-20261204-03\n日期: 2026-12-04\n撰寫人: 林小華\n職稱: 後端與資安工程師\n專案代碼: PRJ-SDLC-CORE\n專案: 團隊核心開發專案（AI 模擬資料）\n任務進度:\n實作後端登入與 API 權限中介層（75%，HIGH）\n新增日報存取稽核事件（65%，MEDIUM）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261204-03",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 211,
+          "tokens.prompt": 1429,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 265,
+          "chars.first": 265,
+          "finish.STOP": 1,
+          "tokens.total": 1640,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 69720,
+        "stages_ms": {
+          "retrieval": 6436,
+          "llm_answer": 63280
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-019",
+      "category": "主管盤點與評估 (RAG)",
+      "query": "陳大明在 12/09 的「撰寫前端元件單元測試」完成了嗎？進度多少？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 62935.75350000011,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 12/09 的「撰寫前端元件單元測試」已完成，進度為 100%。\n\n【來源】：【同仁日報】REP-SC-20261209-04",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 58,
+          "tokens.prompt": 1273,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 68,
+          "chars.first": 68,
+          "finish.STOP": 1,
+          "tokens.total": 1331,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 62931,
+        "stages_ms": {
+          "retrieval": 6468,
+          "llm_answer": 56462
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-019",
+      "category": "主管盤點與評估 (RAG)",
+      "query": "陳大明在 12/09 的「撰寫前端元件單元測試」完成了嗎？進度多少？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 45677.68739999994,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 12/09 的「撰寫前端元件單元測試」任務已經完成，進度為 100%。\n\n【來源】：【同仁日報】（REP-SC-20261209-04）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 62,
+          "tokens.prompt": 1273,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 73,
+          "chars.first": 73,
+          "finish.STOP": 1,
+          "tokens.total": 1335,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 45670,
+        "stages_ms": {
+          "retrieval": 6462,
+          "llm_answer": 39206
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-019",
+      "category": "主管盤點與評估 (RAG)",
+      "query": "陳大明在 12/09 的「撰寫前端元件單元測試」完成了嗎？進度多少？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 45088.626600000076,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "陳大明在 12/09 的「撰寫前端元件單元測試」任務已完成，進度為 100%。\n\n【來源】：【同仁日報】REP-SC-20261209-04",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 59,
+          "tokens.prompt": 1273,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 70,
+          "chars.first": 70,
+          "finish.STOP": 1,
+          "tokens.total": 1332,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 45081,
+        "stages_ms": {
+          "retrieval": 6548,
+          "llm_answer": 38531
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-025",
+      "category": "主管盤點與評估 (RAG/任務進度)",
+      "query": "李哲宇在 2026/12/09 的「整理評測資料集標註規則」進度是多少？優先級是什麼？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 52635.95550000016,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-SC-20261209-02），李哲宇在2026/12/09的「整理評測資料集標註規則」任務進度為100%，優先級為MEDIUM。\n\n【同仁日報】（來源：REP-SC-20261209-02）\n\n若還有其他問題，請告知。",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 101,
+          "tokens.prompt": 1397,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 126,
+          "chars.first": 126,
+          "finish.STOP": 1,
+          "tokens.total": 1498,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 52632,
+        "stages_ms": {
+          "retrieval": 6746,
+          "llm_answer": 45885
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-025",
+      "category": "主管盤點與評估 (RAG/任務進度)",
+      "query": "李哲宇在 2026/12/09 的「整理評測資料集標註規則」進度是多少？優先級是什麼？",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 75373.74579999992,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-SC-20261209-02），李哲宇在2026/12/09的「整理評測資料集標註規則」任務進度為100%，優先級為MEDIUM。\n\n【同仁日報】（來源：REP-SC-20261209-02）\n日報編號: REP-SC-20261209-02\n\n若還有其他問題，請告知。",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 122,
+          "tokens.prompt": 1397,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 151,
+          "chars.first": 151,
+          "finish.STOP": 1,
+          "tokens.total": 1519,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 75323,
+        "stages_ms": {
+          "retrieval": 6667,
+          "llm_answer": 68654
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-025",
+      "category": "主管盤點與評估 (RAG/任務進度)",
+      "query": "李哲宇在 2026/12/09 的「整理評測資料集標註規則」進度是多少？優先級是什麼？",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 56486.619200000074,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源：REP-SC-20261209-02），李哲宇在2026/12/09的「整理評測資料集標註規則」任務進度為100%，優先級為MEDIUM。\n\n【同仁日報】（來源：REP-SC-20261209-06）與本次問題無直接關係，故未列入考量。\n\n來源：REP-SC-20261209-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-02",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-06",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "counts": {
+          "tokens.completion": 123,
+          "tokens.prompt": 1397,
+          "vector.search": 1,
+          "gemini.answer": 1,
+          "chars.all": 153,
+          "chars.first": 153,
+          "finish.STOP": 1,
+          "tokens.total": 1520,
+          "generations": 1
+        },
+        "gemini_calls": 2,
+        "server_ms": 56482,
+        "stages_ms": {
+          "retrieval": 6619,
+          "llm_answer": 49862
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-026",
+      "category": "防幻覺邊界測試 (Hallucination Test / 查無日期)",
+      "query": "請提供陳大明 2026/09/01 的日報與當日任務進度。",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 6576.863099999959,
+      "status": "NO_DATA",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "資料庫中查無符合條件的日報紀錄，請確認日期、人名或專案名稱是否正確。",
+      "references": [],
+      "metrics": {
+        "counts": {
+          "vector.search": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 6571,
+        "stages_ms": {
+          "retrieval": 6570
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-026",
+      "category": "防幻覺邊界測試 (Hallucination Test / 查無日期)",
+      "query": "請提供陳大明 2026/09/01 的日報與當日任務進度。",
+      "attempt": 2,
+      "http_status": 200,
+      "client_ms": 324.23300000000745,
+      "status": "NO_DATA",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "資料庫中查無符合條件的日報紀錄，請確認日期、人名或專案名稱是否正確。",
+      "references": [],
+      "metrics": {
+        "counts": {
+          "vector.search": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 319,
+        "stages_ms": {
+          "retrieval": 318
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "TC-026",
+      "category": "防幻覺邊界測試 (Hallucination Test / 查無日期)",
+      "query": "請提供陳大明 2026/09/01 的日報與當日任務進度。",
+      "attempt": 3,
+      "http_status": 200,
+      "client_ms": 194.81239999993704,
+      "status": "NO_DATA",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "資料庫中查無符合條件的日報紀錄，請確認日期、人名或專案名稱是否正確。",
+      "references": [],
+      "metrics": {
+        "counts": {
+          "vector.search": 1
+        },
+        "gemini_calls": 1,
+        "server_ms": 190,
+        "stages_ms": {
+          "retrieval": 189
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    }
+  ]
+}
