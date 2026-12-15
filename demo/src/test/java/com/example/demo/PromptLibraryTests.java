@@ -44,7 +44,9 @@ class PromptLibraryTests {
                 .contains("ENVIRONMENT_DOC", "HANDOVER_SUMMARY", "GENERAL_CHAT",
                         "JSON 字串陣列", "輸入：小王請假了", "輸出：ALERT_LIST",
                         "模組負責人是誰", "輸出：ONBOARDING_FLOW",
-                        "平均處理時間是多少", "屬於 DAILY_STATUS（數字出自日報內容）");
+                        "平均處理時間是多少", "屬於 DAILY_STATUS（數字出自日報內容）",
+                        "卡在哪裡、卡關原因或在等什麼，是查日報內容", "不代表是新人導引或環境文件",
+                        "資料清洗任務卡在哪裡", "設定新進同仁帳號權限");
         assertThat(PromptLibrary.load("rerank-system"))
                 .contains("0 到 10 分", "8 分以上", "日期不在明確要求的區間內時，最高 2 分");
         assertThat(PromptLibrary.load("handover-tool-guidance")).contains("proposeHandoverIssue");

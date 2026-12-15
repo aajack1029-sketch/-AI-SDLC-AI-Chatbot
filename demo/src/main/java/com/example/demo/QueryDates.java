@@ -19,7 +19,32 @@ public final class QueryDates {
     private static final Pattern MONTH_DAY_SLASH = Pattern.compile("(?<![\\d/.])(\\d{1,2})/(\\d{1,2})(?![\\d/])");
     private static final Pattern MONTH_DAY_CJK = Pattern.compile("(\\d{1,2})\\s*月\\s*(\\d{1,2})\\s*(?:日|號)");
 
+    private static final Pattern TODAY_WORD = Pattern.compile("今天|今日");
+    private static final Pattern YESTERDAY_WORD = Pattern.compile("昨天|昨日");
+    private static final Pattern DAY_BEFORE_YESTERDAY_WORD = Pattern.compile("前天");
+
     private QueryDates() {
+    }
+
+    /**
+     * 問題用「今天／昨天／前天」指定某一天時回傳那一天；沒有，或同時出現兩個以上不同說法時回傳空。
+     * 只處理這三個說法，「本週」「上週」是區間，不在這裡處理。
+     */
+    public static Optional<LocalDate> relativeDay(String query, LocalDate today) {
+        if (query == null || query.isBlank()) {
+            return Optional.empty();
+        }
+        Set<LocalDate> days = new TreeSet<>();
+        if (TODAY_WORD.matcher(query).find()) {
+            days.add(today);
+        }
+        if (YESTERDAY_WORD.matcher(query).find()) {
+            days.add(today.minusDays(1));
+        }
+        if (DAY_BEFORE_YESTERDAY_WORD.matcher(query).find()) {
+            days.add(today.minusDays(2));
+        }
+        return days.size() == 1 ? Optional.of(days.iterator().next()) : Optional.empty();
     }
 
     /** 問題中恰好有一個日期時回傳它；沒有或有多個 (例如區間) 回傳空。 */

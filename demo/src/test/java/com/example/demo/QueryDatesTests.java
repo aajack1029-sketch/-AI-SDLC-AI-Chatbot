@@ -41,4 +41,18 @@ class QueryDatesTests {
                 .containsExactly(LocalDate.of(2026, 10, 5), LocalDate.of(2026, 10, 7));
         assertThat(QueryDates.dates("沒有日期", TODAY)).isEmpty();
     }
+
+    @Test
+    void readsTodayYesterdayAndTheDayBeforeYesterday() {
+        assertThat(QueryDates.relativeDay("陳大明今天完成什麼？", TODAY)).contains(TODAY);
+        assertThat(QueryDates.relativeDay("陳大明昨天完成了哪些工作？", TODAY)).contains(TODAY.minusDays(1));
+        assertThat(QueryDates.relativeDay("前天的日報", TODAY)).contains(TODAY.minusDays(2));
+    }
+
+    @Test
+    void ignoresRelativeDayWordsThatAreMissingOrConflicting() {
+        assertThat(QueryDates.relativeDay("整理本週團隊日報", TODAY)).isEmpty();
+        assertThat(QueryDates.relativeDay("昨天和今天的進度", TODAY)).isEmpty();
+        assertThat(QueryDates.relativeDay(null, TODAY)).isEmpty();
+    }
 }

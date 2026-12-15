@@ -698,14 +698,18 @@ public class ChatAssistantService {
         }
         boolean broad = BroadCoverageRules.isBroadQuery(query);
         double threshold = 0.55;
-        if (broad) {
-            Optional<LocalDate> day = QueryDates.singleDate(query, LocalDate.now());
-            if (day.isPresent()) {
-                // 「某一天所有人的日報」：直接用日期篩選，不再靠語意相似度 (日報內容跟問句不像也要拿到)
-                accessFilter = expressions.and(accessFilter,
-                        expressions.eq("date", day.get().format(DateTimeFormatter.ISO_LOCAL_DATE)));
-                threshold = 0.0;
-            }
+        LocalDate today = LocalDate.now();
+        Optional<LocalDate> day = broad ? QueryDates.singleDate(query, today) : Optional.empty();
+        if (day.isEmpty() && QueryDates.dates(query, today).isEmpty()) {
+            // 「昨天」「今天」「前天」：也直接用日期篩選。沒有那一天的日報就回「查無」，
+            // 不能退回語意檢索，否則會拿別天的日報冒充「昨天」。
+            day = QueryDates.relativeDay(query, today);
+        }
+        if (day.isPresent()) {
+            // 「某一天」：直接用日期篩選，不再靠語意相似度 (日報內容跟問句不像也要拿到)
+            accessFilter = expressions.and(accessFilter,
+                    expressions.eq("date", day.get().format(DateTimeFormatter.ISO_LOCAL_DATE)));
+            threshold = 0.0;
         }
         return SearchRequest.builder()
                 .query(query)
