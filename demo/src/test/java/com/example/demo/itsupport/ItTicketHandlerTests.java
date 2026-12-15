@@ -71,6 +71,18 @@ class ItTicketHandlerTests {
     }
 
     @Test
+    void aQuestionAboutTheProcessIsAnsweredWithoutCreatingADraft() {
+        ItTicketHandler.Reply answer = handler.handle(CONVERSATION,
+                "IT 工單草稿會立刻建立工單嗎？什麼時候才會正式建立？", EMAIL);
+
+        assertThat(answer.status()).isEqualTo(ChatStatus.SUCCESS);
+        assertThat(answer.answer()).contains("不會立刻建立", "尚未建立", "確認建立");
+        assertThat(answer.card()).isNull();
+        assertThat(handler.hasPendingDraft(CONVERSATION, EMAIL)).isFalse();
+        assertThat(repository.findByRequester(EMAIL)).isEmpty();
+    }
+
+    @Test
     void confirmingCreatesExactlyOneTicketAndClearsTheDraft() {
         handler.handle(CONVERSATION, "開 IT 工單：筆電無法連上公司 VPN", EMAIL);
 

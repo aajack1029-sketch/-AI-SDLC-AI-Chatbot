@@ -26,6 +26,16 @@ class ItTicketRulesTests {
     }
 
     @Test
+    void recognisesQuestionsAboutTheTicketProcess() {
+        assertThat(ItTicketRules.isProcessQuestion("IT 工單草稿會立刻建立工單嗎？什麼時候才會正式建立？")).isTrue();
+        assertThat(ItTicketRules.isProcessQuestion("IT 工單怎麼開")).isTrue();
+        assertThat(ItTicketRules.isProcessQuestion("開 IT 工單：VPN 為什麼連不上？")).isFalse();
+        assertThat(ItTicketRules.isProcessQuestion("幫我開 IT 工單可以嗎")).isFalse();
+        assertThat(ItTicketRules.isProcessQuestion("幫我開一張 IT 工單，申請 GitHub 權限")).isFalse();
+        assertThat(ItTicketRules.isProcessQuestion(null)).isFalse();
+    }
+
+    @Test
     void confirmationAndCancellationMustBeTheWholeMessage() {
         assertThat(ItTicketRules.isConfirmation("確認建立")).isTrue();
         assertThat(ItTicketRules.isConfirmation(" 確認。 ")).isTrue();
