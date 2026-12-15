@@ -174,7 +174,10 @@ $env:APP_SECURITY_JWT_JWK_SET_URI = "https://www.googleapis.com/service_accounts
 npm ci
 npm run build
 npm run lint
+npm test
 ```
+
+前端測試使用 Vitest（`npm test`，12/15 加入）：目前有 27 個測試，涵蓋甜甜圈圖、折線圖與數字格式、角色顯示文字，以及停滯提醒面板（員工看不到「立即檢查」、確認後狀態更新、403 顯示沒有權限）。主畫面 `App.tsx` 與其他面板尚未有元件測試。
 
 後端（在 `demo` 目錄）：
 
