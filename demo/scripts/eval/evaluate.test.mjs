@@ -71,10 +71,21 @@ test('標準答案：全部命中、部分命中、安全攔截與防幻覺題',
   assert.equal(evaluateGroundTruth({ test_id: 'TC-020', expected_source: ['無'] }, run(['REP-1'])).pass, false);
   // TC-011：停滯偵測不引用日報編號，改看回答有沒有用到問題中的期間
   const stagnation = (answer) => ({ http_status: 200, status: 'SUCCESS', references: [], answer });
-  assert.equal(evaluateGroundTruth({ test_id: 'TC-011', expected_source: ['REP-20261005-01'] },
-    stagnation('以 2026-10-07 為基準日\n2026-10-05 ～ 2026-10-07\n沒有發現停滯的任務。')).pass, true);
-  assert.equal(evaluateGroundTruth({ test_id: 'TC-011', expected_source: ['REP-20261005-01'] },
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-011', expected_source: ['REP-SC-20261103-04'] },
+    stagnation('以 2026-11-05 為基準日\n2026-11-03 ～ 2026-11-05\n沒有發現停滯的任務。')).pass, true);
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-011', expected_source: ['REP-SC-20261103-04'] },
     stagnation('2026-11-08 ～ 2026-11-28 共 2 項需要關注')).pass, false);
+  // TC-024：要列出陳大明的 SSO 連續卡關任務
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-024', expected_source: ['REP-SC-20261118-04'] },
+    stagnation('共 1 項需要關注：\n1. 陳大明｜整合 SSO 登入流程到前端管理介面：35% → 35%\n   🚧 連續卡關')).pass, true);
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-024', expected_source: ['REP-SC-20261118-04'] },
+    stagnation('沒有發現停滯的任務。')).pass, false);
+  // TC-022：IT 工單草稿要寫「尚未建立」
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-022', expected_source: ['ItTicketHandler'] },
+    stagnation('【IT 工單草稿】尚未建立')).pass, true);
+  // 標準答案沒有來源的題目（TC-026/027/028 這類防幻覺題）：不引用來源才算通過
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-027', expected_source: [] }, run([])).pass, true);
+  assert.equal(evaluateGroundTruth({ test_id: 'TC-027', expected_source: [] }, run(['REP-1'])).pass, false);
 });
 
 test('意圖比對不分順序，數量不同算錯', () => {
