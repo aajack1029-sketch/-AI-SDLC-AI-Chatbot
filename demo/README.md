@@ -231,6 +231,8 @@ PowerShell 請以 `$env:GITHUB_SYNC_ENABLED="true"` 啟用排程，並在啟動 
 
 系統監控（主管專用面板與 `GET /api/v1/monitoring/summary`，統計只存在記憶體）見 `docs/progress/step9-monitoring.md`。
 
+待辦中心（主管與員工各自的待辦清單，`GET /api/v1/inbox`）見 `docs/progress/step10-inbox.md`。
+
 目前測試集：Ground Truth 28 題、意圖分類 28 題。每次評測只納入當時支援且未標為略過的題目，所以題數會少於 28。
 
 | 日期 | 模型 | 範圍 | 標準答案：引用全部預期來源 | 意圖辨識準確率 | 回應時間 P50／P95 | 結果檔 |

@@ -1,0 +1,18 @@
+.inbox-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid #d5dbe3;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+}
+.inbox-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.inbox-header h3 { margin: 0; display: flex; align-items: center; gap: 10px; }
+.inbox-count { font-size: 12px; font-weight: 600; color: #b54708; background: #fff4e5; border: 1px solid #f7c98b; border-radius: 10px; padding: 2px 8px; }
+.inbox-summary { margin: 6px 0 0; font-size: 13px; color: #374151; }
+.inbox-error { margin: 8px 0 0; color: #b42318; }
+.inbox-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.inbox-item { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid #e5e7eb; border-radius: 6px; font-size: 14px; }
+.inbox-type { flex: none; font-size: 12px; color: #374151; background: #f3f4f6; border-radius: 4px; padding: 2px 6px; }
+.inbox-detail { font-size: 12px; color: #6b7280; margin-top: 2px; }
+.inbox-action { font-size: 12px; color: #257de0; margin-top: 2px; }

@@ -67,6 +67,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/analytics/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/alerts/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/actions/**").hasAnyRole("DEVELOPER", "MANAGER")
+                        .requestMatchers("/api/v1/inbox/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/v1/monitoring/**").hasRole("MANAGER")
                         // Fail closed: new /api/v1 endpoints must receive an explicit role rule.
@@ -109,6 +110,8 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/api/v1/alerts/**", configuration);
         source.registerCorsConfiguration("/api/v1/actions/**", configuration);
         source.registerCorsConfiguration("/api/v1/admin/**", configuration);
+        source.registerCorsConfiguration("/api/v1/monitoring/**", configuration);
+        source.registerCorsConfiguration("/api/v1/inbox/**", configuration);
         return source;
     }
 }

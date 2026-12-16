@@ -29,6 +29,7 @@ import type { ActionCardData } from './actions'
 import OnboardingPanel from './OnboardingPanel'
 import TrendPanel from './TrendPanel'
 import MonitoringPanel from './MonitoringPanel'
+import InboxPanel from './InboxPanel'
 import './App.css'
 
 type Role = 'DEVELOPER' | 'MANAGER' | 'ADMIN'
@@ -215,6 +216,16 @@ const analyticsApiUrl =
   import.meta.env.VITE_ANALYTICS_API_URL ||
   new URL(
     '/api/v1/analytics',
+    new URL(
+      import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
+      window.location.origin,
+    ),
+  ).toString()
+
+const inboxApiUrl =
+  import.meta.env.VITE_INBOX_API_URL ||
+  new URL(
+    '/api/v1/inbox',
     new URL(
       import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
       window.location.origin,
@@ -739,6 +750,12 @@ function App() {
         </button>
       </div>
       {authError && <p role="alert" style={{ color: '#b42318' }}>{authError}</p>}
+
+      <InboxPanel
+        key={`inbox-${user.uid}-${selectedRole}`}
+        user={user}
+        baseUrl={inboxApiUrl}
+      />
 
       <HandoverPanel
         key={`${user.uid}-${selectedRole}`}

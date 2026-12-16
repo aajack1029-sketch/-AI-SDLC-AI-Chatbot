@@ -45,7 +45,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class PermissionMatrixTests {
 
     private static final List<String> STAFF_AREAS = List.of(
-            "chat", "reports", "handover", "onboarding", "analytics", "alerts", "actions");
+            "chat", "reports", "handover", "onboarding", "analytics", "alerts", "actions", "inbox");
 
     @Configuration
     @EnableWebMvc

@@ -16,5 +16,8 @@
 
 ## 驗證狀態
 - 前端：Vitest 34 個通過（原 27 個＋監控 7 個），lint、build 通過（在雲端環境執行）。
-- 後端：新增 8 個測試（`MonitoringServiceTests` 6 個、`ChatControllerTests` 1 個、`PermissionMatrixTests` 1 個），預期後端共 504 個；**雲端環境無法編譯 Java，尚未實際執行，需在本機跑 `.\mvnw.cmd clean test`**。
+- 後端：新增 8 個測試（`MonitoringServiceTests` 6 個、`ChatControllerTests` 1 個、`PermissionMatrixTests` 1 個），在本機 `.\mvnw.cmd clean test` 後端共 504 個全數通過（2026-12-16）。
 - 還沒有用真實後端與瀏覽器操作過面板。
+
+## 事後修正
+第一次用瀏覽器操作時，面板顯示「無法連線到監控 API」。原因：`SecurityConfig` 的 CORS 設定沒有登記 `/api/v1/monitoring/**`（待辦中心的 `/api/v1/inbox/**` 也漏了），瀏覽器的跨來源預檢被擋下。後端單元測試與權限測試用的是不經過瀏覽器的請求，所以沒有發現。已補上兩個路徑的 CORS 設定與一個預檢測試（在待辦中心分支）。
