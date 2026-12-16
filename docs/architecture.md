@@ -283,3 +283,15 @@ flowchart TD
 重點：確認動作由登入者在卡片上執行，後端再檢查角色；新草稿會取代舊草稿並留下紀錄。
 
 圖片版（簡報用）在 `docs/img/`：`flow-it-ticket.png`、`flow-handover-summary.png`、`flow-handover-issue.png`。
+
+## 6. 系統監控與待辦中心（審查待辦 12、14，後加）
+
+這兩項在 §0 的協調架構圖完成之後才加入，**圖上沒有畫**；簡報要說明時請用下表。
+
+| 功能 | API | 誰能用 | 資料來源 | 說明文件 |
+|---|---|---|---|---|
+| 系統監控 | `GET /api/v1/monitoring/summary` | 只有主管 | 聊天請求結束時記在記憶體的統計（最近 500 次，不含內容與使用者身分） | `docs/progress/step9-monitoring.md` |
+| 待辦中心 | `GET /api/v1/inbox` | 主管、員工（各看各的） | 現有的到職日提案、停滯提醒、新人導引進度（只讀取） | `docs/progress/step10-inbox.md` |
+
+兩者都不新增資料表，所以 §2 的 ERD 沒有變動。
+
