@@ -59,6 +59,14 @@ public class OnboardingFlowService {
         return build(profile, repository.completedSteps(email), today, catalog.steps());
     }
 
+    /**
+     * 只讀取、不建立資料：還沒有導引資料的帳號回傳空值 (不會因為看待辦中心就開始導引或提出到職日提案)。
+     */
+    public java.util.Optional<Status> peek(String email, LocalDate today) {
+        return repository.findProfile(email)
+                .map(profile -> build(profile, repository.completedSteps(email), today, catalog.steps()));
+    }
+
     /** 標記步驟完成 (重複標記不會出錯)。步驟編號不存在時丟出 IllegalArgumentException。 */
     public Status complete(String email, int stepNumber, LocalDate today, LocalDateTime now) {
         boolean exists = catalog.steps().stream().anyMatch(step -> step.step() == stepNumber);

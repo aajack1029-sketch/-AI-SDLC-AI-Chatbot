@@ -16,5 +16,5 @@
 
 ## 驗證狀態
 - 前端：Vitest 34 個通過（原 27 個＋監控 7 個），lint、build 通過（在雲端環境執行）。
-- 後端：新增 8 個測試（`MonitoringServiceTests` 6 個、`ChatControllerTests` 1 個、`PermissionMatrixTests` 1 個），預期後端共 504 個；**雲端環境無法編譯 Java，尚未實際執行，需在本機跑 `.\mvnw.cmd clean test`**。
+- 後端：新增 8 個測試（`MonitoringServiceTests` 6 個、`ChatControllerTests` 1 個、`PermissionMatrixTests` 1 個），在本機 `.\mvnw.cmd clean test` 後端共 504 個全數通過（2026-12-16）。
 - 還沒有用真實後端與瀏覽器操作過面板。

@@ -74,6 +74,15 @@ public class StartDateProposalRepository {
                 .optional();
     }
 
+    /** 等待核准的提案 (最早提出的在前)，最多 limit 筆；給待辦中心使用。 */
+    public java.util.List<Proposal> listPending(int limit) {
+        return jdbc.sql("SELECT " + COLUMNS + " FROM onboarding_start_proposals WHERE status = 'PENDING' "
+                        + "ORDER BY proposed_at, id LIMIT :limit")
+                .param("limit", Math.max(1, limit))
+                .query((rs, rowNum) -> map(rs))
+                .list();
+    }
+
     public int countPending() {
         return jdbc.sql("SELECT COUNT(*) FROM onboarding_start_proposals WHERE status = 'PENDING'")
                 .query(Integer.class).single();
