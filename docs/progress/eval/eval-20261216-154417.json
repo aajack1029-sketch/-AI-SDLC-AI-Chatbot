@@ -1,0 +1,574 @@
+{
+  "summary": {
+    "meta": {
+      "generated_at": "2026-12-16T15:44:17.839Z",
+      "base_url": "http://127.0.0.1:8080",
+      "label": "gemini-hard-off",
+      "repeat": 1,
+      "delay_ms": 3500,
+      "suites": [
+        "hybrid-hard"
+      ],
+      "total_requests": 10,
+      "ok_requests": 10,
+      "failed_requests": 0,
+      "rate_limited_retries": 0,
+      "metrics_available": true
+    },
+    "overall": {
+      "label": "全部",
+      "n": 10,
+      "latency_ms": {
+        "n": 10,
+        "min": 5,
+        "p50": 14600,
+        "p95": 27405,
+        "max": 29640,
+        "mean": 16099
+      },
+      "gemini_calls_mean": 3.6,
+      "gemini_calls_max": 4,
+      "server_ms_mean": 16092,
+      "stages_mean_ms": {
+        "classify": 5993,
+        "retrieval": 290,
+        "rerank": 6704,
+        "llm_answer": 3102,
+        "other": 3
+      }
+    },
+    "groups": {
+      "DAILY_STATUS": {
+        "label": "日報查詢",
+        "n": 9,
+        "latency_ms": {
+          "n": 9,
+          "min": 11352,
+          "p50": 14883,
+          "p95": 27653,
+          "max": 29640,
+          "mean": 17887
+        },
+        "gemini_calls_mean": 4,
+        "gemini_calls_max": 4,
+        "server_ms_mean": 17880,
+        "stages_mean_ms": {
+          "classify": 6658,
+          "retrieval": 322,
+          "rerank": 7449,
+          "llm_answer": 3447,
+          "other": 3
+        }
+      },
+      "IT_SUPPORT_TICKET": {
+        "label": "IT_SUPPORT_TICKET",
+        "n": 1,
+        "latency_ms": {
+          "n": 1,
+          "min": 5,
+          "p50": 5,
+          "p95": 5,
+          "max": 5,
+          "mean": 5
+        },
+        "gemini_calls_mean": 0,
+        "gemini_calls_max": 0,
+        "server_ms_mean": 0,
+        "stages_mean_ms": {
+          "classify": 0,
+          "retrieval": 0,
+          "rerank": 0,
+          "llm_answer": 0,
+          "other": 0
+        }
+      }
+    },
+    "diagnostics": {
+      "observed_runs": 9,
+      "finish_reasons": {
+        "STOP": 9
+      },
+      "non_stop": [],
+      "completion_tokens_mean": 105,
+      "completion_tokens_max": 210,
+      "thinking_tokens_mean_estimate": 0,
+      "thinking_tokens_max_estimate": 0
+    },
+    "ground_truth": {
+      "runs": 10,
+      "cases": 10,
+      "hit_any_rate": 90,
+      "hit_all_rate": 90,
+      "stable_case_rate": 90,
+      "failed_cases": [
+        {
+          "test_id": "HC-010",
+          "passed": 0,
+          "runs": 1
+        }
+      ]
+    },
+    "intent": {
+      "runs": 0,
+      "cases": 0,
+      "accuracy": null,
+      "stable_case_rate": null,
+      "wrong": []
+    },
+    "errors": []
+  },
+  "runs": [
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-001",
+      "category": "混合檢索困難題：日報編號精確查詢",
+      "query": "請說明日報編號 REP-SC-20261209-05 的內容。",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 14883.3325,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據日報編號 REP-SC-20261209-05 的內容，詳細資訊如下：\n\n- **日期**：2026-12-09\n- **撰寫人**：黃雅婷\n- **職稱**：API 測試工程師（新進同仁）\n- **專案代碼**：PRJ-SDLC-CORE\n- **專案**：團隊核心開發專案（AI 模擬資料）\n- **任務進度**：\n  1. 熟悉團隊 Onboarding 與權限模型（60%，MEDIUM）\n  2. 建立 API 測試流程與回歸案例（65%，HIGH）\n  3. 驗證新進帳號 Firebase 權限（50%，HIGH）\n\n來源：同仁日報 REP-SC-20261209-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 5918,
+          "retrieval": 303,
+          "rerank": 7387,
+          "llm_answer": 1258
+        },
+        "server_ms": 14874,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 196,
+          "chars.first": 294,
+          "tokens.total": 1641,
+          "generations": 1,
+          "tokens.prompt": 1445,
+          "chars.all": 294
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-002",
+      "category": "混合檢索困難題：日報編號精確查詢",
+      "query": "REP-SC-20261120-06 這份日報的任務卡在哪裡？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 11352.228599999995,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據日報紀錄，REP-SC-20261120-06 這份日報中的任務卡在「等待外部安全審查回覆」（卡關原因：等待外部審查確認）。\n\n來源：\n- 同仁日報 REP-SC-20261120-06",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261120-06",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 3705,
+          "retrieval": 333,
+          "rerank": 1084,
+          "llm_answer": 6222
+        },
+        "server_ms": 11346,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 71,
+          "chars.first": 95,
+          "tokens.total": 1552,
+          "generations": 1,
+          "tokens.prompt": 1481,
+          "chars.all": 95
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-003",
+      "category": "混合檢索困難題：日報編號精確查詢",
+      "query": "日報 REP-SC-20261112-02 的任務進度是多少？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 12086.792900000008,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據日報 REP-SC-20261112-02 的記載，該任務的進度如下：\n\n* **建立評測資料集與回歸腳本**：100%（優先級：HIGH）\n\n來源：同仁日報 REP-SC-20261112-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261112-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 1067,
+          "retrieval": 296,
+          "rerank": 4549,
+          "llm_answer": 6166
+        },
+        "server_ms": 12080,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 75,
+          "chars.first": 100,
+          "tokens.total": 1479,
+          "generations": 1,
+          "tokens.prompt": 1404,
+          "chars.all": 100
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-004",
+      "category": "混合檢索困難題：卡關原因關鍵字",
+      "query": "哪些日報的卡關原因是「等待安全審查資料」？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 14317.618000000002,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "卡關原因是「等待安全審查資料」的日報如下：\n\n1. **日報編號：REP-SC-20261201-07**（日期：2026-12-01，撰寫人：林小華）\n2. **日報編號：REP-SC-20261130-06**（日期：2026-11-30，撰寫人：林小華）\n3. **日報編號：REP-SC-20261127-06**（日期：2026-11-27，撰寫人：林小華）\n\n來源：\n- REP-SC-20261201-07\n- REP-SC-20261130-06\n- REP-SC-20261127-06",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261201-07",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261130-06",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261127-06",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 6707,
+          "retrieval": 316,
+          "rerank": 3724,
+          "llm_answer": 3560
+        },
+        "server_ms": 14310,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 210,
+          "chars.first": 252,
+          "tokens.total": 1754,
+          "generations": 1,
+          "tokens.prompt": 1544,
+          "chars.all": 252
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-005",
+      "category": "混合檢索困難題：任務名稱＋進度數字",
+      "query": "「建立評測資料集與回歸腳本」做到 100% 是哪一份日報？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 20658.450500000006,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "「建立評測資料集與回歸腳本」做到 100% 的是 2026-11-12 的日報。\n\n來源：\n- 同仁日報（REP-SC-20261112-02）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261112-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 2042,
+          "retrieval": 363,
+          "rerank": 17406,
+          "llm_answer": 839
+        },
+        "server_ms": 20653,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 61,
+          "chars.first": 72,
+          "tokens.total": 1453,
+          "generations": 1,
+          "tokens.prompt": 1392,
+          "chars.all": 72
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-006",
+      "category": "混合檢索困難題：任務名稱＋進度數字",
+      "query": "「重構 React 儀表板圖表元件」進度 100% 是哪一份日報？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 21924.372199999998,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "「重構 React 儀表板圖表元件」進度達到 100% 的紀錄記載於日報 `REP-SC-20261117-04` 中。\n\n來源：同仁日報 REP-SC-20261117-04",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261117-04",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 6066,
+          "retrieval": 324,
+          "rerank": 10795,
+          "llm_answer": 4731
+        },
+        "server_ms": 21919,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 67,
+          "chars.first": 88,
+          "tokens.total": 1511,
+          "generations": 1,
+          "tokens.prompt": 1444,
+          "chars.all": 88
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-007",
+      "category": "混合檢索困難題：任務名稱＋進度數字",
+      "query": "「驗證 PRJ-SEC-AUDIT 日報隔離」進度 90% 出現在哪一份日報？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 29640.0919,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "「驗證 PRJ-SEC-AUDIT 日報隔離」進度 90% 出現在 2026-12-09 的日報中。\n\n來源：\n- 同仁日報 REP-SC-20261209-07",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-07",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 21566,
+          "retrieval": 327,
+          "rerank": 1450,
+          "llm_answer": 6286
+        },
+        "server_ms": 29632,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 62,
+          "chars.first": 81,
+          "tokens.total": 1591,
+          "generations": 1,
+          "tokens.prompt": 1529,
+          "chars.all": 81
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-008",
+      "category": "混合檢索困難題：任務名稱＋進度數字",
+      "query": "「整理評測資料集標註規則」進度 50% 出現在哪幾份日報？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 11450.09759999998,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "「整理評測資料集標註規則」進度 50% 出現在以下日報中：\n\n1. 日報編號：REP-SC-20261119-02\n2. 日報編號：REP-SC-20261120-02\n\n來源：同仁日報 REP-SC-20261119-02、同仁日報 REP-SC-20261120-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261119-02",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261120-02",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 6961,
+          "retrieval": 324,
+          "rerank": 3280,
+          "llm_answer": 868
+        },
+        "server_ms": 11438,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 111,
+          "chars.first": 136,
+          "tokens.total": 1511,
+          "generations": 1,
+          "tokens.prompt": 1400,
+          "chars.all": 136
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-009",
+      "category": "混合檢索困難題：任務名稱＋進度數字",
+      "query": "「建立 API 測試流程與回歸案例」進度 55% 是哪一份日報？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 24672.15299999999,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "「建立 API 測試流程與回歸案例」進度 55% 的紀錄是記載於日報 **REP-SC-20261208-05**（日期：2026-12-08，撰寫人：黃雅婷）。\n\n來源：\n* 同仁日報：REP-SC-20261208-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261208-05",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 5894,
+          "retrieval": 316,
+          "rerank": 17363,
+          "llm_answer": 1092
+        },
+        "server_ms": 24667,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 88,
+          "chars.first": 112,
+          "tokens.total": 1579,
+          "generations": 1,
+          "tokens.prompt": 1491,
+          "chars.all": 112
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-010",
+      "category": "混合檢索困難題：任務名稱＋進度數字",
+      "query": "「建立 IT 支援工單自動分類流程」進度 65% 是哪一份日報？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 5.451899999985471,
+      "status": "SUCCESS",
+      "intents": [
+        "IT_SUPPORT_TICKET"
+      ],
+      "answer": "不會立刻建立。我會先整理成「IT 工單草稿」，畫面標示「尚未建立」，只有你在同一個對話中回覆「確認建立」（或按確認卡片）才會正式建立；回覆「取消」或超過 10 分鐘沒有確認，都不會建立任何工單。每次提出、確認、取消、逾時都會寫入操作紀錄。\n要開工單請直接說，例如：「開 IT 工單：筆電無法連上公司 VPN」。",
+      "references": [],
+      "metrics": {
+        "stages_ms": {},
+        "server_ms": 0,
+        "gemini_calls": 0,
+        "counts": {}
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    }
+  ]
+}
