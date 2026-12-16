@@ -110,6 +110,8 @@ public class SecurityConfig {
         source.registerCorsConfiguration("/api/v1/alerts/**", configuration);
         source.registerCorsConfiguration("/api/v1/actions/**", configuration);
         source.registerCorsConfiguration("/api/v1/admin/**", configuration);
+        source.registerCorsConfiguration("/api/v1/monitoring/**", configuration);
+        source.registerCorsConfiguration("/api/v1/inbox/**", configuration);
         return source;
     }
 }

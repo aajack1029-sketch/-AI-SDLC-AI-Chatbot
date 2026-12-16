@@ -21,5 +21,5 @@
 
 ## 驗證狀態
 - 前端：Vitest 40 個通過（監控版本後 34 個＋待辦中心 6 個），lint、build 通過（雲端環境）。
-- 後端：新增 7 個測試（`InboxServiceTests` 5 個、`InboxControllerTests` 2 個），權限矩陣測試新增 `inbox` 區段；預期後端共 511 個。**雲端環境無法編譯 Java，尚未實際執行，需在本機跑 `.\mvnw.cmd clean test`。**
+- 後端：新增 7 個測試（`InboxServiceTests` 5 個、`InboxControllerTests` 2 個），權限矩陣測試新增 `inbox` 區段；預期後端共 512 個（含新增的 CORS 預檢測試）。**雲端環境無法編譯 Java，尚未實際執行，需在本機跑 `.\mvnw.cmd clean test`。**
 - 還沒有用真實後端與瀏覽器操作過面板。

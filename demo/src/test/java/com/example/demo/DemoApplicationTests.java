@@ -128,6 +128,18 @@ class DemoApplicationTests {
 	}
 
 	@Test
+	void allowsBrowserPreflightForMonitoringAndInboxApis() throws Exception {
+		for (String path : List.of("/api/v1/monitoring/summary", "/api/v1/inbox")) {
+			mockMvc.perform(options(path)
+							.header("Origin", "http://localhost:5173")
+							.header("Access-Control-Request-Method", "GET")
+							.header("Access-Control-Request-Headers", "authorization"))
+					.andExpect(status().isOk())
+					.andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+		}
+	}
+
+	@Test
 	void appliesCorsAndAuthenticationToReportIngestionApi() throws Exception {
 		mockMvc.perform(options("/api/v1/reports/ingest")
 						.header("Origin", "http://localhost:5173")
