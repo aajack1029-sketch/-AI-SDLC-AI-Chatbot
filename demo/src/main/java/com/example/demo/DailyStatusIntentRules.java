@@ -19,6 +19,10 @@ public final class DailyStatusIntentRules {
     private static final Pattern PROGRESS_WORDS = Pattern.compile(
             "進度|完成了嗎|完成了沒|做完了嗎|卡在|卡關|優先級|做了什麼|完成什麼|完成了哪些");
 
+    /** 問句同時要環境文件或部署 SOP：這種混合問題要交給意圖分類，才能同時查文件與日報。 */
+    private static final Pattern DOCUMENT_WORDS = Pattern.compile(
+            "SOP|測試機|環境(?:配置|設定)|部署手冊|IP\\s*(?:地址|位址)");
+
     private DailyStatusIntentRules() {}
 
     /**
@@ -26,7 +30,8 @@ public final class DailyStatusIntentRules {
      * 不論任務名稱裡有沒有帳號、權限、Firebase 這類字眼，都直接當作日報查詢，不交給關鍵字或 LLM 猜。
      */
     public static boolean isPersonDayProgressRequest(String query, List<String> authors, LocalDate today) {
-        if (query == null || authors == null || !PROGRESS_WORDS.matcher(query).find()) {
+        if (query == null || authors == null || !PROGRESS_WORDS.matcher(query).find()
+                || DOCUMENT_WORDS.matcher(query).find()) {
             return false;
         }
         boolean knownAuthor = authors.stream().anyMatch(author -> author != null && !author.isBlank()
