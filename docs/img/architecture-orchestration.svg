@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1010" viewBox="0 0 1700 1010" font-family="'Noto Sans CJK TC','Noto Sans CJK HK',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A5568"/></marker></defs>
+<rect width="1700" height="1010" fill="#fff"/>
+<text x="850.0" y="48" font-size="32" font-weight="700" fill="#1A202C" text-anchor="middle">中央協調架構：規則優先、LLM 補位，分派給五大類業務處理器</text>
+<text x="850.0" y="84" font-size="20" font-weight="400" fill="#4A5568" text-anchor="middle">處理器之間不互相呼叫（非多 Agent 網狀通訊）；會寫入或對外的動作一律先經人工確認</text>
+<rect x="40" y="400" width="170" height="110" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="125" y="442" font-size="22" font-weight="700" fill="#1A202C" text-anchor="middle">① 使用者提問</text>
+<text x="125" y="474" font-size="17" font-weight="400" fill="#1A202C" text-anchor="middle">員工 / 主管 / 管理員</text>
+<rect x="250" y="370" width="250" height="170" rx="14" fill="#FFF4E0" stroke="#D08A1E" stroke-width="2"/>
+<text x="375" y="410" font-size="22" font-weight="700" fill="#1A202C" text-anchor="middle">② 安全與權限檢查</text>
+<text x="375" y="444" font-size="17" font-weight="400" fill="#1A202C" text-anchor="middle">JWT 登入驗證與角色</text>
+<text x="375" y="470" font-size="17" font-weight="400" fill="#1A202C" text-anchor="middle">輸入內容過濾</text>
+<text x="375" y="496" font-size="17" font-weight="400" fill="#1A202C" text-anchor="middle">請求頻率限制</text>
+<text x="375" y="522" font-size="17" font-weight="400" fill="#1A202C" text-anchor="middle">角色決定能查的資料</text>
+<rect x="560" y="310" width="390" height="280" rx="18" fill="#DCEBFA" stroke="#2F5E9E" stroke-width="4"/>
+<text x="755" y="352" font-size="26" font-weight="700" fill="#12263F" text-anchor="middle">③ 中央協調核心</text>
+<text x="755" y="380" font-size="17" font-weight="400" fill="#4A5568" text-anchor="middle">ChatAssistantService</text>
+<text x="600" y="420" font-size="19" font-weight="600" fill="#12263F" text-anchor="start">1. 規則先判斷</text>
+<text x="600" y="452" font-size="19" font-weight="400" fill="#12263F" text-anchor="start">   （關鍵字、句型、日期、人名）</text>
+<text x="600" y="484" font-size="19" font-weight="600" fill="#12263F" text-anchor="start">2. 規則判斷不出來</text>
+<text x="600" y="516" font-size="19" font-weight="400" fill="#12263F" text-anchor="start">   → 請 LLM 做意圖分類</text>
+<text x="600" y="548" font-size="19" font-weight="600" fill="#12263F" text-anchor="start">3. 依意圖分派給處理器</text>
+<rect x="1010" y="104" width="650" height="640" rx="16" fill="#F7FAFD" stroke="#9DB8D9" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1335" y="134" font-size="22" font-weight="700" fill="#2F5E9E" text-anchor="middle">④ 業務處理器（五大類）</text>
+<rect x="1040" y="150" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="1060" y="184" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">日報與交接</text>
+<text x="1060" y="212" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">交接摘要 ・ 建立交接 Issue</text>
+<text x="1060" y="236" font-size="14" font-weight="400" fill="#718096" text-anchor="start">HandoverChatHandler</text>
+<rect x="1450" y="162" width="165" height="34" rx="17" fill="#FFE8C2" stroke="#D08A1E" stroke-width="2"/>
+<text x="1532" y="185" font-size="16" font-weight="700" fill="#7A4B00" text-anchor="middle">✋ 需人工確認</text>
+<rect x="1040" y="267" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="1060" y="301" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">新人導引</text>
+<text x="1060" y="329" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">引導流程 ・ Mentor 推薦 ・ 到職日核准</text>
+<text x="1060" y="353" font-size="14" font-weight="400" fill="#718096" text-anchor="start">OnboardingFlowHandler</text>
+<rect x="1040" y="384" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="1060" y="418" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">IT 工單</text>
+<text x="1060" y="446" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">草稿 → 確認 → 建立（可同步 GitHub Issue）</text>
+<text x="1060" y="470" font-size="14" font-weight="400" fill="#718096" text-anchor="start">ItTicketHandler</text>
+<rect x="1450" y="396" width="165" height="34" rx="17" fill="#FFE8C2" stroke="#D08A1E" stroke-width="2"/>
+<text x="1532" y="419" font-size="16" font-weight="700" fill="#7A4B00" text-anchor="middle">✋ 需人工確認</text>
+<rect x="1040" y="501" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="1060" y="535" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">分析與提醒</text>
+<text x="1060" y="563" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">停滯 ・ 週趨勢 ・ 績效 ・ 提醒查詢 ・ 稽核分享</text>
+<text x="1060" y="587" font-size="14" font-weight="400" fill="#718096" text-anchor="start">AnalyticsChatHandler</text>
+<rect x="1040" y="618" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="1060" y="652" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">知識與日報檢索（RAG）</text>
+<text x="1060" y="680" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">文件 ・ 日報 ・ GitHub 事件 ・ 一般對話</text>
+<text x="1060" y="704" font-size="14" font-weight="400" fill="#718096" text-anchor="start">檢索 → 重排 → 回答</text>
+<path d="M950 450 C 985 450, 995 200, 1038 200" fill="none" stroke="#4A5568" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M950 450 C 985 450, 995 317, 1038 317" fill="none" stroke="#4A5568" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M950 450 C 985 450, 995 434, 1038 434" fill="none" stroke="#4A5568" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M950 450 C 985 450, 995 551, 1038 551" fill="none" stroke="#4A5568" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M950 450 C 985 450, 995 668, 1038 668" fill="none" stroke="#4A5568" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M210 455 L 248 455" fill="none" stroke="#4A5568" stroke-width="2.5" marker-end="url(#ar)"/>
+<path d="M500 455 L 558 455" fill="none" stroke="#4A5568" stroke-width="2.5" marker-end="url(#ar)"/>
+<rect x="40" y="130" width="460" height="130" rx="14" fill="#F4F4F4" stroke="#888" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="270" y="168" font-size="21" font-weight="700" fill="#333" text-anchor="middle">離線評測與回歸測試</text>
+<text x="270" y="198" font-size="17" font-weight="400" fill="#333" text-anchor="middle">evaluate.mjs（標準答案＋意圖題）</text>
+<text x="270" y="226" font-size="17" font-weight="400" fill="#333" text-anchor="middle">496 項後端 JUnit ＋ 27 項前端測試</text>
+<path d="M330 262 C 380 300, 520 300, 590 308" fill="none" stroke="#888" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="420" y="330" font-size="15" font-weight="400" fill="#666" text-anchor="middle">經 HTTP API 驗證</text>
+<rect x="40" y="580" width="460" height="170" rx="14" fill="#FFF4E0" stroke="#D08A1E" stroke-width="2"/>
+<text x="270" y="618" font-size="22" font-weight="700" fill="#7A4B00" text-anchor="middle">⑤ 人工確認（HITL）</text>
+<text x="270" y="650" font-size="17" font-weight="400" fill="#4A3000" text-anchor="middle">建立 IT 工單、建立交接 Issue 這類</text>
+<text x="270" y="676" font-size="17" font-weight="400" fill="#4A3000" text-anchor="middle">會寫入或對外的動作：</text>
+<text x="270" y="702" font-size="17" font-weight="400" fill="#4A3000" text-anchor="middle">先出確認卡片 → 使用者確認才執行</text>
+<text x="270" y="728" font-size="17" font-weight="400" fill="#4A3000" text-anchor="middle">→ 每一步寫入稽核紀錄</text>
+<rect x="560" y="820" width="1100" height="160" rx="14" fill="#EDF7ED" stroke="#4C9A4C" stroke-width="2"/>
+<text x="1110" y="850" font-size="22" font-weight="700" fill="#1E4D1E" text-anchor="middle">⑥ 資料與模型層</text>
+<rect x="580" y="868" width="250" height="92" rx="14" fill="#fff" stroke="#4C9A4C" stroke-width="2"/>
+<text x="705" y="904" font-size="19" font-weight="700" fill="#1E4D1E" text-anchor="middle">SQL 資料庫（H2）</text>
+<text x="705" y="934" font-size="14" font-weight="400" fill="#2D3748" text-anchor="middle">日報、任務、工單、委託、稽核</text>
+<rect x="850" y="868" width="250" height="92" rx="14" fill="#fff" stroke="#4C9A4C" stroke-width="2"/>
+<text x="975" y="904" font-size="19" font-weight="700" fill="#1E4D1E" text-anchor="middle">Qdrant 向量庫</text>
+<text x="975" y="934" font-size="14" font-weight="400" fill="#2D3748" text-anchor="middle">6 個 collection，依角色過濾</text>
+<rect x="1120" y="868" width="250" height="92" rx="14" fill="#fff" stroke="#4C9A4C" stroke-width="2"/>
+<text x="1245" y="904" font-size="19" font-weight="700" fill="#1E4D1E" text-anchor="middle">ChatMemory</text>
+<text x="1245" y="934" font-size="14" font-weight="400" fill="#2D3748" text-anchor="middle">會話上下文</text>
+<rect x="1390" y="868" width="250" height="92" rx="14" fill="#fff" stroke="#4C9A4C" stroke-width="2"/>
+<text x="1515" y="904" font-size="19" font-weight="700" fill="#1E4D1E" text-anchor="middle">LLM（可切換）</text>
+<text x="1515" y="934" font-size="14" font-weight="400" fill="#2D3748" text-anchor="middle">Gemini 雲端 ／ Ollama 本機</text>
+<path d="M1335 746 L 1335 818" fill="none" stroke="#4A5568" stroke-width="2.5" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<rect x="40" y="820" width="460" height="160" rx="14" fill="#F4F4F4" stroke="#888" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="270" y="858" font-size="21" font-weight="700" fill="#333" text-anchor="middle">排程工作（不經分派，自動執行）</text>
+<text x="270" y="894" font-size="16" font-weight="400" fill="#333" text-anchor="middle">平日 09:30　停滯偵測並寫入提醒</text>
+<text x="270" y="922" font-size="16" font-weight="400" fill="#333" text-anchor="middle">每天 03:00　稽核紀錄清理（主管確認後才刪）</text>
+<text x="270" y="950" font-size="16" font-weight="400" fill="#333" text-anchor="middle">定時　GitHub 事件同步</text>
+<path d="M502 900 L 558 900" fill="none" stroke="#888" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+</svg>

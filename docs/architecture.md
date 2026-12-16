@@ -1,8 +1,23 @@
 # 系統架構、資料庫關聯與請求流程
 
-簡報用的圖片在 `docs/img/`：`architecture-overview.png`、`architecture-erd.png`、`architecture-chat-flow.png`（由本文的 Mermaid 產生，修改圖時請同步更新）。
+簡報用的圖片在 `docs/img/`：`architecture-overview.png`、`architecture-erd.png`、`architecture-chat-flow.png`（由本文的 Mermaid 產生，修改圖時請同步更新）。另有報告用的 `architecture-orchestration.png`（手繪 SVG：`architecture-orchestration.svg`，修改時請改 SVG 後重新輸出 PNG）。
 
 本文件的圖都以 Mermaid 撰寫，GitHub 會直接顯示成圖。內容依 `AppConfig.java`、`ChatAssistantService.java` 與 `schema.sql` 整理（2026-12-14）。專案內的資料皆為模擬資料。
+
+## 0. 中央協調架構（報告用總覽）
+
+![中央協調架構](img/architecture-orchestration.png)
+
+怎麼讀這張圖：
+
+1. 使用者的問題先經過**安全與權限檢查**（JWT 登入與角色、輸入過濾、請求頻率限制）。
+2. **中央協調核心**（`ChatAssistantService`）先用規則判斷問題類型（關鍵字、句型、日期、人名）；規則判斷不出來，才請 LLM 做意圖分類，再分派給對應的處理器。
+3. 處理器分五大類；各處理器**彼此不互相呼叫**，所以流程可追蹤、可測試。這是中央協調，不是多 Agent 網狀通訊。
+4. 會寫入或對外的動作（建立 IT 工單、建立交接 Issue）一律先出確認卡片，使用者確認才執行，並寫入稽核紀錄。
+5. 停滯提醒、稽核清理、GitHub 事件同步是**排程自動執行**，不經分派。
+6. 資料層混合 SQL（H2）、Qdrant 向量庫（6 個 collection）與 ChatMemory；LLM 可在 Gemini 與 Ollama 之間切換。
+
+與程式對照的幾個細節：圖中的處理器是歸類後的名稱，實際處理器有 9 個以上（另有到職日核准、稽核分享、提醒查詢等）；日報查詢（DAILY_STATUS）走 RAG，交接摘要（HANDOVER_SUMMARY）才走交接處理器。測試數量為 2026-12-16 的數字（後端 496、前端 27），之後有變動請一併更新。
 
 ## 1. 系統架構
 
