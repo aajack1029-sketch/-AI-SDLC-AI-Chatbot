@@ -49,6 +49,12 @@ class DailyStatusIntentRulesTests {
         // 沒有進度或卡關的字眼：新人導引問題維持原本的判斷
         assertThat(DailyStatusIntentRules.isPersonDayProgressRequest(
                 "黃雅婷 12/09 報到要找誰？", AUTHORS, TODAY)).isFalse();
+        // 同時要部署 SOP 或環境文件的混合問題：交給意圖分類，才能同時查文件與日報
+        assertThat(DailyStatusIntentRules.isPersonDayProgressRequest(
+                "請提供 X 專案測試機部署 SOP，並整理林小華 10/22 的日報進度。", AUTHORS, TODAY)).isFalse();
+        // 對照：拿掉 SOP 字眼就是單純的日報進度問題
+        assertThat(DailyStatusIntentRules.isPersonDayProgressRequest(
+                "請整理林小華 10/22 的日報進度。", AUTHORS, TODAY)).isTrue();
         assertThat(DailyStatusIntentRules.isPersonDayProgressRequest(null, AUTHORS, TODAY)).isFalse();
         assertThat(DailyStatusIntentRules.isPersonDayProgressRequest("黃雅婷 12/09 進度", null, TODAY)).isFalse();
     }
