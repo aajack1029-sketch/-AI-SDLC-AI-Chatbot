@@ -75,7 +75,7 @@ export function parseArgs(argv, env = process.env) {
   if (!Number.isFinite(args.delayMs) || args.delayMs < 0) throw new Error('--delay-ms 必須是 0 以上的數字');
   if (!Number.isFinite(args.maxGeminiRpm) || args.maxGeminiRpm < 0) throw new Error('--max-gemini-rpm 必須是 0 以上的數字');
   for (const suite of args.suites) {
-    if (!['ground-truth', 'intent'].includes(suite)) throw new Error(`未知的測試集：${suite}`);
+    if (!['ground-truth', 'intent', 'hybrid-hard'].includes(suite)) throw new Error(`未知的測試集：${suite}`);
   }
   return args;
 }
@@ -93,7 +93,7 @@ export const HELP = `評測腳本：量測回應時間 P50/P95、Gemini 呼叫�
   --delay-ms <ms>      請求間隔 (預設 3500，約每分鐘 17 次，避開每人每分鐘 20 次的限制)
   --max-gemini-rpm <n> 每分鐘最多呼叫 Gemini 幾次 (預設 12；免費額度上限是 15，超過會被限流並讓延遲暴增。0 = 不限速)
   --warmup <n>         正式開始前先送幾個不計入的暖機請求 (預設 1)
-  --suites <list>      ground-truth,intent (預設兩者都跑)
+  --suites <list>      ground-truth,intent (預設兩者都跑)；hybrid-hard 為混合檢索困難題 (10 題，需明確指定)
   --only <ids>         只跑指定題號，例如 TC-001,INT-004
   --start-from <id#n>  從指定題目的指定次數接續，例如 INT-016#2
   --label <文字>       寫進報告的模型／環境標記，例如 gemini-2.5-flash
@@ -146,6 +146,10 @@ export async function loadCases(args) {
       if (skip && !args.includeSkipped) continue;
       cases.push({ suite: 'ground_truth', ...testCase });
     }
+  }
+  if (args.suites.includes('hybrid-hard')) {
+    // 混合檢索困難題：格式與標準答案相同，歸在 ground_truth 一併計算命中率與檢索品質
+    for (const testCase of await read('hybrid_hard_testset.json')) cases.push({ suite: 'ground_truth', ...testCase });
   }
   if (args.suites.includes('intent')) {
     for (const testCase of await read('intent_testset.json')) cases.push({ suite: 'intent', ...testCase });
