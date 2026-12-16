@@ -19,7 +19,7 @@
 cd demo
 node scripts/eval/retrieval-quality.mjs ..\docs\progress\eval\<評測>.json [更多.json] [--only TC-001,TC-002] --out result.md
 ```
-腳本本身有 6 個自動測試（`node --test scripts/eval/retrieval-quality.test.mjs`）。
+腳本本身有 7 個自動測試（`node --test scripts/eval/retrieval-quality.test.mjs`）。
 
 ## 2. 限制（報告請照實寫）
 - 看的是「回應引用的來源」，**不是檢索階段取回的全部候選**。系統沒有把候選清單回傳給評測腳本，所以不能算出「檢索取回但沒被引用」的部分。
