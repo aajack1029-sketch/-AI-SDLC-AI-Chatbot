@@ -529,14 +529,14 @@ public class ChatAssistantService {
             appendDocuments(context, sources, "權威知識庫文件",
                     filterKnowledgeDocumentsByProject(
                             searchRequest.getQuery(),
-                            search(knowledgeDocsVectorStore,
+                            hybridSearch(knowledgeDocsVectorStore,
                                     knowledgeDocsSearchRequest(searchRequest, userRole))));
         }
         if (githubQuestion || intents.contains(IntentCategory.DAILY_STATUS)) {
             appendDocuments(context, sources, "同仁日報",
                     rerankDocuments(
                             dailyReportsSearchRequest.getQuery(),
-                            search(dailyReportsVectorStore, dailyReportsSearchRequest)));
+                            hybridSearch(dailyReportsVectorStore, dailyReportsSearchRequest)));
         }
         if (githubQuestion) {
             appendDocuments(context, sources, "GitHub SDLC 事件",
@@ -585,6 +585,36 @@ public class ChatAssistantService {
                             projectId.equalsIgnoreCase(project) || text.contains(projectId));
                 })
                 .toList();
+    }
+
+    private boolean hybridEnabled;
+    private int hybridPoolSize = 20;
+
+    /** 混合檢索 (向量 + 關鍵字，審查待辦 13)：預設關閉，要用評測比較前後再決定是否開啟。 */
+    @org.springframework.beans.factory.annotation.Value("${app.retrieval.hybrid.enabled:false}")
+    public void setHybridEnabled(boolean hybridEnabled) {
+        this.hybridEnabled = hybridEnabled;
+    }
+
+    /** 混合檢索時，向量檢索先取多少份當候選池 (之後再用 RRF 截回原本的份數)。 */
+    @org.springframework.beans.factory.annotation.Value("${app.retrieval.hybrid.pool-size:20}")
+    public void setHybridPoolSize(int hybridPoolSize) {
+        this.hybridPoolSize = Math.max(1, hybridPoolSize);
+    }
+
+    /**
+     * 開啟混合檢索時：先把候選池放大，再用 HybridRanker 合併向量與關鍵字排名，截回原本的 topK。
+     * 相似度門檻為 0 的請求 (已用日期精確篩選) 不處理，維持原本「全部取回」的行為。
+     * 權限過濾條件隨 SearchRequest 一起送出，這裡不會放寬。
+     */
+    private List<Document> hybridSearch(VectorStore store, SearchRequest request) {
+        if (!hybridEnabled || request.getSimilarityThreshold() <= 0 || hybridPoolSize <= request.getTopK()) {
+            return search(store, request);
+        }
+        SearchRequest widened = SearchRequest.from(request).topK(hybridPoolSize).build();
+        List<Document> pool = search(store, widened);
+        RequestMetrics.count("hybrid.fuse");
+        return HybridRanker.fuse(request.getQuery(), pool, request.getTopK());
     }
 
     /** 向量檢索 (含把問題轉成向量的 Embedding 呼叫)；評測模式下記錄次數與耗時。 */
