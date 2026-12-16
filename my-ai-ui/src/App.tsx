@@ -28,6 +28,7 @@ import './ActionLogPanel.css'
 import type { ActionCardData } from './actions'
 import OnboardingPanel from './OnboardingPanel'
 import TrendPanel from './TrendPanel'
+import MonitoringPanel from './MonitoringPanel'
 import './App.css'
 
 type Role = 'DEVELOPER' | 'MANAGER' | 'ADMIN'
@@ -214,6 +215,16 @@ const analyticsApiUrl =
   import.meta.env.VITE_ANALYTICS_API_URL ||
   new URL(
     '/api/v1/analytics',
+    new URL(
+      import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
+      window.location.origin,
+    ),
+  ).toString()
+
+const monitoringApiUrl =
+  import.meta.env.VITE_MONITORING_API_URL ||
+  new URL(
+    '/api/v1/monitoring',
     new URL(
       import.meta.env.VITE_CHAT_API_URL || 'http://localhost:8080/api/v1/chat/query',
       window.location.origin,
@@ -755,6 +766,14 @@ function App() {
         user={user}
         baseUrl={analyticsApiUrl}
       />
+
+      {selectedRole === 'MANAGER' && (
+        <MonitoringPanel
+          key={`monitor-${user.uid}`}
+          user={user}
+          baseUrl={monitoringApiUrl}
+        />
+      )}
 
       {selectedRole === 'DEVELOPER' && (
         <OnboardingPanel

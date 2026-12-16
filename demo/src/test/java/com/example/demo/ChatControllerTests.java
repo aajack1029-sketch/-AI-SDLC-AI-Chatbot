@@ -500,6 +500,35 @@ class ChatControllerTests {
         org.assertj.core.api.Assertions.assertThat(RequestMetrics.snapshot()).isNull();
     }
 
+    @Test
+    void recordsMonitoringStatisticsWithoutRequestContentAndWithoutEvalHeader() throws Exception {
+        com.example.demo.monitoring.MonitoringService monitoring =
+                new com.example.demo.monitoring.MonitoringService(10);
+        ChatController controller = new ChatController(assistantThatCountsOneGeminiCall());
+        controller.setMonitoringService(monitoring);
+        MockMvc mockMvc = MockMvcBuilders.standaloneSetup(controller)
+                .defaultRequest(post("/").principal(new JwtAuthenticationToken(
+                        Jwt.withTokenValue("t").header("alg", "RS256").subject("monitor-user")
+                                .issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(300)).build(),
+                        List.of(new SimpleGrantedAuthority("ROLE_DEVELOPER")))))
+                .setControllerAdvice(new ChatApiExceptionHandler())
+                .build();
+
+        mockMvc.perform(post("/api/v1/chat/query").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"你好\"}"))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("X-Eval-Metrics"));
+        mockMvc.perform(post("/api/v1/chat/query").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"message\":\"\"}"))
+                .andExpect(status().isBadRequest());
+
+        com.example.demo.monitoring.MonitoringService.Summary summary = monitoring.summary();
+        org.assertj.core.api.Assertions.assertThat(summary.windowSize()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(summary.byIntent().get(0).intent()).isEqualTo("GENERAL_CHAT");
+        org.assertj.core.api.Assertions.assertThat(summary.geminiCallsMean()).isEqualTo(2.0);
+        org.assertj.core.api.Assertions.assertThat(RequestMetrics.snapshot()).isNull();
+    }
+
     private static MockMvc createMockMvc(ChatAssistantService assistantService) {
         return createMockMvc(assistantService, "ROLE_DEVELOPER");
     }

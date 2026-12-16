@@ -43,15 +43,27 @@ public class ChatController {
     private static final com.fasterxml.jackson.databind.ObjectMapper METRICS_JSON =
             new com.fasterxml.jackson.databind.ObjectMapper();
 
+    private com.example.demo.monitoring.MonitoringService monitoringService;
+
+    /** 系統監控 (審查待辦 12)：有注入時，每個走到業務邏輯的請求都會記下統計 (不含內容)。 */
+    @Autowired(required = false)
+    public void setMonitoringService(com.example.demo.monitoring.MonitoringService monitoringService) {
+        this.monitoringService = monitoringService;
+    }
+
     @PostMapping(value = "/query", produces = "application/json;charset=UTF-8")
     public ResponseEntity<ChatResponse> query(
             @RequestBody ChatRequest request, Authentication authentication) {
-        if (!evalMetricsEnabled) {
+        if (!evalMetricsEnabled && monitoringService == null) {
             return handleQuery(request, authentication);
         }
         RequestMetrics.begin();
         try {
             ResponseEntity<ChatResponse> response = handleQuery(request, authentication);
+            recordMonitoring(response);
+            if (!evalMetricsEnabled) {
+                return response;
+            }
             return ResponseEntity.status(response.getStatusCode())
                     .headers(response.getHeaders())
                     .header(RequestMetrics.HEADER, metricsHeaderValue())
@@ -59,6 +71,19 @@ public class ChatController {
         } finally {
             RequestMetrics.clear();
         }
+    }
+
+    /** 只記 2xx 回應：格式錯誤 (400)、被頻率限制 (429) 的請求沒有走到業務邏輯，不納入。 */
+    private void recordMonitoring(ResponseEntity<ChatResponse> response) {
+        ChatResponse body = response.getBody();
+        RequestMetrics.Snapshot snapshot = RequestMetrics.snapshot();
+        if (monitoringService == null || body == null || snapshot == null
+                || !response.getStatusCode().is2xxSuccessful()) {
+            return;
+        }
+        monitoringService.record(
+                body.intent() == null ? null : body.intent().name(),
+                body.status(), snapshot.serverMs(), snapshot);
     }
 
     private static String metricsHeaderValue() {

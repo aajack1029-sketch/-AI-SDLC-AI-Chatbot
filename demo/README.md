@@ -229,6 +229,8 @@ PowerShell 請以 `$env:GITHUB_SYNC_ENABLED="true"` 啟用排程，並在啟動 
 
 每一列都是「一次評測」：模型、日期與結果檔各自獨立，**不同列的數字不可合併或互相比較**（模型、資料版本與程式版本都不同）。結果檔在 `docs/progress/eval/`，由 `demo/scripts/eval/evaluate.mjs` 產生。 檢索品質（來源編號比對的精確率與召回率）可用 `demo/scripts/eval/retrieval-quality.mjs` 離線計算，說明與限制見 `docs/progress/step8-retrieval-quality.md`。
 
+系統監控（主管專用面板與 `GET /api/v1/monitoring/summary`，統計只存在記憶體）見 `docs/progress/step9-monitoring.md`。
+
 目前測試集：Ground Truth 28 題、意圖分類 28 題。每次評測只納入當時支援且未標為略過的題目，所以題數會少於 28。
 
 | 日期 | 模型 | 範圍 | 標準答案：引用全部預期來源 | 意圖辨識準確率 | 回應時間 P50／P95 | 結果檔 |

@@ -91,6 +91,17 @@ class PermissionMatrixTests {
     }
 
     @Test
+    void monitoringAreaIsOpenToManagersOnly() throws Exception {
+        String url = "/api/v1/monitoring/summary";
+
+        mvc.perform(get(url)).andExpect(status().isUnauthorized());
+        mvc.perform(get(url).with(as("MANAGER"))).andExpect(status().isOk());
+        mvc.perform(get(url).with(as("DEVELOPER"))).andExpect(status().isForbidden());
+        mvc.perform(get(url).with(as("ADMIN"))).andExpect(status().isForbidden());
+        mvc.perform(get(url).with(as())).andExpect(status().isForbidden());
+    }
+
+    @Test
     void adminAreaIsOpenToAdminsOnly() throws Exception {
         String url = "/api/v1/admin/users";
 
