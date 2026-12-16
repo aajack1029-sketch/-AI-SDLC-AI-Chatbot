@@ -1,0 +1,95 @@
+[
+  {
+    "test_id": "HC-001",
+    "query": "請說明日報編號 REP-SC-20261209-05 的內容。",
+    "category": "混合檢索困難題：日報編號精確查詢",
+    "expected_source": [
+      "REP-SC-20261209-05"
+    ],
+    "ground_truth_answer": "黃雅婷的日報：熟悉團隊 Onboarding 與權限模型 60%、建立 API 測試流程與回歸案例 65%、驗證新進帳號 Firebase 權限 50%。"
+  },
+  {
+    "test_id": "HC-002",
+    "query": "REP-SC-20261120-06 這份日報的任務卡在哪裡？",
+    "category": "混合檢索困難題：日報編號精確查詢",
+    "expected_source": [
+      "REP-SC-20261120-06"
+    ],
+    "ground_truth_answer": "林小華的「等待外部安全審查回覆」進度 20%，卡關：等待外部審查確認。"
+  },
+  {
+    "test_id": "HC-003",
+    "query": "日報 REP-SC-20261112-02 的任務進度是多少？",
+    "category": "混合檢索困難題：日報編號精確查詢",
+    "expected_source": [
+      "REP-SC-20261112-02"
+    ],
+    "ground_truth_answer": "李哲宇的「建立評測資料集與回歸腳本」進度 100%。"
+  },
+  {
+    "test_id": "HC-004",
+    "query": "哪些日報的卡關原因是「等待安全審查資料」？",
+    "category": "混合檢索困難題：卡關原因關鍵字",
+    "expected_source": [
+      "REP-SC-20261127-06",
+      "REP-SC-20261130-06",
+      "REP-SC-20261201-07"
+    ],
+    "ground_truth_answer": "林小華「盤點跨專案 RBAC 權限邊界」在三份日報卡關：等待安全審查資料。"
+  },
+  {
+    "test_id": "HC-005",
+    "query": "「建立評測資料集與回歸腳本」做到 100% 是哪一份日報？",
+    "category": "混合檢索困難題：任務名稱＋進度數字",
+    "expected_source": [
+      "REP-SC-20261112-02"
+    ],
+    "ground_truth_answer": "李哲宇的日報 REP-SC-20261112-02（100%）。"
+  },
+  {
+    "test_id": "HC-006",
+    "query": "「重構 React 儀表板圖表元件」進度 100% 是哪一份日報？",
+    "category": "混合檢索困難題：任務名稱＋進度數字",
+    "expected_source": [
+      "REP-SC-20261117-04"
+    ],
+    "ground_truth_answer": "陳大明的日報 REP-SC-20261117-04（100%）。"
+  },
+  {
+    "test_id": "HC-007",
+    "query": "「驗證 PRJ-SEC-AUDIT 日報隔離」進度 90% 出現在哪一份日報？",
+    "category": "混合檢索困難題：任務名稱＋進度數字",
+    "expected_source": [
+      "REP-SC-20261209-07"
+    ],
+    "ground_truth_answer": "林小華的日報 REP-SC-20261209-07（90%）。"
+  },
+  {
+    "test_id": "HC-008",
+    "query": "「整理評測資料集標註規則」進度 50% 出現在哪幾份日報？",
+    "category": "混合檢索困難題：任務名稱＋進度數字",
+    "expected_source": [
+      "REP-SC-20261119-02",
+      "REP-SC-20261120-02"
+    ],
+    "ground_truth_answer": "李哲宇的日報 REP-SC-20261119-02 與 REP-SC-20261120-02（50%）。"
+  },
+  {
+    "test_id": "HC-009",
+    "query": "「建立 API 測試流程與回歸案例」進度 55% 是哪一份日報？",
+    "category": "混合檢索困難題：任務名稱＋進度數字",
+    "expected_source": [
+      "REP-SC-20261208-05"
+    ],
+    "ground_truth_answer": "黃雅婷的日報 REP-SC-20261208-05（55%）。"
+  },
+  {
+    "test_id": "HC-010",
+    "query": "「建立 IT 支援工單自動分類流程」進度 65% 是哪一份日報？",
+    "category": "混合檢索困難題：任務名稱＋進度數字",
+    "expected_source": [
+      "REP-SC-20261209-01"
+    ],
+    "ground_truth_answer": "張威廉的日報 REP-SC-20261209-01（65%）。"
+  }
+]

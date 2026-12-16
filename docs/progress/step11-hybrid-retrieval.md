@@ -20,30 +20,61 @@
 1. 這是「擴大候選池後重排」，不是獨立的第二條檢索管道：向量檢索（含相似度門檻）沒撈進來的文件，關鍵字再吻合也不會出現。
 2. BM25 的詞頻統計只看候選池（最多 20 份），idf 不穩定；資料量小時差異可能不明顯。
 3. 中文 bigram 沒有斷詞與同義詞處理。
-4. 目前題庫的檢索精確率／召回率在 12/16 已是 100%/100%（`step8-retrieval-quality.md`），**改善空間很小**，這組題目可能看不出差異；若要證明效益，需要補一批「專有名詞／編號」型的困難題。
+4. 原本題庫的檢索精確率／召回率在 12/16 已是 100%/100%（`step8-retrieval-quality.md`），改善空間很小，所以另外做了下面的困難題集。
 5. 開啟後每次檢索取回的文件數較多，向量檢索耗時可能略增。
 6. 沒有採用 Reranking 模型（cross-encoder）：現有的 `app.rerank.mode`（LLM 重排）維持不變，兩者可以並用。
 
-## 前後對照怎麼做（Gemini，用同一批 26 題）
-前提：Gemini 額度已重置、兩次評測之間不要改程式與資料。
+## 困難題集（hybrid-hard，10 題）
+現有 26 題在 12/16 已是 100%，看不出差異，所以另外做了 10 題「向量檢索容易弄錯、但字面一定要吻合」的題目：`demo/src/main/resources/Data/hybrid_hard_testset.json`（格式與標準答案題庫相同，題號 HC-001～010）。
 
-1. **基準（關閉）**：沿用 `docs/progress/eval/eval-20261216-140030.json`（同一份程式碼、資料與題庫）。若想要更嚴謹，在同一天再跑一次關閉狀態。
-2. **開啟**：在啟動後端的同一個 PowerShell 視窗：
+| 類型 | 題號 | 例子 | 為什麼對純向量不利 |
+|---|---|---|---|
+| 日報編號精確查詢 | HC-001～003 | 「REP-SC-20261209-05 這份日報的任務卡在哪裡？」 | 編號是一串數字，語意向量幾乎看不出差別 |
+| 卡關原因關鍵字 | HC-004 | 「哪些日報的卡關原因是『等待安全審查資料』？」（3 份） | 其他日報的卡關原因很像（「等待外部審查確認」） |
+| 任務名稱＋進度數字 | HC-005～010 | 「『建立評測資料集與回歸腳本』做到 100% 是哪一份日報？」 | 同一任務有 8～26 份日報，只有進度數字不同 |
+
+- 每題的預期來源都用資料逐一核對（任務名稱＋進度、卡關原因或編號），答案唯一或在 3 份以內；測試會檢查預期編號確實存在於日報資料。
+- 題目都**不含日期**：有日期的問句會走「日期精確篩選」，不經過混合檢索。
+- **偏差提醒：** 這批題目是我看過資料後，針對關鍵字型問題設計的，天然對混合檢索有利。它只能回答「在字面型問題上有沒有幫助」，**不能**代表一般問題的表現；一般問題仍看原本 26 題（不應變差）。
+- 只涵蓋日報；權威文件目前只有 1 份、新人 SOP 與公司政策走另一條檢索（`OnboardingKnowledgeService`），都不在混合檢索範圍內。
+
+## 前後對照怎麼做（Gemini）
+前提：Gemini 額度已重置（台北 16:00）、兩次評測之間不要改程式與資料、期間不要 `git pull` 或切分支。**每組都要「關閉」「開啟」各跑一次**（困難題沒有舊的基準結果）。
+
+| 組別 | 題目 | 關閉 | 開啟 |
+|---|---|---|---|
+| 一般題（確認沒變差） | 原本 26 題 | 沿用 `eval-20261216-140030.json`（同程式碼、資料與題庫） | 要跑 |
+| 困難題（看有沒有幫助） | HC-001～010 | 要跑 | 要跑 |
+
+1. **關閉**（預設）：
+```powershell
+$env:APP_EVAL_METRICS_ENABLED="true"
+.\mvnw.cmd spring-boot:run
+```
+另開視窗，在 `demo` 資料夾（帳密環境變數同 `step5h-2-evaluation.md`）：
+```powershell
+node scripts/eval/evaluate.mjs --suites hybrid-hard --label gemini-hard-off
+```
+2. 停掉後端，**開啟**：
 ```powershell
 $env:APP_EVAL_METRICS_ENABLED="true"
 $env:APP_RETRIEVAL_HYBRID_ENABLED="true"
 .\mvnw.cmd spring-boot:run
 ```
-3. 另開視窗，在 `demo` 資料夾（帳密環境變數同 `step5h-2-evaluation.md`）：
 ```powershell
-node scripts/eval/evaluate.mjs --label gemini-hybrid-on
+node scripts/eval/evaluate.mjs --suites hybrid-hard --label gemini-hard-on
+node scripts/eval/evaluate.mjs --suites ground-truth --label gemini-hybrid-on
 ```
-4. 離線算檢索品質（不用額度）：
+3. 離線算檢索品質（不用額度）：
 ```powershell
-node scripts/eval/retrieval-quality.mjs ..\docs\progress\eval\eval-20261216-140030.json ..\docs\progress\eval\<新結果>.json --out ..\docs\progress\eval\retrieval-quality-hybrid.md
+node scripts/eval/retrieval-quality.mjs ..\docs\progress\eval\<hard-off>.json ..\docs\progress\eval\<hard-on>.json --testset src\main\resources\Data\hybrid_hard_testset.json --out ..\docs\progress\eval\retrieval-quality-hybrid-hard.md
+node scripts/eval/retrieval-quality.mjs ..\docs\progress\eval\eval-20261216-140030.json ..\docs\progress\eval\<gemini-hybrid-on>.json --out ..\docs\progress\eval\retrieval-quality-hybrid-general.md
 ```
-5. 比較：標準答案通過率、意圖準確率、檢索精確率／召回率、延遲 P50／P95、Gemini 呼叫次數。
-6. 評測完關掉設定並重啟後端。
+4. 比較：標準答案通過率、檢索精確率／召回率、延遲 P50／P95、Gemini 呼叫次數。
+5. 評測完關掉設定並重啟後端。
 
 ## 結果
-**尚未實測。** 跑完之後把數字與結論補在這一節；若沒有明顯差異，就如實寫「在目前題庫看不出差異」並維持預設關閉。
+**尚未實測。** 跑完之後把數字與結論補在這一節。判讀原則：
+- 困難題開啟後明顯變好、一般題沒變差 → 才考慮把預設改成開啟（要全組同意）。
+- 困難題沒差異 → 如實寫「看不出差異」，維持預設關閉，並把它列為「做過但無效益」的紀錄。
+- 一般題變差 → 維持關閉。

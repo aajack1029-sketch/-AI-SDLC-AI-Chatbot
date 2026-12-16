@@ -263,3 +263,15 @@ test('paceDelayMs 依 Gemini 呼叫數補足等待時間，避免超過每分鐘
   assert.equal(parseArgs([]).maxGeminiRpm, 12);
   assert.equal(parseArgs(['--max-gemini-rpm', '0']).maxGeminiRpm, 0);
 });
+
+test('hybrid-hard 測試集：10 題，預設不跑，指定才載入，且預期來源都存在於日報資料', async () => {
+  const defaults = (await loadCases(parseArgs([], {}))).map((c) => c.test_id);
+  assert.ok(!defaults.some((id) => id.startsWith('HC-')));
+  const hard = await loadCases(parseArgs(['--suites', 'hybrid-hard'], {}));
+  assert.equal(hard.length, 10);
+  assert.ok(hard.every((c) => c.suite === 'ground_truth' && c.expected_source.length > 0));
+  const { readFile } = await import('node:fs/promises');
+  const reports = JSON.parse(await readFile(new URL('../../src/main/resources/Data/simulated_company_reports.json', import.meta.url), 'utf8'));
+  const known = new Set(reports.map((r) => r.report_id));
+  for (const c of hard) for (const id of c.expected_source) assert.ok(known.has(id), `${c.test_id} 的 ${id} 不在日報資料中`);
+});
