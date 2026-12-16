@@ -1,0 +1,62 @@
+# 地端部署範本（Qdrant + Ollama + 後端）。尚未在正式主機驗證，請當作起點，不是已驗證的部署。
+# 說明與限制見 docs/deployment/onprem-deployment-and-backup.md。
+#
+# 使用前：複製 .env.example 為 .env 並填入實際值（.env 不可進 Git）。
+#   docker compose --env-file .env up -d --build
+# 第一次啟動後要先下載模型：
+#   docker compose exec ollama ollama pull qwen2.5:7b
+#   docker compose exec ollama ollama pull bge-m3
+
+services:
+  qdrant:
+    image: qdrant/qdrant:latest        # 正式環境請固定版本號
+    restart: unless-stopped
+    volumes:
+      - qdrant_data:/qdrant/storage
+    # 只開給內網需要的主機；不要直接暴露到外網
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+
+  ollama:
+    image: ollama/ollama:latest        # 正式環境請固定版本號
+    restart: unless-stopped
+    volumes:
+      - ollama_models:/root/.ollama
+    # 有 NVIDIA 顯示卡且已安裝 container toolkit 才啟用下面這段；
+    # 我們在開發機試過 GPU 會因 CUDA 當機，所以預設用 CPU（回應約 40～80 秒）。
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  backend:
+    build: ../../demo
+    restart: unless-stopped
+    depends_on:
+      - qdrant
+      - ollama
+    environment:
+      SPRING_PROFILES_ACTIVE: local          # 沿用 Ollama + bge-m3 的設定
+      QDRANT_HOST: qdrant
+      QDRANT_PORT: "6334"
+      OLLAMA_BASE_URL: http://ollama:11434
+      APP_DB_URL: jdbc:h2:file:/data/daily_reports;DB_CLOSE_ON_EXIT=FALSE
+      # 公司 SSO / Firebase 的驗證設定，值從 .env 帶入
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${JWT_ISSUER_URI}
+      APP_SECURITY_JWT_AUDIENCE: ${JWT_AUDIENCE}
+      APP_SECURITY_JWT_JWK_SET_URI: ${JWT_JWK_SET_URI}
+      APP_CORS_ALLOWED_ORIGIN: ${CORS_ALLOWED_ORIGIN}
+      APP_ADMIN_ENABLED: "false"
+    volumes:
+      - backend_data:/data
+    ports:
+      - "127.0.0.1:8080:8080"                # 前面請放 HTTPS 反向代理
+
+volumes:
+  qdrant_data:
+  ollama_models:
+  backend_data:

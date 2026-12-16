@@ -24,4 +24,4 @@
 ## 上線前還需確認（見 `docs/progress/open-questions.md`）
 - 地端模型的硬體需求與回答品質是否足夠。
 - 內網 HTTPS／網域與憑證。
-- 正式資料庫與備份。
+- 正式資料庫與備份：規劃見 [onprem-deployment-and-backup.md](onprem-deployment-and-backup.md)（備份與還原腳本在 `infra/onprem/`，尚未實機驗證）。
