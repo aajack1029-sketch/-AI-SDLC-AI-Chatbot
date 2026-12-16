@@ -277,6 +277,43 @@ class ChatAssistantServiceTests {
     }
 
     @Test
+    void hybridRetrievalWidensThePoolButKeepsTheRoleFilterAndOriginalTopK() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        when(knowledgeDocs.similaritySearch(any(SearchRequest.class))).thenReturn(List.of(
+                new Document("d1", "一般說明", Map.of("document_id", "DOC-1", "title", "一般")),
+                new Document("d2", "測試機 IP 為 192.168.1.105", Map.of("document_id", "DOC-2", "title", "測試機"))));
+        ChatAssistantService service = createService(
+                IntentCategory.ENVIRONMENT_DOC, knowledgeDocs, dailyReports, githubEvents);
+        service.setHybridEnabled(true);
+        service.setHybridPoolSize(20);
+
+        service.respond("192.168.1.105 是哪一台？", "DEVELOPER");
+
+        ArgumentCaptor<SearchRequest> request = ArgumentCaptor.forClass(SearchRequest.class);
+        verify(knowledgeDocs).similaritySearch(request.capture());
+        assertThat(request.getValue().getTopK()).isEqualTo(20);
+        assertThat(String.valueOf(request.getValue().getFilterExpression()))
+                .contains("PUBLIC", "DEVELOPER").doesNotContain("MANAGER");
+    }
+
+    @Test
+    void hybridRetrievalIsOffByDefault() {
+        VectorStore knowledgeDocs = mock(VectorStore.class);
+        VectorStore dailyReports = mock(VectorStore.class);
+        VectorStore githubEvents = mock(VectorStore.class);
+        ChatAssistantService service = createService(
+                IntentCategory.ENVIRONMENT_DOC, knowledgeDocs, dailyReports, githubEvents);
+
+        service.respond("測試機 IP 是多少？", "DEVELOPER");
+
+        ArgumentCaptor<SearchRequest> request = ArgumentCaptor.forClass(SearchRequest.class);
+        verify(knowledgeDocs).similaritySearch(request.capture());
+        assertThat(request.getValue().getTopK()).isEqualTo(3);
+    }
+
+    @Test
     void searchesOnlyDailyReportsForStatusQuestions() {
         VectorStore knowledgeDocs = mock(VectorStore.class);
         VectorStore dailyReports = mock(VectorStore.class);
