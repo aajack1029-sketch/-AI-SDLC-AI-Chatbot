@@ -1,0 +1,140 @@
+{
+  "summary": {
+    "meta": {
+      "generated_at": "2026-12-16T16:07:59.850Z",
+      "base_url": "http://127.0.0.1:8080",
+      "label": "hc010-fixed",
+      "repeat": 1,
+      "delay_ms": 3500,
+      "suites": [
+        "hybrid-hard"
+      ],
+      "total_requests": 1,
+      "ok_requests": 1,
+      "failed_requests": 0,
+      "rate_limited_retries": 0,
+      "metrics_available": true
+    },
+    "overall": {
+      "label": "全部",
+      "n": 1,
+      "latency_ms": {
+        "n": 1,
+        "min": 16512,
+        "p50": 16512,
+        "p95": 16512,
+        "max": 16512,
+        "mean": 16512
+      },
+      "gemini_calls_mean": 4,
+      "gemini_calls_max": 4,
+      "server_ms_mean": 16504,
+      "stages_mean_ms": {
+        "classify": 2027,
+        "retrieval": 307,
+        "rerank": 3674,
+        "llm_answer": 10480,
+        "other": 16
+      }
+    },
+    "groups": {
+      "DAILY_STATUS": {
+        "label": "日報查詢",
+        "n": 1,
+        "latency_ms": {
+          "n": 1,
+          "min": 16512,
+          "p50": 16512,
+          "p95": 16512,
+          "max": 16512,
+          "mean": 16512
+        },
+        "gemini_calls_mean": 4,
+        "gemini_calls_max": 4,
+        "server_ms_mean": 16504,
+        "stages_mean_ms": {
+          "classify": 2027,
+          "retrieval": 307,
+          "rerank": 3674,
+          "llm_answer": 10480,
+          "other": 16
+        }
+      }
+    },
+    "diagnostics": {
+      "observed_runs": 1,
+      "finish_reasons": {
+        "STOP": 1
+      },
+      "non_stop": [],
+      "completion_tokens_mean": 61,
+      "completion_tokens_max": 61,
+      "thinking_tokens_mean_estimate": 0,
+      "thinking_tokens_max_estimate": 0
+    },
+    "ground_truth": {
+      "runs": 1,
+      "cases": 1,
+      "hit_any_rate": 100,
+      "hit_all_rate": 100,
+      "stable_case_rate": 100,
+      "failed_cases": []
+    },
+    "intent": {
+      "runs": 0,
+      "cases": 0,
+      "accuracy": null,
+      "stable_case_rate": null,
+      "wrong": []
+    },
+    "errors": []
+  },
+  "runs": [
+    {
+      "suite": "ground_truth",
+      "test_id": "HC-010",
+      "category": "混合檢索困難題：任務名稱＋進度數字",
+      "query": "「建立 IT 支援工單自動分類流程」進度 65% 是哪一份日報？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 16512.0545,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "「建立 IT 支援工單自動分類流程」進度 65% 的紀錄出現在 2026-12-09 的日報中。\n\n來源：同仁日報（REP-SC-20261209-01）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-01",
+          "url": null
+        }
+      ],
+      "metrics": {
+        "stages_ms": {
+          "classify": 2027,
+          "retrieval": 307,
+          "rerank": 3674,
+          "llm_answer": 10480
+        },
+        "server_ms": 16504,
+        "gemini_calls": 4,
+        "counts": {
+          "finish.STOP": 1,
+          "vector.search": 1,
+          "gemini.rerank": 1,
+          "gemini.intent": 1,
+          "gemini.answer": 1,
+          "tokens.completion": 61,
+          "chars.first": 53,
+          "tokens.total": 1617,
+          "generations": 2,
+          "tokens.prompt": 1556,
+          "chars.all": 77
+        }
+      },
+      "error": null,
+      "rate_limited_retries": 0
+    }
+  ]
+}
