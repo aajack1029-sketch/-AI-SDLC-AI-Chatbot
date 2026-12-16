@@ -14,6 +14,8 @@ public final class ItTicketRules {
     private static final Pattern QUESTION = Pattern.compile("[?？]|嗎|是否|會不會|能不能|怎麼|如何|什麼|何時|多久|為什麼");
     private static final Pattern ACTION_LEAD = Pattern.compile(
             "^(?:請|麻煩|幫我|幫忙|我要|我想|我需要|想要|可以)?\\s*(?:開|建立|提交|申請|新增|送出?|填|提)");
+    /** 查詢日報／進度的語境：「建立 IT 支援工單自動分類流程」進度 65% 是哪一份日報？ */
+    private static final Pattern REPORT_LOOKUP = Pattern.compile("日報|進度|完成度|\\d+\\s*%");
     private static final Pattern CONFIRM = Pattern.compile("^(?:確認建立|確定建立|確認送出|確認)$");
     private static final Pattern CANCEL = Pattern.compile("^(?:取消建立|取消|不用了|算了|不要建立)$");
 
@@ -26,7 +28,14 @@ public final class ItTicketRules {
         }
         String normalized = userQuery.toLowerCase(Locale.ROOT);
         // 「交接工單」是 GitHub 交接 Issue 流程，不是 IT 工單。
-        return !normalized.contains("交接") && REQUEST.matcher(normalized).find();
+        if (normalized.contains("交接") || !REQUEST.matcher(normalized).find()) {
+            return false;
+        }
+        // 任務名稱剛好含「IT 支援工單」的日報／進度查詢，不是要開工單。
+        // 但明確的開單指令 (有冒號描述，或以「請／幫我／我要…開」起頭) 不受影響。
+        String text = userQuery.trim();
+        boolean explicitCommand = text.contains("：") || text.contains(":") || ACTION_LEAD.matcher(text).find();
+        return explicitCommand || !REPORT_LOOKUP.matcher(text).find();
     }
 
     /**
