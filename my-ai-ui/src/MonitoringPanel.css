@@ -1,0 +1,27 @@
+.monitor-panel {
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border: 1px solid #d5dbe3;
+  border-radius: 8px;
+  background: #fff;
+  text-align: left;
+}
+.monitor-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.monitor-header h3 { margin: 0; }
+.monitor-hint { margin: 6px 0 0; font-size: 12px; color: #6b7280; }
+.monitor-meta { margin: 8px 0 0; font-size: 13px; color: #374151; }
+.monitor-error { margin: 8px 0 0; color: #b42318; }
+.monitor-empty { margin: 10px 0 0; color: #666; }
+.monitor-tiles { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; }
+.monitor-tiles > div { min-width: 120px; padding: 8px 12px; border: 1px solid #e5e7eb; border-radius: 6px; }
+.monitor-tiles dt { font-size: 12px; color: #6b7280; }
+.monitor-tiles dd { margin: 2px 0 0; font-size: 20px; font-weight: 600; }
+.monitor-bad { color: #b42318; }
+.monitor-panel h4 { margin: 14px 0 6px; font-size: 14px; }
+.monitor-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.monitor-table th, .monitor-table td { padding: 4px 8px; border-bottom: 1px solid #eef0f3; text-align: left; font-weight: normal; }
+.monitor-table thead th { font-weight: 600; color: #374151; }
+.monitor-bar { display: inline-block; height: 8px; margin-right: 6px; background: #257de0; border-radius: 2px; vertical-align: middle; }
+.monitor-stages { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.monitor-stages li { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid #eef0f3; }
+.monitor-status { margin: 0; font-size: 13px; color: #374151; }

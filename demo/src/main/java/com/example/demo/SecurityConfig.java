@@ -68,6 +68,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/v1/alerts/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/actions/**").hasAnyRole("DEVELOPER", "MANAGER")
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/v1/monitoring/**").hasRole("MANAGER")
                         // Fail closed: new /api/v1 endpoints must receive an explicit role rule.
                         .requestMatchers("/api/v1/**").denyAll()
                         .anyRequest().authenticated())
