@@ -44,6 +44,7 @@
 | ![frontend-27-20261215-2054-part1-test-lint-build.png](./frontend-27-20261215-2054-part1-test-lint-build.png) | 27 個通過，接著 lint、build |
 | ![frontend-27-20261215-2054-part2-ci-test.png](./frontend-27-20261215-2054-part2-ci-test.png) | 27 個通過（`npm ci`、`npm test`；當時 audit 11 個弱點） |
 | ![frontend-40-20261216-2312.png](./frontend-40-20261216-2312.png) | 40 個通過（npm audit fix 之後） |
+| ![frontend-40-20261217-2122-vite-8.4.4.png](./frontend-40-20261217-2122-vite-8.4.4.png) | 40 個通過（vite 升級到 8.4.4 之後，PR #84；`npm run dev` 登入頁也正常開啟） |
 
 ## 說明
 - 後端測試數是整個專案累計的數量，隨功能增加：119 → 520。
