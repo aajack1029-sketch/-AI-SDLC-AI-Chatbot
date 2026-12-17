@@ -1,0 +1,509 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1497" viewBox="0 0 1800 1497" font-family="'Noto Sans CJK TC','Noto Sans CJK HK',sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4A5568"/></marker></defs>
+<rect width="1800" height="1497" fill="#fff"/>
+<text x="900.0" y="52" font-size="34" font-weight="700" fill="#1A202C" text-anchor="middle">RBAC 權限架構：三種角色、五道檢查、各資料的 CRUD</text>
+<text x="900.0" y="88" font-size="19" font-weight="400" fill="#4A5568" text-anchor="middle">角色來自 Firebase JWT 的 roles 欄位；後端不信任前端，每一層都由後端自己檢查</text>
+<rect x="35.0" y="135" width="300" height="150" rx="10" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="51.0" y="169" font-size="20" font-weight="700" fill="#12263F" text-anchor="start">① 登入（Firebase）</text>
+<text x="51.0" y="201.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">JWT 帶 roles：DEVELOPER、</text>
+<text x="51.0" y="223.4" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">MANAGER 或 ADMIN。沒有 roles</text>
+<text x="51.0" y="245.8" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">就沒有任何權限。</text>
+<line x1="339.0" y1="210.0" x2="377.75" y2="210.0" stroke="#4A5568" stroke-width="2.2" marker-end="url(#ar)"/>
+<rect x="383.75" y="135" width="300" height="150" rx="10" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="399.75" y="169" font-size="20" font-weight="700" fill="#12263F" text-anchor="start">② 驗證 JWT</text>
+<text x="399.75" y="201.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">檢查簽章、發行者（issuer）與</text>
+<text x="399.75" y="223.4" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">audience；不合格直接 401。</text>
+<line x1="687.75" y1="210.0" x2="726.5" y2="210.0" stroke="#4A5568" stroke-width="2.2" marker-end="url(#ar)"/>
+<rect x="732.5" y="135" width="300" height="150" rx="10" fill="#E8F5E8" stroke="#4C9A4C" stroke-width="2"/>
+<text x="748.5" y="169" font-size="20" font-weight="700" fill="#1E4D1E" text-anchor="start">③ 路由層（SecurityConfig）</text>
+<text x="748.5" y="201.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">/api/v1 依角色放行；沒列到的路由</text>
+<text x="748.5" y="223.4" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">一律拒絕（fail-closed）。</text>
+<line x1="1036.5" y1="210.0" x2="1075.25" y2="210.0" stroke="#4A5568" stroke-width="2.2" marker-end="url(#ar)"/>
+<rect x="1081.25" y="135" width="300" height="150" rx="10" fill="#E8F5E8" stroke="#4C9A4C" stroke-width="2"/>
+<text x="1097.25" y="169" font-size="20" font-weight="700" fill="#1E4D1E" text-anchor="start">④ 服務層（資料範圍）</text>
+<text x="1097.25" y="201.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">員工只看自己的作者資料；主管看全</text>
+<text x="1097.25" y="223.4" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">部；看他人交接要有授權。</text>
+<line x1="1385.25" y1="210.0" x2="1424.0" y2="210.0" stroke="#4A5568" stroke-width="2.2" marker-end="url(#ar)"/>
+<rect x="1430.0" y="135" width="300" height="150" rx="10" fill="#FFF4DC" stroke="#D08A1E" stroke-width="2"/>
+<text x="1446.0" y="169" font-size="20" font-weight="700" fill="#4A3000" text-anchor="start">⑤ 檢索與寫入</text>
+<text x="1446.0" y="201.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">Qdrant 依 role_access 過濾文件；</text>
+<text x="1446.0" y="223.4" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">寫入動作先出草稿，本人確認，並寫</text>
+<text x="1446.0" y="245.8" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">稽核紀錄。</text>
+<text x="35" y="327" font-size="24" font-weight="700" fill="#1A202C" text-anchor="start">各資料的 CRUD（依 SecurityConfig 與各 Controller、服務層整理）</text>
+<rect x="35" y="345" width="580" height="70" rx="6" fill="#F7FAFC" stroke="#CBD5E0" stroke-width="1.5"/>
+<text x="51" y="387" font-size="20" font-weight="700" fill="#2D3748" text-anchor="start">資料（資源）</text>
+<text x="381" y="387" font-size="20" font-weight="700" fill="#2D3748" text-anchor="start">API 路由</text>
+<rect x="615" y="345" width="400" height="70" rx="6" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="815.0" y="377" font-size="20" font-weight="700" fill="#12263F" text-anchor="middle">DEVELOPER（員工）</text>
+<rect x="1015" y="345" width="400" height="70" rx="6" fill="#E8F5E8" stroke="#4C9A4C" stroke-width="2"/>
+<text x="1215.0" y="377" font-size="20" font-weight="700" fill="#1E4D1E" text-anchor="middle">MANAGER（主管）</text>
+<rect x="1415" y="345" width="315" height="70" rx="6" fill="#FFF4DC" stroke="#D08A1E" stroke-width="2"/>
+<text x="1572.5" y="377" font-size="20" font-weight="700" fill="#4A3000" text-anchor="middle">ADMIN（後台管理者）</text>
+<text x="815.0" y="401" font-size="13.5" font-weight="400" fill="#4A5568" text-anchor="middle">資料範圍以自己的為主</text>
+<text x="1215.0" y="401" font-size="13.5" font-weight="400" fill="#4A5568" text-anchor="middle">可用：員工的功能，加上全員範圍與核准</text>
+<text x="1572.5" y="401" font-size="13.5" font-weight="400" fill="#4A5568" text-anchor="middle">只能用 /admin；不能聊天、不能看日報</text>
+<rect x="35" y="415" width="1695" height="58" rx="0" fill="#FFFFFF"/>
+<line x1="35" y1="473" x2="1730" y2="473" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="449.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">同仁日報</text>
+<text x="381" y="449.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/reports/ingest、/chat</text>
+<rect x="629" y="429" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="643.5" y="450" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<rect x="663" y="429" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="677.5" y="450" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="697" y="429" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="450" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="429" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="450" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="449" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">新增與查詢自己的</text>
+<rect x="1029" y="429" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="1043.5" y="450" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<rect x="1063" y="429" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="450" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="429" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="450" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="429" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="450" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="449" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">新增與查詢全部</text>
+<rect x="1429" y="429" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="450" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="429" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="450" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="429" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="450" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="429" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="450" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="449" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="473" width="1695" height="58" rx="0" fill="#F9FAFB"/>
+<line x1="35" y1="531" x2="1730" y2="531" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="507.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">權威知識文件</text>
+<text x="381" y="507.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/chat</text>
+<rect x="629" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="487" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="677.5" y="508" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="697" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="507" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">PUBLIC、DEVELOPER 文件</text>
+<rect x="1029" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="487" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="508" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="507" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">再加 MANAGER 專用文件</text>
+<rect x="1429" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="487" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="508" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="507" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="531" width="1695" height="58" rx="0" fill="#FFFFFF"/>
+<line x1="35" y1="589" x2="1730" y2="589" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="565.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">GitHub SDLC 事件</text>
+<text x="381" y="565.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/chat</text>
+<rect x="629" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="545" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="677.5" y="566" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="697" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="565" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">全員可看（12/13 決定）</text>
+<rect x="1029" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="545" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="566" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="565" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">全員可看</text>
+<rect x="1429" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="545" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="566" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="565" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="589" width="1695" height="58" rx="0" fill="#F9FAFB"/>
+<line x1="35" y1="647" x2="1730" y2="647" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="623.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">進度分析（停滯、週趨勢）</text>
+<text x="381" y="623.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/analytics</text>
+<rect x="629" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="603" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="677.5" y="624" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="697" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="623" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">只看自己</text>
+<rect x="1029" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="603" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="624" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="623" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">全部同仁</text>
+<rect x="1429" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="603" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="624" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="623" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="647" width="1695" height="58" rx="0" fill="#FFFFFF"/>
+<line x1="35" y1="705" x2="1730" y2="705" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="681.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">交接摘要</text>
+<text x="381" y="681.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/handover、/chat</text>
+<rect x="629" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="661" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="677.5" y="682" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="697" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="681" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">自己的，加上被授權的</text>
+<rect x="1029" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="661" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="682" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="681" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">全部</text>
+<rect x="1429" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="661" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="682" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="681" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="705" width="1695" height="58" rx="0" fill="#F9FAFB"/>
+<line x1="35" y1="763" x2="1730" y2="763" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="739.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">交接代理委託</text>
+<text x="381" y="739.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/handover/delegations</text>
+<rect x="629" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="677.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="697" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="719" width="29" height="29" rx="6" fill="#C53030"/>
+<text x="745.5" y="740" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">D</text>
+<text x="769" y="739" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">撤銷自己發出的委託</text>
+<rect x="1029" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1077.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1097" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="719" width="29" height="29" rx="6" fill="#C53030"/>
+<text x="1145.5" y="740" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">D</text>
+<text x="1169" y="739" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">撤銷自己發出的委託</text>
+<rect x="1429" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="739" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="763" width="1695" height="58" rx="0" fill="#FFFFFF"/>
+<line x1="35" y1="821" x2="1730" y2="821" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="797.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">停滯提醒、收件匣</text>
+<text x="381" y="797.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/alerts、/inbox</text>
+<rect x="629" y="777" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="798" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="777" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="677.5" y="798" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="697" y="777" width="29" height="29" rx="6" fill="#C77B1A"/>
+<text x="711.5" y="798" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">U</text>
+<rect x="731" y="777" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="798" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="797" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">看與確認自己的</text>
+<rect x="1029" y="777" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="1043.5" y="798" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<rect x="1063" y="777" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="798" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="777" width="29" height="29" rx="6" fill="#C77B1A"/>
+<text x="1111.5" y="798" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">U</text>
+<rect x="1131" y="777" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="798" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="797" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">全部；可手動執行偵測</text>
+<rect x="1429" y="777" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="798" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="777" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="798" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="777" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="798" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="777" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="798" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="797" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="821" width="1695" height="58" rx="0" fill="#F9FAFB"/>
+<line x1="35" y1="879" x2="1730" y2="879" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="855.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">新人導引進度</text>
+<text x="381" y="855.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/onboarding</text>
+<rect x="629" y="835" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="856" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="835" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="677.5" y="856" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="697" y="835" width="29" height="29" rx="6" fill="#C77B1A"/>
+<text x="711.5" y="856" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">U</text>
+<rect x="731" y="835" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="856" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="855" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">自己的進度</text>
+<rect x="1029" y="835" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="856" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="835" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="856" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="835" width="29" height="29" rx="6" fill="#C77B1A"/>
+<text x="1111.5" y="856" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">U</text>
+<rect x="1131" y="835" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="856" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="855" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">自己的進度</text>
+<rect x="1429" y="835" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="856" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="835" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="856" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="835" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="856" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="835" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="856" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="855" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="879" width="1695" height="58" rx="0" fill="#FFFFFF"/>
+<line x1="35" y1="937" x2="1730" y2="937" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="913.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">新人到職日核准</text>
+<text x="381" y="913.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/chat</text>
+<rect x="629" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="677.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="697" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="913" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">不可核准</text>
+<rect x="1029" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1077.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1097" y="893" width="29" height="29" rx="6" fill="#C77B1A"/>
+<text x="1111.5" y="914" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">U</text>
+<rect x="1131" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="913" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">核准或駁回（需確認）</text>
+<rect x="1429" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="893" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="914" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="913" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="937" width="1695" height="58" rx="0" fill="#F9FAFB"/>
+<line x1="35" y1="995" x2="1730" y2="995" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="971.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">IT 工單、交接 GitHub Issue</text>
+<text x="381" y="971.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/chat</text>
+<rect x="629" y="951" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="643.5" y="972" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<rect x="663" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="677.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="697" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="971" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">草稿，本人確認後建立</text>
+<rect x="1029" y="951" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="1043.5" y="972" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<rect x="1063" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1077.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1097" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="971" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">草稿，本人確認後建立</text>
+<rect x="1429" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="951" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="972" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="971" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="995" width="1695" height="58" rx="0" fill="#FFFFFF"/>
+<line x1="35" y1="1053" x2="1730" y2="1053" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="1029.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">操作紀錄（稽核）</text>
+<text x="381" y="1029.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/actions、/chat</text>
+<rect x="629" y="1009" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="643.5" y="1030" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<rect x="663" y="1009" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="677.5" y="1030" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="697" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="1009" width="29" height="29" rx="6" fill="#C53030"/>
+<text x="745.5" y="1030" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">D</text>
+<text x="769" y="1029" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">查自己的；分享（聊天）、收回</text>
+<rect x="1029" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="1009" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="1030" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="1029" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">自己的，加上已分享的員工</text>
+<rect x="1429" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="1029" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="1053" width="1695" height="58" rx="0" fill="#F9FAFB"/>
+<line x1="35" y1="1111" x2="1730" y2="1111" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="1087.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">操作紀錄清理（逾期）</text>
+<text x="381" y="1087.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/actions/cleanup</text>
+<rect x="629" y="1067" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="1088" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="1067" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="677.5" y="1088" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="697" y="1067" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="1088" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="1067" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="1088" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="1087" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="1029" y="1067" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="1043.5" y="1088" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<rect x="1063" y="1067" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="1088" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="1067" width="29" height="29" rx="6" fill="#C77B1A"/>
+<text x="1111.5" y="1088" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">U</text>
+<rect x="1131" y="1067" width="29" height="29" rx="6" fill="#C53030"/>
+<text x="1145.5" y="1088" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">D</text>
+<text x="1169" y="1087" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">提出與查看，核准後才刪除</text>
+<rect x="1429" y="1067" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="1088" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="1067" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="1088" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="1067" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="1088" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="1067" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="1088" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="1087" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="35" y="1111" width="1695" height="58" rx="0" fill="#FFFFFF"/>
+<line x1="35" y1="1169" x2="1730" y2="1169" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="1145.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">使用者帳號</text>
+<text x="381" y="1145.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/admin</text>
+<rect x="629" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="677.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="697" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="1145" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="1029" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1077.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1097" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="1145" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="1429" y="1125" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="1443.5" y="1146" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<rect x="1463" y="1125" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1477.5" y="1146" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1497" y="1125" width="29" height="29" rx="6" fill="#C77B1A"/>
+<text x="1511.5" y="1146" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">U</text>
+<rect x="1531" y="1125" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="1146" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="1145" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">建立、列出、改角色</text>
+<rect x="35" y="1169" width="1695" height="58" rx="0" fill="#F9FAFB"/>
+<line x1="35" y1="1227" x2="1730" y2="1227" stroke="#E2E8F0" stroke-width="1"/>
+<text x="51" y="1203.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">系統監控</text>
+<text x="381" y="1203.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/monitoring</text>
+<rect x="629" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="643.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="663" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="677.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="697" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="711.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="731" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="745.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="769" y="1203" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<rect x="1029" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1043.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1063" y="1183" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="1077.5" y="1204" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<rect x="1097" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1111.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1131" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1145.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1169" y="1203" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">只有主管</text>
+<rect x="1429" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1443.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
+<rect x="1463" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1477.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">R</text>
+<rect x="1497" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1511.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
+<rect x="1531" y="1183" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="1545.5" y="1204" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">D</text>
+<text x="1569" y="1203" font-size="14.5" font-weight="400" fill="#A0AEC0" text-anchor="start">不可使用</text>
+<line x1="615" y1="415" x2="615" y2="1227" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1015" y1="415" x2="1015" y2="1227" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1415" y1="415" x2="1415" y2="1227" stroke="#E2E8F0" stroke-width="1"/>
+<rect x="35" y="415" width="1695" height="812" rx="0" fill="none" stroke="#CBD5E0" stroke-width="1.5"/>
+<rect x="35" y="1241" width="29" height="29" rx="6" fill="#2F855A"/>
+<text x="49.5" y="1262" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
+<text x="73" y="1262" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">Create 新增</text>
+<rect x="203.72" y="1241" width="29" height="29" rx="6" fill="#2B6CB0"/>
+<text x="218.22" y="1262" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">R</text>
+<text x="241.72" y="1262" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">Read 讀取</text>
+<rect x="354.52" y="1241" width="29" height="29" rx="6" fill="#C77B1A"/>
+<text x="369.02" y="1262" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">U</text>
+<text x="392.52" y="1262" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">Update 修改、核准、確認</text>
+<rect x="619.24" y="1241" width="29" height="29" rx="6" fill="#C53030"/>
+<text x="633.74" y="1262" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">D</text>
+<text x="657.24" y="1262" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">Delete 刪除、撤銷、收回</text>
+<rect x="883.96" y="1241" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
+<text x="898.46" y="1262" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">X</text>
+<text x="921.96" y="1262" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">灰色：不允許，或目前沒有這項操作</text>
+<circle cx="43" cy="1298" r="3.5" fill="#4A5568"/>
+<text x="59" y="1303.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">預設拒絕：/api/v1 沒列到的路由一律 denyAll；ADMIN 只能管帳號，不能用聊天、日報與監控；員工與主管不能進 /admin。</text>
+<circle cx="43" cy="1328" r="3.5" fill="#4A5568"/>
+<text x="59" y="1333.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">資料範圍在服務層再檢查一次：員工只看自己的日報、進度、提醒；主管看全部；看他人的交接摘要需要有效授權。</text>
+<circle cx="43" cy="1358" r="3.5" fill="#4A5568"/>
+<text x="59" y="1363.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">權威文件依 role_access 過濾（PUBLIC、DEVELOPER、MANAGER），沒標註時預設 MANAGER；員工查不到時只回「找不到」，不透露文件存在。</text>
+<circle cx="43" cy="1388" r="3.5" fill="#4A5568"/>
+<text x="59" y="1393.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">聊天中的寫入動作（IT 工單、交接 Issue、分享操作紀錄、核准到職日）先出草稿，本人確認，10 分鐘逾時；清理逾期紀錄要主管核准才刪除；都寫稽核紀錄。</text>
+<circle cx="43" cy="1418" r="3.5" fill="#4A5568"/>
+<text x="59" y="1423.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">目前沒有修改或刪除日報、權威文件的 API（日報只能新增，文件在啟動時匯入）；代理委託由資料檔匯入，撤銷只把狀態改成 REVOKED，紀錄保留。</text>
+<text x="35" y="1475" font-size="14" font-weight="400" fill="#718096" text-anchor="start">依 SecurityConfig、各 Controller 與服務層整理（2026-12-17）。矩陣的文字版與測試見 docs/progress/step6-access-policy-matrix.md。</text>
+</svg>
