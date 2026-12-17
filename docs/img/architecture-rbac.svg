@@ -209,7 +209,7 @@
 <text x="711.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
 <rect x="731" y="719" width="29" height="29" rx="6" fill="#C53030"/>
 <text x="745.5" y="740" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">D</text>
-<text x="769" y="739" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">撤銷自己建立的</text>
+<text x="769" y="739" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">撤銷自己發出的委託</text>
 <rect x="1029" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
 <text x="1043.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
 <rect x="1063" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
@@ -218,7 +218,7 @@
 <text x="1111.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
 <rect x="1131" y="719" width="29" height="29" rx="6" fill="#C53030"/>
 <text x="1145.5" y="740" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">D</text>
-<text x="1169" y="739" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">撤銷自己建立的</text>
+<text x="1169" y="739" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">撤銷自己發出的委託</text>
 <rect x="1429" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
 <text x="1443.5" y="740" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
 <rect x="1463" y="719" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
@@ -355,7 +355,7 @@
 <rect x="35" y="995" width="1695" height="58" rx="0" fill="#FFFFFF"/>
 <line x1="35" y1="1053" x2="1730" y2="1053" stroke="#E2E8F0" stroke-width="1"/>
 <text x="51" y="1029.0" font-size="18" font-weight="700" fill="#1A202C" text-anchor="start">操作紀錄（稽核）</text>
-<text x="381" y="1029.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/actions</text>
+<text x="381" y="1029.0" font-size="15" font-weight="400" fill="#4A5568" text-anchor="start">/actions、/chat</text>
 <rect x="629" y="1009" width="29" height="29" rx="6" fill="#2F855A"/>
 <text x="643.5" y="1030" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">C</text>
 <rect x="663" y="1009" width="29" height="29" rx="6" fill="#2B6CB0"/>
@@ -364,7 +364,7 @@
 <text x="711.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">U</text>
 <rect x="731" y="1009" width="29" height="29" rx="6" fill="#C53030"/>
 <text x="745.5" y="1030" font-size="17" font-weight="700" fill="#fff" text-anchor="middle">D</text>
-<text x="769" y="1029" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">查自己的；分享、收回分享</text>
+<text x="769" y="1029" font-size="14.5" font-weight="400" fill="#2D3748" text-anchor="start">查自己的；分享（聊天）、收回</text>
 <rect x="1029" y="1009" width="29" height="29" rx="6" fill="#EDF2F7" stroke="#E2E8F0" stroke-width="1"/>
 <text x="1043.5" y="1030" font-size="17" font-weight="700" fill="#B7C1CE" text-anchor="middle">C</text>
 <rect x="1063" y="1009" width="29" height="29" rx="6" fill="#2B6CB0"/>
@@ -502,8 +502,8 @@
 <circle cx="43" cy="1358" r="3.5" fill="#4A5568"/>
 <text x="59" y="1363.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">權威文件依 role_access 過濾（PUBLIC、DEVELOPER、MANAGER），沒標註時預設 MANAGER；員工查不到時只回「找不到」，不透露文件存在。</text>
 <circle cx="43" cy="1388" r="3.5" fill="#4A5568"/>
-<text x="59" y="1393.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">寫入動作（IT 工單、交接 Issue、分享操作紀錄、核准到職日、清理紀錄）都先出草稿，由本人確認，10 分鐘逾時，並寫稽核紀錄。</text>
+<text x="59" y="1393.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">聊天中的寫入動作（IT 工單、交接 Issue、分享操作紀錄、核准到職日）先出草稿，本人確認，10 分鐘逾時；清理逾期紀錄要主管核准才刪除；都寫稽核紀錄。</text>
 <circle cx="43" cy="1418" r="3.5" fill="#4A5568"/>
-<text x="59" y="1423.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">目前沒有修改或刪除日報、權威文件的 API（日報只能新增，文件在啟動時匯入）；代理委託由資料檔匯入，只能撤銷。</text>
+<text x="59" y="1423.0" font-size="16" font-weight="400" fill="#2D3748" text-anchor="start">目前沒有修改或刪除日報、權威文件的 API（日報只能新增，文件在啟動時匯入）；代理委託由資料檔匯入，撤銷只把狀態改成 REVOKED，紀錄保留。</text>
 <text x="35" y="1475" font-size="14" font-weight="400" fill="#718096" text-anchor="start">依 SecurityConfig、各 Controller 與服務層整理（2026-12-17）。矩陣的文字版與測試見 docs/progress/step6-access-policy-matrix.md。</text>
 </svg>
