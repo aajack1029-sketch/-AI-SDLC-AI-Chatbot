@@ -88,8 +88,11 @@ $env:SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI = "https://securetoken
 $env:APP_SECURITY_JWT_AUDIENCE = $firebaseProjectId
 $env:APP_SECURITY_JWT_JWK_SET_URI = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
 
-.\mvnw.cmd -Dspring-boot.run.profiles=local spring-boot:run
+$env:SPRING_PROFILES_ACTIVE = "local"
+.\mvnw.cmd spring-boot:run
 ```
+> Windows PowerShell 提醒：不要寫成 `-Dspring-boot.run.profiles=local`。PowerShell 與 `mvnw.cmd` 會把 `-D…=local` 拆成多個參數（出現 `Unknown lifecycle phase ".run.profiles=local"`），或讓設定沒有生效（出現找不到 `EmbeddingModel` 的錯誤）。請用環境變數 `SPRING_PROFILES_ACTIVE`；測完後用 `Remove-Item Env:SPRING_PROFILES_ACTIVE` 清掉，避免下次啟動 Gemini 版時還帶著 `local`。
+
 
 `local` profile 的 Qdrant collection 使用 Ollama／BGE-M3 專用名稱，與 Gemini embedding collection 分開。此 profile 的 `APP_ADMIN_ENABLED` 預設為 `true`；若本次不測試後台管理功能，可先設定 `$env:APP_ADMIN_ENABLED = "false"`。
 

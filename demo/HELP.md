@@ -13,7 +13,8 @@ $env:FIREBASE_PROJECT_ID = "sdlc-ai-chatbot-e017d"
 $env:JWT_ISSUER_URI = "https://securetoken.google.com/$env:FIREBASE_PROJECT_ID"
 $env:APP_INGESTION_ENABLED = "true"
 $env:APP_INGESTION_LIMIT = "0"
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+$env:SPRING_PROFILES_ACTIVE = "local"
+.\mvnw.cmd spring-boot:run
 ```
 
 The local profile uses Ollama-specific Qdrant collection names, separate from
