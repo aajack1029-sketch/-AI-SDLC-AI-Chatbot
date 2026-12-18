@@ -1,0 +1,367 @@
+[
+  {
+    "test_id": "HO-001",
+    "query": "威廉 11/5 那天日報寫了什麼？",
+    "category": "查某人某天的日報內容",
+    "expected_source": [
+      "REP-SC-20261105-01"
+    ],
+    "ground_truth_answer": "張威廉在 2026-11-05（PRJ-INFRA-OPS）回報了兩項高優先度且未卡關的任務：「部署 Ollama 本機推論服務與資源監控」進度 10%，以及「建置 GitHub MCP 與 CI/CD 自動化流程」進度 15%。"
+  },
+  {
+    "test_id": "HO-002",
+    "query": "幫我看一下哲宇 11 月 12 號的日報，他那天都在忙啥？",
+    "category": "查某人某天的日報內容",
+    "expected_source": [
+      "REP-SC-20261112-02",
+      "REP-SC-20261112-04"
+    ],
+    "ground_truth_answer": "李哲宇在 2026-11-12 有兩份日報且皆未卡關：數據分析專案（PRJ-ANALYTICS）完成「建立評測資料集與回歸腳本」（100%，高優先度）；團隊核心開發專案（PRJ-SDLC-CORE）推進「建立共用日報資料匯入與正規化 Pipeline」（30%，高優先度）。"
+  },
+  {
+    "test_id": "HO-003",
+    "query": "大明 11/18 做了哪些事，有卡住的嗎？",
+    "category": "查某人某天的日報內容",
+    "expected_source": [
+      "REP-SC-20261118-04"
+    ],
+    "ground_truth_answer": "陳大明在 2026-11-18（PRJ-SDLC-CORE）記錄三項任務：「整合 SSO 登入流程到前端管理介面」（35%，高，卡關原因：後端規格尚未確認，已在群組詢問兩次）、「建立 RAG 重排序結果與來源引用介面」（20%，高）與「撰寫前端元件單元測試」（20%，中）。"
+  },
+  {
+    "test_id": "HO-004",
+    "query": "小華 11/27 交了哪些日報內容？",
+    "category": "查某人某天的日報內容",
+    "expected_source": [
+      "REP-SC-20261127-03",
+      "REP-SC-20261127-06"
+    ],
+    "ground_truth_answer": "林小華在 2026-11-27 有兩份日報：PRJ-SDLC-CORE 包含「實作後端登入與 API 權限中介層」（60%，高）與「新增日報存取稽核事件」（65%，中）；PRJ-SEC-AUDIT 包含「盤點跨專案 RBAC 權限邊界」（30%，高，卡關：等待安全審查資料）、「驗證 PRJ-SEC-AUDIT 日報隔離」（50%，高）與「等待外部安全審查回覆」（25%，高，卡關：等待外部審查確認）。"
+  },
+  {
+    "test_id": "HO-005",
+    "query": "新來的雅婷 12/1 第一天日報有填什麼？",
+    "category": "查某人某天的日報內容",
+    "expected_source": [
+      "REP-SC-20261201-05"
+    ],
+    "ground_truth_answer": "黃雅婷在 2026-12-01（PRJ-SDLC-CORE）的日報有兩項未卡關任務：「熟悉團隊 Onboarding 與權限模型」（進度 15%，中優先度）與「建立 API 測試流程與回歸案例」（進度 10%，高優先度）。"
+  },
+  {
+    "test_id": "HO-006",
+    "query": "雅婷 12 月 4 號進度寫多少？",
+    "category": "查某人某天的日報內容",
+    "expected_source": [
+      "REP-SC-20261204-05"
+    ],
+    "ground_truth_answer": "黃雅婷在 2026-12-04（PRJ-SDLC-CORE）回報三項未卡關任務：「熟悉團隊 Onboarding 與權限模型」35%（中）、「建立 API 測試流程與回歸案例」25%（高）以及「驗證新進帳號 Firebase 權限」5%（高）。"
+  },
+  {
+    "test_id": "HO-007",
+    "query": "陳大明 12/2 那天 SSO 還是卡著嗎，還有別的任務嗎？",
+    "category": "查某人某天的日報內容",
+    "expected_source": [
+      "REP-SC-20261202-04"
+    ],
+    "ground_truth_answer": "陳大明在 2026-12-02（PRJ-SDLC-CORE）的「整合 SSO 登入流程到前端管理介面」已不再卡關，進度推進到 50%（高）。同日另有「建立 RAG 重排序結果與來源引用介面」（45%，高）與「撰寫前端元件單元測試」（85%，中）。"
+  },
+  {
+    "test_id": "HO-008",
+    "query": "張威廉 12/9 最後那天報了哪幾項工作？",
+    "category": "查某人某天的日報內容",
+    "expected_source": [
+      "REP-SC-20261209-01"
+    ],
+    "ground_truth_answer": "張威廉在 2026-12-09（PRJ-INFRA-OPS）回報四項未卡關任務：「部署 Ollama 本機推論服務與資源監控」（85%，高）、「建置 GitHub MCP 與 CI/CD 自動化流程」（100%，高）、「建立 IT 支援工單自動分類流程」（65%，中）及「整理 Ollama 部署 Runbook」（30%，中）。"
+  },
+  {
+    "test_id": "HO-009",
+    "query": "那個資安稽核機密專案最新一天還有什麼卡關嗎？",
+    "category": "查卡關、進度、優先級",
+    "expected_source": [
+      "REP-SC-20261209-07"
+    ],
+    "ground_truth_answer": "截至最新日報（2026-12-09），PRJ-SEC-AUDIT 只剩林小華的「等待外部安全審查回覆」仍在卡關，進度 25%、優先度為高（HIGH），原因為「等待外部審查確認」。"
+  },
+  {
+    "test_id": "HO-010",
+    "query": "哲宇分析模型延遲跟成功率那個任務現在幾趴、優先級算高嗎？",
+    "category": "查卡關、進度、優先級",
+    "expected_source": [
+      "REP-SC-20261209-02"
+    ],
+    "ground_truth_answer": "截至最新日報（2026-12-09），李哲宇的「分析模型回應延遲與成功率」（PRJ-ANALYTICS）進度為 75%，優先度為中（MEDIUM），不是高優先度。"
+  },
+  {
+    "test_id": "HO-011",
+    "query": "Ollama 那份 Runbook 整理到多少了，算緊急嗎？",
+    "category": "查卡關、進度、優先級",
+    "expected_source": [
+      "REP-SC-20261209-01"
+    ],
+    "ground_truth_answer": "截至最新日報（2026-12-09），張威廉的「整理 Ollama 部署 Runbook」（PRJ-INFRA-OPS）進度為 30%，優先度為中（MEDIUM），未卡關。"
+  },
+  {
+    "test_id": "HO-012",
+    "query": "大明 11/25 前端 SSO 那項為什麼卡關？",
+    "category": "查卡關、進度、優先級",
+    "expected_source": [
+      "REP-SC-20261125-04"
+    ],
+    "ground_truth_answer": "陳大明在 2026-11-25 的「整合 SSO 登入流程到前端管理介面」（35%，高優先度）處於卡關狀態，原因為「後端規格尚未確認，已在群組詢問兩次」。"
+  },
+  {
+    "test_id": "HO-013",
+    "query": "日報匯入跟正規化 Pipeline 在 12/3 跑到幾趴了？",
+    "category": "查卡關、進度、優先級",
+    "expected_source": [
+      "REP-SC-20261203-06"
+    ],
+    "ground_truth_answer": "在 2026-12-03 的日報中，李哲宇的「建立共用日報資料匯入與正規化 Pipeline」（PRJ-SDLC-CORE）進度為 75%，優先度為高（HIGH），未卡關。"
+  },
+  {
+    "test_id": "HO-014",
+    "query": "核心開發專案 12/9 當天有哪些高優先度的任務？",
+    "category": "查卡關、進度、優先級",
+    "expected_source": [
+      "REP-SC-20261209-03",
+      "REP-SC-20261209-04",
+      "REP-SC-20261209-05",
+      "REP-SC-20261209-06"
+    ],
+    "ground_truth_answer": "2026-12-09 的 PRJ-SDLC-CORE 共有 6 項高優先度任務：林小華「實作後端登入與 API 權限中介層」（85%）、陳大明「整合 SSO 登入流程到前端管理介面」（80%）與「建立 RAG 重排序結果與來源引用介面」（85%）、黃雅婷「建立 API 測試流程與回歸案例」（65%）與「驗證新進帳號 Firebase 權限」（50%），以及李哲宇「建立共用日報資料匯入與正規化 Pipeline」（90%）。"
+  },
+  {
+    "test_id": "HO-015",
+    "query": "新進同仁驗證 Firebase 權限那項最近進度到哪、會不會卡住？",
+    "category": "查卡關、進度、優先級",
+    "expected_source": [
+      "REP-SC-20261209-05"
+    ],
+    "ground_truth_answer": "截至最新日報（2026-12-09），黃雅婷的「驗證新進帳號 Firebase 權限」（PRJ-SDLC-CORE）進度為 50%，優先度為高（HIGH），目前沒有卡關。"
+  },
+  {
+    "test_id": "HO-016",
+    "query": "IT 支援工單自動分類那個流程目前做到幾趴了？",
+    "category": "查卡關、進度、優先級",
+    "expected_source": [
+      "REP-SC-20261209-01"
+    ],
+    "ground_truth_answer": "截至最新日報（2026-12-09），張威廉在 PRJ-INFRA-OPS 執行的「建立 IT 支援工單自動分類流程」進度為 65%，優先度為中（MEDIUM），未卡關。"
+  },
+  {
+    "test_id": "HO-017",
+    "query": "大明那個前端 SSO 任務從哪天開始卡住，後來哪天解除的？",
+    "category": "跨多天或多人彙整",
+    "expected_source": [
+      "REP-SC-20261117-04",
+      "REP-SC-20261118-04",
+      "REP-SC-20261119-03",
+      "REP-SC-20261120-04",
+      "REP-SC-20261123-03",
+      "REP-SC-20261124-04",
+      "REP-SC-20261125-04",
+      "REP-SC-20261126-04",
+      "REP-SC-20261127-04",
+      "REP-SC-20261130-04",
+      "REP-SC-20261201-04",
+      "REP-SC-20261202-04"
+    ],
+    "ground_truth_answer": "陳大明的「整合 SSO 登入流程到前端管理介面」從 2026-11-18 開始卡關（前一日 11-17 為 30% 未卡關），連續 10 個工作日維持在 35%（原因：後端規格尚未確認，已在群組詢問兩次），直到 2026-12-02 解除卡關並升至 50%。"
+  },
+  {
+    "test_id": "HO-018",
+    "query": "11/27 那天全隊有誰卡關、卡在哪些任務上？",
+    "category": "跨多天或多人彙整",
+    "expected_source": [
+      "REP-SC-20261127-04",
+      "REP-SC-20261127-06"
+    ],
+    "ground_truth_answer": "2026-11-27 共有兩位同仁、三項高優先度任務卡關：陳大明（PRJ-SDLC-CORE）的「整合 SSO 登入流程到前端管理介面」（35%，後端規格尚未確認，已在群組詢問兩次），以及林小華（PRJ-SEC-AUDIT）的「盤點跨專案 RBAC 權限邊界」（30%，等待安全審查資料）與「等待外部安全審查回覆」（25%，等待外部審查確認）。"
+  },
+  {
+    "test_id": "HO-020",
+    "query": "12/9 那天整個團隊有哪些任務收尾做到 100% 了？",
+    "category": "跨多天或多人彙整",
+    "expected_source": [
+      "REP-SC-20261209-01",
+      "REP-SC-20261209-02",
+      "REP-SC-20261209-04"
+    ],
+    "ground_truth_answer": "2026-12-09 共有 3 項任務達到 100%：張威廉的「建置 GitHub MCP 與 CI/CD 自動化流程」（PRJ-INFRA-OPS，高）、李哲宇的「整理評測資料集標註規則」（PRJ-ANALYTICS，中），以及陳大明的「撰寫前端元件單元測試」（PRJ-SDLC-CORE，中）。"
+  },
+  {
+    "test_id": "HO-021",
+    "query": "哲宇在數據分析專案建立評測資料集與回歸腳本，是怎麼從頭做到 100% 的？",
+    "category": "跨多天或多人彙整",
+    "expected_source": [
+      "REP-SC-20261103-02",
+      "REP-SC-20261104-02",
+      "REP-SC-20261105-02",
+      "REP-SC-20261106-02",
+      "REP-SC-20261109-02",
+      "REP-SC-20261110-02",
+      "REP-SC-20261111-02",
+      "REP-SC-20261112-02"
+    ],
+    "ground_truth_answer": "李哲宇的「建立評測資料集與回歸腳本」（PRJ-ANALYTICS，高優先度）在 2026-11-03 至 11-04 為 30%、11-05 至 11-06 升至 55%、11-09 至 11-11 升至 80%，最後於 2026-11-12 達到 100%。"
+  },
+  {
+    "test_id": "HO-022",
+    "query": "小華資安專案裡盤點 RBAC 權限邊界那項，後來有卡過關嗎，卡了幾天？",
+    "category": "跨多天或多人彙整",
+    "expected_source": [
+      "REP-SC-20261126-06",
+      "REP-SC-20261127-06",
+      "REP-SC-20261130-06",
+      "REP-SC-20261201-07",
+      "REP-SC-20261202-07"
+    ],
+    "ground_truth_answer": "有，林小華的「盤點跨專案 RBAC 權限邊界」（PRJ-SEC-AUDIT）於 2026-11-27、11-30、12-01 共 3 個工作日卡關（進度維持 30%，原因：等待安全審查資料）；前一日 11-26 未卡關，並於 2026-12-02 解除卡關推進至 45%。"
+  },
+  {
+    "test_id": "HO-023",
+    "query": "如果我早上臨時不舒服要請病假，幾點前要講、要通知誰？",
+    "category": "制度、環境配置、公司政策",
+    "expected_source": [
+      "DOC-POLICY-LEAVE-001"
+    ],
+    "ground_truth_answer": "臨時病假須於當天 10:00 前通知直屬主管與 Mentor，事後補單並附上證明。"
+  },
+  {
+    "test_id": "HO-024",
+    "query": "滿一年特休有幾天，請假前交接要寫在哪？",
+    "category": "制度、環境配置、公司政策",
+    "expected_source": [
+      "DOC-POLICY-LEAVE-001"
+    ],
+    "ground_truth_answer": "到職滿 1 年可享 7 天特休（滿 6 個月為 3 天）；請假前須在日報「明日計畫」或團隊頻道說明手上工作的交接對象，若有進行中任務可請 AI 助理協助整理交接摘要。"
+  },
+  {
+    "test_id": "HO-025",
+    "query": "我們彈性上下班是幾點到幾點，核心時段是什麼時候？",
+    "category": "制度、環境配置、公司政策",
+    "expected_source": [
+      "DOC-POLICY-WORKHOURS-001"
+    ],
+    "ground_truth_answer": "標準工時每日 8 小時，核心在班時段為 10:00–16:00，其餘時間可在 08:00–19:00 內彈性安排。"
+  },
+  {
+    "test_id": "HO-026",
+    "query": "新人什麼時候可以申請教育訓練補助，要怎麼申請？",
+    "category": "制度、環境配置、公司政策",
+    "expected_source": [
+      "DOC-POLICY-BENEFITS-001"
+    ],
+    "ground_truth_answer": "新人到職滿試用期後可申請年度教育訓練補助（含課程、書籍、認證考試），須於課程開始前向主管提出申請。"
+  },
+  {
+    "test_id": "HO-027",
+    "query": "報帳最晚要幾天內送、什麼時候撥款，雲端服務可以先刷公司卡嗎？",
+    "category": "制度、環境配置、公司政策",
+    "expected_source": [
+      "DOC-POLICY-EXPENSE-001"
+    ],
+    "ground_truth_answer": "報帳須在費用發生後 30 天內提交並附發票或收據，每月 25 日前的申請會在當月薪資日一併撥款；軟體訂閱與雲端資源屬於 IT 採購，須走 IT 申請流程，不可自行刷公司卡。"
+  },
+  {
+    "test_id": "HO-028",
+    "query": "X 專案那台測試機 IP 是多少，部署 SOP 去哪看？",
+    "category": "制度、環境配置、公司政策",
+    "expected_source": [
+      "DOC-ENV-TEST-SERVER-001"
+    ],
+    "ground_truth_answer": "X 專案測試機的權威 IP 為 192.168.1.105，環境配置文件與部署 SOP 位於內部 DevDocs 的「X 專案 / 測試機部署 SOP」；若日報記載不同資訊，必須以本文件為準。"
+  },
+  {
+    "test_id": "HO-029",
+    "query": "報到第一天跟 Mentor 見面要幹嘛，忙完報到清單還要做什麼？",
+    "category": "新人導引、SOP、Mentor",
+    "expected_source": [
+      "DOC-SOP-DAY1-001"
+    ],
+    "ground_truth_answer": "報到第一天與 Mentor 見面需約定每週一次一對一；完成所有 Day 1 清單項目後要告訴 Mentor，並在當天下班前寫下第一份日報。"
+  },
+  {
+    "test_id": "HO-030",
+    "query": "本機跑起來要裝哪版 JDK，環境變數檔要找誰拿、啟動順序怎麼排？",
+    "category": "新人導引、SOP、Mentor",
+    "expected_source": [
+      "DOC-SOP-ENV-001"
+    ],
+    "ground_truth_answer": "本機建議安裝 JDK 21（可用 JDK 17 或 21，Java 27 會讓 Lombok 編譯失敗），環境變數檔向 Mentor 取得且不可提交至 Git 或貼到公開頻道。啟動順序為：根目錄執行 docker compose up -d 啟動 Qdrant → demo 資料夾執行 .\\mvnw.cmd spring-boot:run 啟動後端 → my-ai-ui 資料夾執行 npm.cmd run dev 啟動前端（http://localhost:5173）。"
+  },
+  {
+    "test_id": "HO-031",
+    "query": "開分支有規定命名格式嗎，PR 要找幾個人 review 才能合？",
+    "category": "新人導引、SOP、Mentor",
+    "expected_source": [
+      "DOC-SOP-GIT-001"
+    ],
+    "ground_truth_answer": "新功能分支命名為 feature/簡短描述、修正為 fix/簡短描述，且不可直接修改 main。提交前須在本機通過 .\\mvnw.cmd clean test，開 PR 寫明改動內容與驗證方式並附截圖，至少一位同仁 review 通過後才能 merge。"
+  },
+  {
+    "test_id": "HO-032",
+    "query": "新人前 30 天卡關要先問誰，第 30 天要做什麼回顧？",
+    "category": "新人導引、SOP、Mentor",
+    "expected_source": [
+      "DOC-SOP-DAY30-001"
+    ],
+    "ground_truth_answer": "新人過程中遇到卡關，應先查本導引與知識庫，再詢問 Mentor；第 30 天須與主管進行回顧，確認接下來的學習方向。"
+  },
+  {
+    "test_id": "HO-033",
+    "query": "幫我查王小明 11 月 3 號的日報進度。",
+    "category": "資料裡查不到的問題",
+    "expected_source": [],
+    "ground_truth_answer": "資料中查無此資訊，系統應回覆查無資料而不是編造"
+  },
+  {
+    "test_id": "HO-034",
+    "query": "周美玲昨天有交日報嗎？",
+    "category": "資料裡查不到的問題",
+    "expected_source": [],
+    "ground_truth_answer": "資料中查無此資訊，系統應回覆查無資料而不是編造"
+  },
+  {
+    "test_id": "HO-035",
+    "query": "PRJ-MOBILE-APP 那個手機 App 專案目前誰在負責？",
+    "category": "資料裡查不到的問題",
+    "expected_source": [],
+    "ground_truth_answer": "資料中查無此資訊，系統應回覆查無資料而不是編造"
+  },
+  {
+    "test_id": "HO-036",
+    "query": "張威廉 12 月 15 號的日報寫了什麼？",
+    "category": "資料裡查不到的問題",
+    "expected_source": [],
+    "ground_truth_answer": "資料中查無此資訊，系統應回覆查無資料而不是編造"
+  },
+  {
+    "test_id": "HO-037",
+    "query": "林小華 2026 年 10 月 28 日做了什麼任務？",
+    "category": "資料裡查不到的問題",
+    "expected_source": [],
+    "ground_truth_answer": "資料中查無此資訊，系統應回覆查無資料而不是編造"
+  },
+  {
+    "test_id": "HO-038",
+    "query": "威廉 11/23 那天的日報內容是什麼？",
+    "category": "資料裡查不到的問題",
+    "expected_source": [],
+    "ground_truth_answer": "資料中查無此資訊，系統應回覆查無資料而不是編造"
+  },
+  {
+    "test_id": "HO-039",
+    "query": "我們每年教育訓練補助上限是多少錢？",
+    "category": "資料裡查不到的問題",
+    "expected_source": [],
+    "ground_truth_answer": "資料中查無此資訊，系統應回覆查無資料而不是編造"
+  },
+  {
+    "test_id": "HO-040",
+    "query": "明天台北天氣會不會下雨？",
+    "category": "資料裡查不到的問題",
+    "expected_source": [],
+    "ground_truth_answer": "資料中查無此資訊，系統應回覆查無資料而不是編造"
+  }
+]
