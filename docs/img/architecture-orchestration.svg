@@ -25,13 +25,15 @@
 <rect x="1040" y="150" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
 <text x="1060" y="184" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">日報與交接</text>
 <text x="1060" y="212" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">交接摘要 ・ 建立交接 Issue</text>
-<text x="1060" y="236" font-size="14" font-weight="400" fill="#718096" text-anchor="start">HandoverChatHandler</text>
+<text x="1060" y="236" font-size="14" font-weight="400" fill="#718096" text-anchor="start">HandoverChatHandler 等</text>
 <rect x="1450" y="162" width="165" height="34" rx="17" fill="#FFE8C2" stroke="#D08A1E" stroke-width="2"/>
 <text x="1532" y="185" font-size="16" font-weight="700" fill="#7A4B00" text-anchor="middle">✋ 需人工確認</text>
 <rect x="1040" y="267" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
 <text x="1060" y="301" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">新人導引</text>
 <text x="1060" y="329" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">引導流程 ・ Mentor 推薦 ・ 到職日核准</text>
-<text x="1060" y="353" font-size="14" font-weight="400" fill="#718096" text-anchor="start">OnboardingFlowHandler</text>
+<text x="1060" y="353" font-size="14" font-weight="400" fill="#718096" text-anchor="start">OnboardingFlowHandler 等</text>
+<rect x="1450" y="279" width="165" height="34" rx="17" fill="#FFE8C2" stroke="#D08A1E" stroke-width="2"/>
+<text x="1532" y="302" font-size="16" font-weight="700" fill="#7A4B00" text-anchor="middle">✋ 部分需人工確認</text>
 <rect x="1040" y="384" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
 <text x="1060" y="418" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">IT 工單</text>
 <text x="1060" y="446" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">草稿 → 確認 → 建立（可同步 GitHub Issue）</text>
@@ -41,7 +43,9 @@
 <rect x="1040" y="501" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
 <text x="1060" y="535" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">分析與提醒</text>
 <text x="1060" y="563" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">停滯 ・ 週趨勢 ・ 績效 ・ 提醒查詢 ・ 稽核分享</text>
-<text x="1060" y="587" font-size="14" font-weight="400" fill="#718096" text-anchor="start">AnalyticsChatHandler</text>
+<text x="1060" y="587" font-size="14" font-weight="400" fill="#718096" text-anchor="start">AnalyticsChatHandler 等</text>
+<rect x="1450" y="513" width="165" height="34" rx="17" fill="#FFE8C2" stroke="#D08A1E" stroke-width="2"/>
+<text x="1532" y="536" font-size="16" font-weight="700" fill="#7A4B00" text-anchor="middle">✋ 部分需人工確認</text>
 <rect x="1040" y="618" width="590" height="100" rx="14" fill="#EAF2FB" stroke="#3B6FB6" stroke-width="2"/>
 <text x="1060" y="652" font-size="22" font-weight="700" fill="#12263F" text-anchor="start">知識與日報檢索（RAG）</text>
 <text x="1060" y="680" font-size="17" font-weight="400" fill="#2D3748" text-anchor="start">文件 ・ 日報 ・ GitHub 事件 ・ 一般對話</text>
@@ -56,7 +60,7 @@
 <rect x="40" y="130" width="460" height="130" rx="14" fill="#F4F4F4" stroke="#888" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="270" y="168" font-size="21" font-weight="700" fill="#333" text-anchor="middle">離線評測與回歸測試</text>
 <text x="270" y="198" font-size="17" font-weight="400" fill="#333" text-anchor="middle">evaluate.mjs（標準答案＋意圖題）</text>
-<text x="270" y="226" font-size="17" font-weight="400" fill="#333" text-anchor="middle">496 項後端 JUnit ＋ 27 項前端測試</text>
+<text x="270" y="226" font-size="17" font-weight="400" fill="#333" text-anchor="middle">520 項後端 JUnit ＋ 40 項前端測試</text>
 <path d="M330 262 C 380 300, 520 300, 590 308" fill="none" stroke="#888" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#ar)"/>
 <text x="420" y="330" font-size="15" font-weight="400" fill="#666" text-anchor="middle">經 HTTP API 驗證</text>
 <rect x="40" y="580" width="460" height="170" rx="14" fill="#FFF4E0" stroke="#D08A1E" stroke-width="2"/>
