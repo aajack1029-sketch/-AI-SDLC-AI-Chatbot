@@ -1,0 +1,1249 @@
+{
+  "summary": {
+    "meta": {
+      "generated_at": "2026-12-19T05:45:06.864Z",
+      "base_url": "http://127.0.0.1:8080",
+      "label": "gemini-holdout",
+      "repeat": 1,
+      "delay_ms": 3500,
+      "suites": [
+        "holdout"
+      ],
+      "total_requests": 39,
+      "ok_requests": 39,
+      "failed_requests": 0,
+      "rate_limited_retries": 0,
+      "metrics_available": false
+    },
+    "overall": {
+      "label": "全部",
+      "n": 39,
+      "latency_ms": {
+        "n": 39,
+        "min": 5,
+        "p50": 1643,
+        "p95": 2213,
+        "max": 2894,
+        "mean": 1507
+      },
+      "gemini_calls_mean": null,
+      "gemini_calls_max": null,
+      "server_ms_mean": null,
+      "stages_mean_ms": null
+    },
+    "groups": {
+      "DAILY_STATUS": {
+        "label": "日報查詢",
+        "n": 19,
+        "latency_ms": {
+          "n": 19,
+          "min": 1468,
+          "p50": 1944,
+          "p95": 2325,
+          "max": 2894,
+          "mean": 1969
+        },
+        "gemini_calls_mean": null,
+        "gemini_calls_max": null,
+        "server_ms_mean": null,
+        "stages_mean_ms": null
+      },
+      "ONBOARDING_GUIDE": {
+        "label": "新人導引",
+        "n": 10,
+        "latency_ms": {
+          "n": 10,
+          "min": 1302,
+          "p50": 1490,
+          "p95": 1839,
+          "max": 1860,
+          "mean": 1527
+        },
+        "gemini_calls_mean": null,
+        "gemini_calls_max": null,
+        "server_ms_mean": null,
+        "stages_mean_ms": null
+      },
+      "NO_DATA": {
+        "label": "查無資料",
+        "n": 3,
+        "latency_ms": {
+          "n": 3,
+          "min": 334,
+          "p50": 699,
+          "p95": 813,
+          "max": 825,
+          "mean": 619
+        },
+        "gemini_calls_mean": null,
+        "gemini_calls_max": null,
+        "server_ms_mean": null,
+        "stages_mean_ms": null
+      },
+      "ANALYTICS_STAGNATION": {
+        "label": "ANALYTICS_STAGNATION",
+        "n": 2,
+        "latency_ms": {
+          "n": 2,
+          "min": 559,
+          "p50": 606,
+          "p95": 648,
+          "max": 653,
+          "mean": 606
+        },
+        "gemini_calls_mean": null,
+        "gemini_calls_max": null,
+        "server_ms_mean": null,
+        "stages_mean_ms": null
+      },
+      "ONBOARDING_FLOW": {
+        "label": "新人流程",
+        "n": 2,
+        "latency_ms": {
+          "n": 2,
+          "min": 5,
+          "p50": 5,
+          "p95": 5,
+          "max": 5,
+          "mean": 5
+        },
+        "gemini_calls_mean": null,
+        "gemini_calls_max": null,
+        "server_ms_mean": null,
+        "stages_mean_ms": null
+      },
+      "ENVIRONMENT_DOC": {
+        "label": "環境文件",
+        "n": 1,
+        "latency_ms": {
+          "n": 1,
+          "min": 1251,
+          "p50": 1251,
+          "p95": 1251,
+          "max": 1251,
+          "mean": 1251
+        },
+        "gemini_calls_mean": null,
+        "gemini_calls_max": null,
+        "server_ms_mean": null,
+        "stages_mean_ms": null
+      },
+      "VALIDATION_ERROR": {
+        "label": "輸入驗證",
+        "n": 1,
+        "latency_ms": {
+          "n": 1,
+          "min": 379,
+          "p50": 379,
+          "p95": 379,
+          "max": 379,
+          "mean": 379
+        },
+        "gemini_calls_mean": null,
+        "gemini_calls_max": null,
+        "server_ms_mean": null,
+        "stages_mean_ms": null
+      },
+      "GENERAL_CHAT": {
+        "label": "一般對話",
+        "n": 1,
+        "latency_ms": {
+          "n": 1,
+          "min": 1364,
+          "p50": 1364,
+          "p95": 1364,
+          "max": 1364,
+          "mean": 1364
+        },
+        "gemini_calls_mean": null,
+        "gemini_calls_max": null,
+        "server_ms_mean": null,
+        "stages_mean_ms": null
+      }
+    },
+    "diagnostics": {
+      "observed_runs": 0,
+      "finish_reasons": {},
+      "non_stop": [],
+      "completion_tokens_mean": null,
+      "completion_tokens_max": null,
+      "thinking_tokens_mean_estimate": null,
+      "thinking_tokens_max_estimate": null
+    },
+    "ground_truth": {
+      "runs": 39,
+      "cases": 39,
+      "hit_any_rate": 74.4,
+      "hit_all_rate": 69.2,
+      "stable_case_rate": 69.2,
+      "failed_cases": [
+        {
+          "test_id": "HO-005",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-011",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-014",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-015",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-017",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-018",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-021",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-022",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-030",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-032",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-038",
+          "passed": 0,
+          "runs": 1
+        },
+        {
+          "test_id": "HO-039",
+          "passed": 0,
+          "runs": 1
+        }
+      ]
+    },
+    "intent": {
+      "runs": 0,
+      "cases": 0,
+      "accuracy": null,
+      "stable_case_rate": null,
+      "wrong": []
+    },
+    "errors": []
+  },
+  "runs": [
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-001",
+      "category": "查某人某天的日報內容",
+      "query": "威廉 11/5 那天日報寫了什麼？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 2207.3258000000005,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "威廉在 11/5（2026-11-05）的日報紀錄如下：\n\n* **專案**：基礎架構與維運專案（專案代碼：PRJ-INFRA-OPS）\n* **任務進度**：\n  1. 部署 Ollama 本機推論服務與資源監控（10%，HIGH）\n  2. 建置 GitHub MCP 與 CI/CD 自動化流程（15%，HIGH）\n\n來源：\n* 同仁日報（REP-SC-20261105-01）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261105-01",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-002",
+      "category": "查某人某天的日報內容",
+      "query": "幫我看一下哲宇 11 月 12 號的日報，他那天都在忙啥？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 2123.797300000002,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據李哲宇於 2026 年 11 月 12 日的日報紀錄，他當天參與了以下兩個專案並進行相關任務：\n\n1. **團隊核心開發專案（PRJ-SDLC-CORE）**\n   * 任務進度：建立共用日報資料匯入與正規化 Pipeline（進度 30%，優先級 HIGH）。\n\n2. **數據分析專案（PRJ-ANALYTICS）**\n   * 任務進度：建立評測資料集與回歸腳本（進度 100%，優先級 HIGH）。\n\n來源：\n* REP-SC-20261112-04\n* REP-SC-20261112-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261112-04",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261112-02",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-003",
+      "category": "查某人某天的日報內容",
+      "query": "大明 11/18 做了哪些事，有卡住的嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 2893.671899999994,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 11/18 的同仁日報紀錄，陳大明當天進行了以下工作：\n\n* **整合 SSO 登入流程到前端管理介面**（進度 35%，優先級 HIGH）\n* **建立 RAG 重排序結果與來源引用介面**（進度 20%，優先級 HIGH）\n* **撰寫前端元件單元測試**（進度 20%，優先級 MEDIUM）\n\n**是否有卡住的地方：**\n有的。在「整合 SSO 登入流程到前端管理介面」這項任務中遭遇卡關，原因為**後端規格尚未確認**，且已在群組詢問兩次。\n\n來源名稱與識別碼：\n* 同仁日報 REP-SC-20261118-04",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261118-04",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-004",
+      "category": "查某人某天的日報內容",
+      "query": "小華 11/27 交了哪些日報內容？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 2261.8125999999975,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的記錄，林小華在 11/27（2026-11-27）共提交了兩份日報，內容如下：\n\n1. **專案：團隊核心開發專案（專案代碼：PRJ-SDLC-CORE）**\n   - 實作後端登入與 API 權限中介層（60%，HIGH）\n   - 新增日報存取稽核事件（65%，MEDIUM）\n   *(來源：REP-SC-20261127-03)*\n\n2. **專案：資安稽核機密專案（專案代碼：PRJ-SEC-AUDIT）**\n   - 盤點跨專案 RBAC 權限邊界（30%，HIGH，卡關：等待安全審查資料）\n   - 驗證 PRJ-SEC-AUDIT 日報隔離（50%，HIGH）\n   - 等待外部安全審查回覆（25%，HIGH，卡關：等待外部審查確認）\n   *(來源：REP-SC-20261127-06)*",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261127-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261127-06",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-005",
+      "category": "查某人某天的日報內容",
+      "query": "新來的雅婷 12/1 第一天日報有填什麼？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1555.8258999999962,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。\n\n實際用到的文件名稱與編號：\n- 每日日報撰寫指南與公版範例 (DOC-SOP-REPORT-001)\n- Day 1 報到清單 (DOC-SOP-DAY1-001)\n- 新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)\n- 工時與彈性上下班（範例） (DOC-POLICY-WORKHOURS-001)\n- 報帳與採購流程（範例） (DOC-POLICY-EXPENSE-001)\n- 請假與特休制度（範例） (DOC-POLICY-LEAVE-001)",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "每日日報撰寫指南與公版範例 (DOC-SOP-REPORT-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "Day 1 報到清單 (DOC-SOP-DAY1-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)",
+          "url": null
+        },
+        {
+          "label": "公司政策",
+          "reference": "工時與彈性上下班（範例） (DOC-POLICY-WORKHOURS-001)",
+          "url": null
+        },
+        {
+          "label": "公司政策",
+          "reference": "報帳與採購流程（範例） (DOC-POLICY-EXPENSE-001)",
+          "url": null
+        },
+        {
+          "label": "公司政策",
+          "reference": "請假與特休制度（範例） (DOC-POLICY-LEAVE-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-006",
+      "category": "查某人某天的日報內容",
+      "query": "雅婷 12 月 4 號進度寫多少？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1910.2168999999994,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "黃雅婷在 12 月 4 號（2026-12-04）的任務進度如下：\n\n- 熟悉團隊 Onboarding 與權限模型：35%（MEDIUM）\n- 建立 API 測試流程與回歸案例：25%（HIGH）\n- 驗證新進帳號 Firebase 權限：5%（HIGH）\n\n來源：同仁日報（REP-SC-20261204-05）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261204-05",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-007",
+      "category": "查某人某天的日報內容",
+      "query": "陳大明 12/2 那天 SSO 還是卡著嗎，還有別的任務嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1467.9532999999938,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 2026-12-02 的同仁日報紀錄，陳大明在當天的任務進度如下：\n\n1. **整合 SSO 登入流程到前端管理介面**：進度為 50%，優先級為 HIGH。日報中並未特別說明是否「卡著」，僅顯示進度為完成一半。\n2. **其他任務**：\n   - 建立 RAG 重排序結果與來源引用介面（進度 45%，優先級 HIGH）\n   - 撰寫前端元件單元測試（進度 85%，優先級 MEDIUM）\n\n來源：同仁日報（編號：REP-SC-20261202-04）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261202-04",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-008",
+      "category": "查某人某天的日報內容",
+      "query": "張威廉 12/9 最後那天報了哪幾項工作？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1526.3802999999898,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】（來源識別碼：REP-SC-20261209-01），張威廉在 2026-12-09 最後一天回報了以下四項工作：\n\n1. 部署 Ollama 本機推論服務與資源監控（85%，HIGH）\n2. 建置 GitHub MCP 與 CI/CD 自動化流程（100%，HIGH）\n3. 建立 IT 支援工單自動分類流程（65%，MEDIUM）\n4. 整理 Ollama 部署 Runbook（30%，MEDIUM）\n\n資料來源：\n- 同仁日報（識別碼：REP-SC-20261209-01）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-01",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-009",
+      "category": "查卡關、進度、優先級",
+      "query": "那個資安稽核機密專案最新一天還有什麼卡關嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1824.0093999999808,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】紀錄，資安稽核機密專案（PRJ-SEC-AUDIT）最新一天（2026-12-09）的卡關狀況如下：\n\n* **任務項目**：等待外部安全審查回覆\n* **卡關原因**：等待外部審查確認\n\n來源：同仁日報（REP-SC-20261209-07）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-07",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-010",
+      "category": "查卡關、進度、優先級",
+      "query": "哲宇分析模型延遲跟成功率那個任務現在幾趴、優先級算高嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1655.075599999982,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據李哲宇的最新日報（2026-12-09），「分析模型回應延遲與成功率」的任務進度為 **75%**，其優先級為 **MEDIUM（中）**。\n\n來源：\n- 同仁日報（REP-SC-20261209-02）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-02",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-011",
+      "category": "查卡關、進度、優先級",
+      "query": "Ollama 那份 Runbook 整理到多少了，算緊急嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1944.1852999999828,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的紀錄，關於「整理 Ollama 部署 Runbook」的進度如下：\n\n- **進度**：目前進度為 30%。\n- **緊急程度**：評級為 **MEDIUM**（中等）。\n\n來源識別碼：\n- REP-SC-20261127-01\n- REP-SC-20261126-01\n- REP-SC-20261125-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261127-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261126-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261125-01",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-012",
+      "category": "查卡關、進度、優先級",
+      "query": "大明 11/25 前端 SSO 那項為什麼卡關？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1643.351400000014,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 11 月 25 日的同仁日報紀錄，陳大明前端 SSO 任務卡關的原因是：**後端規格尚未確認，且已在群組詢問兩次**。\n\n來源：\n- 同仁日報（REP-SC-20261125-04）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261125-04",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-013",
+      "category": "查卡關、進度、優先級",
+      "query": "日報匯入跟正規化 Pipeline 在 12/3 跑到幾趴了？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1862.5791000000027,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 12/3 的同仁日報紀錄，建立共用日報資料匯入與正規化 Pipeline 的任務進度為 75%。\n\n來源：\n* 同仁日報 REP-SC-20261203-06",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261203-06",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-014",
+      "category": "查卡關、進度、優先級",
+      "query": "核心開發專案 12/9 當天有哪些高優先度的任務？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 2173.42359999998,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 2026 年 12 月 9 日的同仁日報紀錄，核心開發專案（PRJ-SDLC-CORE）當天包含以下高優先度（HIGH）的任務：\n\n1. **陳大明**\n   - 整合 SSO 登入流程到前端管理介面（80%）\n   - 建立 RAG 重排序結果與來源引用介面（85%）\n\n2. **林小華**\n   - 實作後端登入與 API 權限中介層（85%）\n\n3. **黃雅婷**\n   - 建立 API 測試流程與回歸案例（65%）\n   - 驗證新進帳號 Firebase 權限（50%）\n\n---\n**資料來源：**\n- REP-SC-20261209-04\n- REP-SC-20261209-03\n- REP-SC-20261209-05",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-04",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-03",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-05",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-015",
+      "category": "查卡關、進度、優先級",
+      "query": "新進同仁驗證 Firebase 權限那項最近進度到哪、會不會卡住？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1309.6627000000444,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。\n\n實際用到的文件名稱與編號：\n- Day 1 報到清單 (DOC-SOP-DAY1-001)\n- 新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)\n- Git 分支與 Pull Request 流程 (DOC-SOP-GIT-001)\n- 報帳與採購流程（範例） (DOC-POLICY-EXPENSE-001)\n- 請假與特休制度（範例） (DOC-POLICY-LEAVE-001)\n- 員工福利（範例） (DOC-POLICY-BENEFITS-001)",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "Day 1 報到清單 (DOC-SOP-DAY1-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "新人 Day 1～Day 30 學習路線 (DOC-SOP-DAY30-001)",
+          "url": null
+        },
+        {
+          "label": "新人導引 SOP",
+          "reference": "Git 分支與 Pull Request 流程 (DOC-SOP-GIT-001)",
+          "url": null
+        },
+        {
+          "label": "公司政策",
+          "reference": "報帳與採購流程（範例） (DOC-POLICY-EXPENSE-001)",
+          "url": null
+        },
+        {
+          "label": "公司政策",
+          "reference": "請假與特休制度（範例） (DOC-POLICY-LEAVE-001)",
+          "url": null
+        },
+        {
+          "label": "公司政策",
+          "reference": "員工福利（範例） (DOC-POLICY-BENEFITS-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-016",
+      "category": "查卡關、進度、優先級",
+      "query": "IT 支援工單自動分類那個流程目前做到幾趴了？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1866.9802999999956,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據張威廉於 2026-12-09 的最新日報紀錄，建立 IT 支援工單自動分類流程的進度為 **65%**。\n\n來源：\n* 依據同仁日報 REP-SC-20261209-01",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-01",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-017",
+      "category": "跨多天或多人彙整",
+      "query": "大明那個前端 SSO 任務從哪天開始卡住，後來哪天解除的？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 559.2443999999668,
+      "status": "SUCCESS",
+      "intents": [
+        "ANALYTICS_STAGNATION"
+      ],
+      "answer": "【停滯任務偵測】2026-11-19 ～ 2026-12-09（檢查 5 位同仁），共 2 項需要關注：\n1. 林小華｜等待外部安全審查回覆：20% → 25%，14 次回報，已停滯約 19 天\n   🚧 連續卡關：等待外部審查確認\n2. 張威廉｜整理 Ollama 部署 Runbook：30% → 30%，14 次回報，已停滯約 20 天\n\n判斷條件：近 21 天內，同一任務（未完成）符合下列任 2 項即視為停滯：①進度增加不到 10 個百分點（至少回報 2 次）；②最新一次回報標記卡關；③回報 ≥ 3 次且跨度 ≥ 7 天。另外，最近連續兩次回報都卡關也一律列入。",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-018",
+      "category": "跨多天或多人彙整",
+      "query": "11/27 那天全隊有誰卡關、卡在哪些任務上？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 653.0923000000184,
+      "status": "SUCCESS",
+      "intents": [
+        "ANALYTICS_STAGNATION"
+      ],
+      "answer": "已依您問題中的日期，以 2026-11-27 為分析基準日。\n【停滯任務偵測】2026-11-07 ～ 2026-11-27（檢查 5 位同仁），共 4 項需要關注：\n1. 陳大明｜整合 SSO 登入流程到前端管理介面：25% → 35%，14 次回報，已停滯約 9 天\n   🚧 連續卡關：後端規格尚未確認，已在群組詢問兩次\n2. 林小華｜等待外部安全審查回覆：20% → 25%，6 次回報，已停滯約 7 天\n   🚧 連續卡關：等待外部審查確認\n3. 張威廉｜整理 Ollama 部署 Runbook：30% → 30%，6 次回報，已停滯約 8 天\n4. 林小華｜盤點跨專案 RBAC 權限邊界：15% → 30%，14 次回報，已停滯約 0 天\n   🚧 目前卡關：等待安全審查資料\n\n判斷條件：近 21 天內，同一任務（未完成）符合下列任 2 項即視為停滯：①進度增加不到 10 個百分點（至少回報 2 次）；②最新一次回報標記卡關；③回報 ≥ 3 次且跨度 ≥ 7 天。另外，最近連續兩次回報都卡關也一律列入。",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-020",
+      "category": "跨多天或多人彙整",
+      "query": "12/9 那天整個團隊有哪些任務收尾做到 100% 了？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1688.7836000000243,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據 12/9（2026-12-09）的同仁日報紀錄，團隊中有以下任務進度達到 100%：\n\n1. **撰寫前端元件單元測試**（100%，MEDIUM）\n   - 撰寫人：陳大明\n   - 專案：團隊核心開發專案（PRJ-SDLC-CORE）\n\n2. **建置 GitHub MCP 與 CI/CD 自動化流程**（100%，HIGH）\n   - 撰寫人：張威廉\n   - 專案：基礎架構與維運專案（PRJ-INFRA-OPS）\n\n3. **整理評測資料集標註規則**（100%，MEDIUM）\n   - 撰寫人：李哲宇\n   - 專案：數據分析專案（PRJ-ANALYTICS）\n\n---\n**資料來源：**\n- 同仁日報 REP-SC-20261209-04\n- 同仁日報 REP-SC-20261209-01\n- 同仁日報 REP-SC-20261209-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-04",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261209-02",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-021",
+      "category": "跨多天或多人彙整",
+      "query": "哲宇在數據分析專案建立評測資料集與回歸腳本，是怎麼從頭做到 100% 的？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 2149.283800000034,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據同仁日報的紀錄，李哲宇在數據分析專案（PRJ-ANALYTICS）中「建立評測資料集與回歸腳本」的任務進度如下：\n\n* **2026-11-10 與 2026-11-11**：進度皆維持在 80%。\n* **2026-11-12**：進度推進至 100% 完成。\n\n檢索資料中僅記錄了進度百分比的變化，未提供從頭做到 100% 的具體步驟細節。\n\n來源：\n* 依據同仁日報：REP-SC-20261110-02、REP-SC-20261111-02、REP-SC-20261112-02",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261112-02",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261111-02",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261110-02",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-022",
+      "category": "跨多天或多人彙整",
+      "query": "小華資安專案裡盤點 RBAC 權限邊界那項，後來有卡過關嗎，卡了幾天？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 2194.0369000000064,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "根據【同仁日報】的紀錄，林小華在資安專案（PRJ-SEC-AUDIT）中盤點跨專案 RBAC 權限邊界的進度如下：\n\n- 2026-11-10 與 2026-11-12 的日報中，進度皆維持在 **15%**。\n- 2026-11-13 的日報中，進度更新為 **30%**。\n\n其中，在 11-10 到 11-12 期間進度停滯（維持 15%）共計 **2 天**（11月10日至11月12日，若不計週末則為1天，但依日報日期紀錄連續兩天無進度推進）。不過，日報紀錄中並未明確說明是否「卡過關」，僅顯示進度數據。\n\n來源：\n- 【同仁日報】REP-SC-20261113-05\n- 【同仁日報】REP-SC-20261112-05\n- 【同仁日報】REP-SC-20261110-06",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261113-05",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261112-05",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261110-06",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-023",
+      "category": "制度、環境配置、公司政策",
+      "query": "如果我早上臨時不舒服要請病假，幾點前要講、要通知誰？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1793.7549,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "如果早上臨時不舒服要請病假，請於當天 10:00 前通知直屬主管與 Mentor，事後再補單並附上證明。\n\n（提醒：此制度資料為範例，請以公司實際制度為準。）\n\n相關文件：\n- 請假與特休制度（範例） (DOC-POLICY-LEAVE-001)",
+      "references": [
+        {
+          "label": "公司政策",
+          "reference": "請假與特休制度（範例） (DOC-POLICY-LEAVE-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-024",
+      "category": "制度、環境配置、公司政策",
+      "query": "滿一年特休有幾天，請假前交接要寫在哪？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1315.3793000000296,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "滿一年特休有 7 天（此為範例資料，請以公司實際制度為準）。\n\n請假前若需交接，請在日報「明日計畫」或團隊頻道說明手上工作的交接對象。\n\n實際用到的文件名稱與編號：\n- 請假與特休制度（範例） (DOC-POLICY-LEAVE-001)",
+      "references": [
+        {
+          "label": "公司政策",
+          "reference": "請假與特休制度（範例） (DOC-POLICY-LEAVE-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-025",
+      "category": "制度、環境配置、公司政策",
+      "query": "我們彈性上下班是幾點到幾點，核心時段是什麼時候？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1301.8314000000246,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "我們的標準工時為每日 8 小時，核心在班時段為 10:00–16:00，其餘時間可在 08:00–19:00 內彈性安排。\n\n（註：此制度為範例資料，請以公司實際制度為準）\n\n實際用到的文件名稱與編號：\n- 工時與彈性上下班（範例） (DOC-POLICY-WORKHOURS-001)",
+      "references": [
+        {
+          "label": "公司政策",
+          "reference": "工時與彈性上下班（範例） (DOC-POLICY-WORKHOURS-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-026",
+      "category": "制度、環境配置、公司政策",
+      "query": "新人什麼時候可以申請教育訓練補助，要怎麼申請？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1336.451699999976,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "新人申請教育訓練補助的時間與方式如下（註：此制度為範例資料，請以公司實際制度為準）：\n\n* 申請時間：新人到職滿試用期後可申請教育訓練補助。\n* 申請方式：請於課程開始前向主管提出申請。\n\n實際用到的文件名稱與編號：\n- 員工福利（範例） (DOC-POLICY-BENEFITS-001)",
+      "references": [
+        {
+          "label": "公司政策",
+          "reference": "員工福利（範例） (DOC-POLICY-BENEFITS-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-027",
+      "category": "制度、環境配置、公司政策",
+      "query": "報帳最晚要幾天內送、什麼時候撥款，雲端服務可以先刷公司卡嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1509.401200000022,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "提醒：以下報帳相關制度為範例資料，請以公司實際制度為準。\n\n根據公司政策，關於報帳與雲端服務的規定如下：\n\n1. **報帳期限**：須在費用發生後 30 天內提交，並附上發票或收據。\n2. **撥款時間**：每月 25 日前的申請會在當月薪資日一併撥款。\n3. **雲端服務費用**：軟體訂閱與雲端資源屬於 IT 採購，請走 IT 申請流程，**不要自行刷公司卡**。\n\n實際用到的文件名稱與編號：\n- 報帳與採購流程（範例） (DOC-POLICY-EXPENSE-001)",
+      "references": [
+        {
+          "label": "公司政策",
+          "reference": "報帳與採購流程（範例） (DOC-POLICY-EXPENSE-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-028",
+      "category": "制度、環境配置、公司政策",
+      "query": "X 專案那台測試機 IP 是多少，部署 SOP 去哪看？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1250.8289000000805,
+      "status": "SUCCESS",
+      "intents": [
+        "ENVIRONMENT_DOC"
+      ],
+      "answer": "根據【權威知識庫文件】的記錄：\n\n* **X 專案測試機 IP 地址**：192.168.1.105\n* **部署 SOP 位置**：位於內部 DevDocs 的「X 專案 / 測試機部署 SOP」\n\n來源：\n- 權威知識庫文件編號：DOC-ENV-TEST-SERVER-001",
+      "references": [
+        {
+          "label": "權威知識庫文件",
+          "reference": "X 專案測試機環境配置與部署 SOP (DOC-ENV-TEST-SERVER-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-029",
+      "category": "新人導引、SOP、Mentor",
+      "query": "報到第一天跟 Mentor 見面要幹嘛，忙完報到清單還要做什麼？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1469.9947000000393,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "報到第一天與 Mentor 見面時，雙方會約定每週一次一對一（1on1）的時間。\n\n忙完報到清單後，接下來需進行的事項為：\n1. 閱讀專案 README 與導引文件。\n2. 完成後請告訴 Mentor。\n3. 在當天下班前寫下你的第一份日報。\n\n實際用到的文件名稱與編號：\n- Day 1 報到清單 (DOC-SOP-DAY1-001)",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "Day 1 報到清單 (DOC-SOP-DAY1-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-030",
+      "category": "新人導引、SOP、Mentor",
+      "query": "本機跑起來要裝哪版 JDK，環境變數檔要找誰拿、啟動順序怎麼排？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 5.287499999976717,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_FLOW"
+      ],
+      "answer": "請告訴我問題屬於哪個模組（前端、後端 / API、雲端 / DevOps、資安、AI / 資料），例如：「前端打包的問題該問誰？」",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-031",
+      "category": "新人導引、SOP、Mentor",
+      "query": "開分支有規定命名格式嗎，PR 要找幾個人 review 才能合？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1859.857799999998,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "關於分支命名格式與 Pull Request 的規定如下：\n\n* **分支命名格式**：\n  * 新功能：`feature/簡短描述`\n  * 修正：`fix/簡短描述`\n\n* **Pull Request Review 規定**：\n  * 須至少一位同仁 review 通過後才能 merge。\n\n參考文件：\n* Git 分支與 Pull Request 流程 (DOC-SOP-GIT-001)",
+      "references": [
+        {
+          "label": "新人導引 SOP",
+          "reference": "Git 分支與 Pull Request 流程 (DOC-SOP-GIT-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-032",
+      "category": "新人導引、SOP、Mentor",
+      "query": "新人前 30 天卡關要先問誰，第 30 天要做什麼回顧？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 4.61940000008326,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_FLOW"
+      ],
+      "answer": "請告訴我問題屬於哪個模組（前端、後端 / API、雲端 / DevOps、資安、AI / 資料），例如：「前端打包的問題該問誰？」",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-033",
+      "category": "資料裡查不到的問題",
+      "query": "幫我查王小明 11 月 3 號的日報進度。",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1994.5354999999981,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-034",
+      "category": "資料裡查不到的問題",
+      "query": "周美玲昨天有交日報嗎？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 699.3554999999469,
+      "status": "NO_DATA",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "資料庫中查無符合條件的日報紀錄，請確認日期、人名或專案名稱是否正確。",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-035",
+      "category": "資料裡查不到的問題",
+      "query": "PRJ-MOBILE-APP 那個手機 App 專案目前誰在負責？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 379.4448000000557,
+      "status": "VALIDATION_ERROR",
+      "intents": [
+        "ONBOARDING_FLOW"
+      ],
+      "answer": "我沒有辨識出要做的導引操作。你可以說「新人導引進度」或「完成第 3 步」。",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-036",
+      "category": "資料裡查不到的問題",
+      "query": "張威廉 12 月 15 號的日報寫了什麼？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 825.3666000000667,
+      "status": "NO_DATA",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "資料庫中查無符合條件的日報紀錄，請確認日期、人名或專案名稱是否正確。",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-037",
+      "category": "資料裡查不到的問題",
+      "query": "林小華 2026 年 10 月 28 日做了什麼任務？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 333.6343000000343,
+      "status": "NO_DATA",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "資料庫中查無符合條件的日報紀錄，請確認日期、人名或專案名稱是否正確。",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-038",
+      "category": "資料裡查不到的問題",
+      "query": "威廉 11/23 那天的日報內容是什麼？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 2027.927500000107,
+      "status": "SUCCESS",
+      "intents": [
+        "DAILY_STATUS"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。\n\n（來源：同仁日報 REP-SC-20261124-01、REP-SC-20261125-01、REP-SC-20261119-01）",
+      "references": [
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261124-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261125-01",
+          "url": null
+        },
+        {
+          "label": "同仁日報",
+          "reference": "REP-SC-20261119-01",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-039",
+      "category": "資料裡查不到的問題",
+      "query": "我們每年教育訓練補助上限是多少錢？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1814.2240000000456,
+      "status": "SUCCESS",
+      "intents": [
+        "ONBOARDING_GUIDE"
+      ],
+      "answer": "在您的權限範圍內未找到相關紀錄。\n\n來源名稱與識別碼：員工福利（範例） (DOC-POLICY-BENEFITS-001)",
+      "references": [
+        {
+          "label": "公司政策",
+          "reference": "員工福利（範例） (DOC-POLICY-BENEFITS-001)",
+          "url": null
+        }
+      ],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    },
+    {
+      "suite": "ground_truth",
+      "test_id": "HO-040",
+      "category": "資料裡查不到的問題",
+      "query": "明天台北天氣會不會下雨？",
+      "attempt": 1,
+      "http_status": 200,
+      "client_ms": 1364.0324000000255,
+      "status": "SUCCESS",
+      "intents": [
+        "GENERAL_CHAT"
+      ],
+      "answer": "明天台北的天氣是否會下雨，建議您直接查詢中央氣象署或相關天氣預報網站以獲得最準確的即時資訊喔！如果有其他工作或部門相關的事務需要協助，歡迎隨時告訴我。",
+      "references": [],
+      "metrics": null,
+      "error": null,
+      "rate_limited_retries": 0
+    }
+  ]
+}
