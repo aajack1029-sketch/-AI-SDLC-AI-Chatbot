@@ -275,3 +275,21 @@ test('hybrid-hard 測試集：10 題，預設不跑，指定才載入，且預�
   const known = new Set(reports.map((r) => r.report_id));
   for (const c of hard) for (const id of c.expected_source) assert.ok(known.has(id), `${c.test_id} 的 ${id} 不在日報資料中`);
 });
+
+test('holdout 測試集：39 題，預設不跑，指定才載入，預期來源都存在於資料中，且有 8 題查無資料題', async () => {
+  const defaults = (await loadCases(parseArgs([], {}))).map((c) => c.test_id);
+  assert.ok(!defaults.some((id) => id.startsWith('HO-')));
+  const ho = await loadCases(parseArgs(['--suites', 'holdout'], {}));
+  assert.equal(ho.length, 39);
+  assert.ok(ho.every((c) => c.suite === 'ground_truth'));
+  assert.equal(new Set(ho.map((c) => c.test_id)).size, 39);
+  assert.equal(ho.filter((c) => c.expected_source.length === 0).length, 8);
+  const { readFile } = await import('node:fs/promises');
+  const dataDir = new URL('../../src/main/resources/Data/', import.meta.url);
+  const reports = JSON.parse(await readFile(new URL('simulated_company_reports.json', dataDir), 'utf8'));
+  const known = new Set(reports.map((r) => r.report_id));
+  for (const f of ['knowledge_docs.json', 'company_policy.json', 'onboarding_sop.json']) {
+    for (const d of JSON.parse(await readFile(new URL(f, dataDir), 'utf8'))) known.add(d.document_id);
+  }
+  for (const c of ho) for (const id of c.expected_source) assert.ok(known.has(id), `${c.test_id} 的 ${id} 不在資料中`);
+});
